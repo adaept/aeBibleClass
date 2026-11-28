@@ -28,6 +28,16 @@ Private Const FIND_SAFETY_LIMIT As Long = 100000
 Private Const BODY_TOKEN As String = "+Body"
 Private Const HEADINGS_TOKEN As String = "+Headings"
 Private Const LANG_ENGLISH_US As Long = 1033
+Private Const VERSE_LANGUAGE_PROPERTY As String = "rwb.verseLanguage"   ' RT-146d: a docm of another language sets its VerseText language here (a tag, e.g. de-DE)
+Private Const UNKNOWN_LANGUAGE As Long = -1
+' Word language ids (LCIDs) of the tags LanguageIdOfTag knows (RT-146d); English (US) is LANG_ENGLISH_US above.
+Private Const LANG_ENGLISH_UK As Long = 2057
+Private Const LANG_GERMAN As Long = 1031
+Private Const LANG_FRENCH As Long = 1036
+Private Const LANG_SPANISH As Long = 3082
+Private Const LANG_PORTUGUESE_BRAZIL As Long = 1046
+Private Const LANG_RUSSIAN As Long = 1049
+Private Const LANG_FINNISH As Long = 1035
 Private Const VERSE_STYLE As String = "VerseText"
 Private Const MAX_LISTED_UNITS As Long = 200
 Private Const THEME_LATIN As Long = 1
@@ -256,7 +266,8 @@ Public Function FixVerseTextLanguage(Optional ByVal sDocName As String = "") As 
     m_LastError = ""
     Set oDoc = ResolveDocument(sDocName)
     nLenBefore = Len(oDoc.Content.Text)
-    oDoc.Styles(VERSE_STYLE).LanguageID = LANG_ENGLISH_US
+    If ExpectedVerseLanguageOf(oDoc) = UNKNOWN_LANGUAGE Then FixVerseTextLanguage = -1: Exit Function
+    oDoc.Styles(VERSE_STYLE).LanguageID = ExpectedVerseLanguageOf(oDoc)
     ScanVerseLanguage oDoc, True, nUnits, sReport
     If Len(oDoc.Content.Text) <> nLenBefore Then
         m_LastError = "FixVerseTextLanguage: the document text length changed (" & nLenBefore & " -> " & Len(oDoc.Content.Text) & ")."
@@ -295,8 +306,16 @@ Private Sub ScanVerseLanguage(ByVal oDoc As Word.Document, ByVal bFix As Boolean
     bScreen = Application.ScreenUpdating
     Application.ScreenUpdating = False
     nUnits = 0
+    Dim lExpected As Long
+    lExpected = ExpectedVerseLanguageOf(oDoc)
+    If lExpected = UNKNOWN_LANGUAGE Then
+        Application.ScreenUpdating = bScreen
+        nUnits = -1
+        sReport = m_LastError & vbCrLf
+        Exit Sub
+    End If
     Set cFound = New Collection
-    CollectNonEnglishChars oDoc, 0, oDoc.Content.End, cFound
+    CollectNonEnglishChars oDoc, 0, oDoc.Content.End, cFound, lExpected
     sReport = "VerseText language scan - " & oDoc.Name & " - " & Format$(Now, "yyyy-mm-dd hh:nn:ss") & vbCrLf & _
               "Position | Language id | Kind | Text" & vbCrLf & String$(60, "-") & vbCrLf
     lParaEnd = -1
@@ -313,45 +332,48 @@ Private Sub ScanVerseLanguage(ByVal oDoc As Word.Document, ByVal bFix As Boolean
         Else
             Set oChar = oDoc.Range(lPos, lPos + 1)
             If oChar.Text = vbCr Then
-                If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport: bBusy = False
-                FinishUnit oDoc, lPos, lPos + 1, lLang, "paragraph mark", bFix, nUnits, sReport
+                If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport, lExpected: bBusy = False
+                FinishUnit oDoc, lPos, lPos + 1, lLang, "paragraph mark", bFix, nUnits, sReport, lExpected
             ElseIf bBusy And lPos = lUnitEnd And lLang = lUnitLang Then
                 lUnitEnd = lPos + 1
             Else
-                If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport
+                If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport, lExpected
                 lUnitStart = lPos: lUnitEnd = lPos + 1: lUnitLang = lLang: bBusy = True
             End If
         End If
     Next v
-    If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport
+    If bBusy Then FinishUnit oDoc, lUnitStart, lUnitEnd, lUnitLang, "text", bFix, nUnits, sReport, lExpected
     Application.ScreenUpdating = bScreen
-    sReport = sReport & "TOTAL units outside English (US) in " & VERSE_STYLE & ": " & nUnits & "   (characters outside " & VERSE_STYLE & ", not touched: " & nOutside & ")" & vbCrLf
+    sReport = sReport & "TOTAL units outside the edition language (id " & lExpected & ") in " & VERSE_STYLE & ": " & nUnits & "   (characters outside " & VERSE_STYLE & ", not touched: " & nOutside & ")" & vbCrLf
 End Sub
 
-' Appends "position:languageId" to cFound, in document order, for every character of [lStart, lEnd) that is not English (US).
-Private Sub CollectNonEnglishChars(ByVal oDoc As Word.Document, ByVal lStart As Long, ByVal lEnd As Long, ByVal cFound As Collection)
+' Appends "position:languageId" to cFound, in document order, for every character of [lStart, lEnd) whose language is not
+' lExpected (the edition's verse language, English (US) unless the docm says otherwise; RT-146d).
+Private Sub CollectNonEnglishChars(ByVal oDoc As Word.Document, ByVal lStart As Long, ByVal lEnd As Long, ByVal cFound As Collection, _
+                                   ByVal lExpected As Long)
     Dim lLang As Long
     Dim lMid As Long
 
     lLang = oDoc.Range(lStart, lEnd).LanguageID
-    If lLang = LANG_ENGLISH_US Then Exit Sub
+    If lLang = lExpected Then Exit Sub
     If lEnd - lStart <= 1 Then
         cFound.Add lStart & ":" & lLang
         Exit Sub
     End If
     lMid = lStart + (lEnd - lStart) \ 2
-    CollectNonEnglishChars oDoc, lStart, lMid, cFound
-    CollectNonEnglishChars oDoc, lMid, lEnd, cFound
+    CollectNonEnglishChars oDoc, lStart, lMid, cFound, lExpected
+    CollectNonEnglishChars oDoc, lMid, lEnd, cFound, lExpected
 End Sub
 
 Private Sub FinishUnit(ByVal oDoc As Word.Document, ByVal lStart As Long, ByVal lEnd As Long, ByVal lLang As Long, _
-                       ByVal sKind As String, ByVal bFix As Boolean, ByRef nUnits As Long, ByRef sReport As String)
+                       ByVal sKind As String, ByVal bFix As Boolean, ByRef nUnits As Long, ByRef sReport As String, _
+                       ByVal lExpected As Long)
     nUnits = nUnits + 1
     If nUnits <= MAX_LISTED_UNITS Then
         sReport = sReport & lStart & "-" & lEnd & " | " & lLang & " | " & sKind & " | """ & Left$(CleanText(oDoc.Range(lStart, lEnd).Text), 30) & """" & vbCrLf
     End If
     If bFix Then
-        oDoc.Range(lStart, lEnd).LanguageID = LANG_ENGLISH_US
+        oDoc.Range(lStart, lEnd).LanguageID = lExpected
         ' Setting LanguageID leaves LanguageDetected True (read back 2026-11-10), and Word's automatic language detection then
         ' re-analyses the paragraph and tags a list of names ("Zanoah, En Gannim, Tappuah ...") as German again: the 17 de-DE
         ' paragraphs came back within hours of the fix. LanguageDetected = False marks the language as set by the user, not detected.
@@ -360,6 +382,41 @@ Private Sub FinishUnit(ByVal oDoc As Word.Document, ByVal lStart As Long, ByVal 
         On Error GoTo 0
     End If
 End Sub
+
+' RT-146d (I18N-8): the Word language id the VerseText of this docm must carry. A docm of another language sets the custom
+' document property rwb.verseLanguage to its tag; without it the edition is English (US), as every docm so far. An unknown tag
+' returns -1 and Test 96 fails at once (a scan against a wrong language would walk every character).
+Public Function ExpectedVerseLanguageID(Optional ByVal sDocName As String = "") As Long
+    ExpectedVerseLanguageID = ExpectedVerseLanguageOf(ResolveDocument(sDocName))
+End Function
+
+Private Function ExpectedVerseLanguageOf(ByVal oDoc As Word.Document) As Long
+    Dim sTag As String
+    On Error Resume Next
+    sTag = CStr(oDoc.CustomDocumentProperties(VERSE_LANGUAGE_PROPERTY).value)
+    On Error GoTo 0
+    If Len(sTag) = 0 Then
+        ExpectedVerseLanguageOf = LANG_ENGLISH_US
+    Else
+        ExpectedVerseLanguageOf = LanguageIdOfTag(sTag)
+        If ExpectedVerseLanguageOf = UNKNOWN_LANGUAGE Then m_LastError = "ExpectedVerseLanguage: unknown language tag " & sTag & " in " & VERSE_LANGUAGE_PROPERTY
+    End If
+End Function
+
+' The tags of scripts/language-profiles.json (aeBibleAddin) and the languages of the translation pilot (es, fr, de, pt-BR, ru, fi).
+Public Function LanguageIdOfTag(ByVal sTag As String) As Long
+    Select Case LCase$(Trim$(sTag))
+        Case "en-us": LanguageIdOfTag = LANG_ENGLISH_US
+        Case "en-gb": LanguageIdOfTag = LANG_ENGLISH_UK
+        Case "de-de": LanguageIdOfTag = LANG_GERMAN
+        Case "fr-fr": LanguageIdOfTag = LANG_FRENCH
+        Case "es-es": LanguageIdOfTag = LANG_SPANISH
+        Case "pt-br": LanguageIdOfTag = LANG_PORTUGUESE_BRAZIL
+        Case "ru-ru": LanguageIdOfTag = LANG_RUSSIAN
+        Case "fi-fi": LanguageIdOfTag = LANG_FINNISH
+        Case Else: LanguageIdOfTag = UNKNOWN_LANGUAGE
+    End Select
+End Function
 
 ' ASCII-only, single line (the report is ASCII like the other rpt\ files).
 Private Function CleanText(ByVal s As String) As String
