@@ -6014,10 +6014,10 @@ PROC_ERR:
 End Function
 
 ' RT-146a: the text of every range of one story type (footnotes and endnotes come as one story each). Empty when the story does not exist.
-Private Function StoryTextOf(ByVal storyType As WdStoryType) As String
+Private Function StoryTextOf(ByVal wantedStory As WdStoryType) As String
     Dim rng As Word.Range
     On Error Resume Next
-    Set rng = ActiveDocument.StoryRanges(storyType)
+    Set rng = ActiveDocument.StoryRanges(wantedStory)
     If Err.Number <> 0 Then Err.Clear: Exit Function
     On Error GoTo 0
     Do While Not rng Is Nothing
@@ -6026,8 +6026,8 @@ Private Function StoryTextOf(ByVal storyType As WdStoryType) As String
     Loop
 End Function
 
-Private Function OccurrencesOf(ByVal text As String, ByVal what As String) As Long
-    If Len(text) > 0 Then OccurrencesOf = UBound(Split(text, what))
+Private Function OccurrencesOf(ByVal haystack As String, ByVal needle As String) As Long
+    If Len(haystack) > 0 Then OccurrencesOf = UBound(Split(haystack, needle))
 End Function
 
 ' Test 101 (V-1): double spaces in the footnote and endnote stories.

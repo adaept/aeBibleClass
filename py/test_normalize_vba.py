@@ -70,6 +70,21 @@ class StyleRule(unittest.TestCase):
         self.assertEqual(run(text), text)
 
 
+class StoryTypeAndWhatRules(unittest.TestCase):
+    """RT-146a 2026-11-28: a parameter named storyType and one named what made the VBE re-case them in every module."""
+    def test_lowercase_storytype_becomes_storytype(self):
+        self.assertEqual(run("x = \"view \" & Selection.storyType\r\n"), "x = \"view \" & Selection.StoryType\r\n")
+        self.assertEqual(run("If r.storytype = wdMainTextStory Then\r\n"), "If r.StoryType = wdMainTextStory Then\r\n")
+
+    def test_lowercase_what_named_argument_becomes_what(self):
+        self.assertEqual(run("Selection.GoTo what:=wdGoToPage, Which:=wdGoToAbsolute, Count:=n\r\n"),
+                         "Selection.GoTo What:=wdGoToPage, Which:=wdGoToAbsolute, Count:=n\r\n")
+
+    def test_what_that_is_not_a_named_argument_is_untouched(self):
+        text = "Dim whatever As Long\r\nx = \"what Test 84 reads\"\r\n' what to do\r\n"
+        self.assertEqual(run(text), text)
+
+
 class ExecRule(unittest.TestCase):
     def test_lowercase_exec_method_becomes_exec(self):
         self.assertEqual(run("Set oExec = wsh.exec(shellCmd)\r\n"), "Set oExec = wsh.Exec(shellCmd)\r\n")
