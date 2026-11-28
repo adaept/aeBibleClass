@@ -52,7 +52,7 @@ Private Const bTimeAllTests As Boolean = True
 ' Used to store Expected results
 Private oneBasedExpectedArray As Variant
 Private SkippedTestNum As Long
-Private Const MaxTests = 100
+Private Const MaxTests = 102
 Private ResultArray(1 To MaxTests) As Long
 Private GetPassFailArray(1 To MaxTests) As String
 Private TestTimingArray(0 To MaxTests) As Variant
@@ -73,6 +73,7 @@ Private OneVersePerPara As Boolean     ' Main branch has this set True and v59 o
 Private m_ReportBuf As String          ' Accumulates TestReport lines; flushed once at end of run
 Private m_lapRunStart As Double        ' Timer at the start of the run (LogTestLap)
 Private m_lastFuncError As Boolean     ' Set True in any Count function PROC_ERR; checked in GetPassFail
+Private m_softHyphenSplit As String    ' RT-146a: main and footnote counts of Test 102, shown in its FAIL hint
 Private m_lastHint As String           ' Set by Count functions on first violation; cleared in GetPassFail
 Private m_verseScanDone As Boolean     ' True after EnsureVerseMarkerCounts has walked the Doc this run
 Private m_verseMarkerCount As Long     ' Count of "Verse marker"-styled runs found in VerseText paragraphs
@@ -331,6 +332,7 @@ Private Sub Expected1BasedArray()
     ' Define the Expected RunTest Result values to store in the array
     '      RunTest 1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16     17 18  19 20 21 22 23 24    25 26 27   28  29  30 31 32   33   34 35 36 37  38   39 40 41 42 43 44 45 46 47 48 49  50   51    52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70  71  72 73 74 75 76 77 78 79 80 81 82     83     84 85 86 87 88 89 90 91 92 93 94 95 96 97 98)
     ' Test 100 (CountContractions, RT-84, 2026-11-13): expected 0; it FAILS (15) until the contractions are changed to the full forms in the docm.
+    ' Tests 101 and 102 (RT-146a, V-1 and V-2 of rvw/Code_review 2026-11-27.md section 8, 2026-11-28): 101 CountNoteDoubleSpaces expected 0 (Test 1 reads the main story only); 102 CountSoftHyphens expected 7553 = 7512 main story + 41 footnotes (the owner's hand-set optional hyphens, measured on docm 56b7d1ed; a word replacement by Find silently removes one).
     ' Baselines moved 2026-11-12 by the RWB front matter (RT-22a, follow-up FU-46): 3 front sections (Test 27 and 50: 145 to 148; Test 28: 79 to 82),
     ' 16 front paragraphs (Test 16: 33826 to 33842), 6 RWBFront paragraph styles (Test 49: 41 to 47), the ". (" before the licence URL in the
     ' copyright line (Test 9: 7 to 8) and the tab-only footer: the three tab-only spacers of the old first section are replaced by the first front
@@ -339,7 +341,7 @@ Private Sub Expected1BasedArray()
     ' Test 16 and Test 49 moved 2026-11-15 (owner-approved, the docm decides): Test 16 33842 to 33853 (+11 paragraphs: the Foreword, 10, and the trademark paragraph, 1);
     ' Test 49 47 to 45 (the Header and Footer paragraph styles are no longer used after the RT-84 fix, so 41 + 6 RWBFront - 2 = 45; Test 84 now 0).
     ' Test 16 moved again 2026-11-18 (owner-approved, the docm decides): 33853 to 33855 (+2 paragraphs: the Foreword split made by the owner in the docm session of 2026-11-17; proved by the session logs: 33853 after the 14-edit run, 33855 when the question word order run opened).
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33855, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 148, 82, 66, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 45, 148, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0)
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33855, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 148, 82, 66, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 45, 148, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -976,6 +978,10 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             RunTest (99)
             DoEvents
             RunTest (100)
+            DoEvents
+            RunTest (101)
+            DoEvents
+            RunTest (102)
         Case vbNo
             'MsgBox "You chose No.", vbInformation, "Response"
             Debug.Print ">>>RunBibleClassTests = NO"
@@ -1294,6 +1300,10 @@ Public Function GetTestDescription(num As Long) As String
         GetTestDescription = "Rule: the RWB front matter and the Study Bible are kept apart (RT-24, 2026-11-12) - the leading RWBFront sections hold only RWBFront paragraph styles and no footnote, endnote, field, hyperlink, table, shape or comment, and no RWBFront style is used after them - CountFrontMatterSeparationViolations should return 0"
     Case 100
         GetTestDescription = "Rule: formal voice (owner decision 2026-11-13, FU-51, RT-84) - no VerseText paragraph holds a contraction: a word ending in an apostrophe (U+2019) plus ll, re, ve, d, m or n't, or the word let's; the possessive 's is not a contraction - CountContractions (basFormalVoice) should return 0; Tests 60 to 65 still test their named forms"
+    Case 101
+        GetTestDescription = "Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0."
+    Case 102
+        GetTestDescription = "Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7553 (7512 main + 41 footnotes, measured on docm 56b7d1ed); a changed count needs the owner's decision before the baseline moves."
     Case 7 To 78
         GetTestDescription = ""
     Case Else
@@ -1585,6 +1595,12 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     Case 100
         ResultArray(TestNum) = basFormalVoice.CountContractions
         m_HintArray(TestNum) = "run ListContractions (basFormalVoice) for the list; FixContractions writes the full forms"
+    Case 101
+        ResultArray(TestNum) = CountNoteDoubleSpaces
+        m_HintArray(TestNum) = "search the footnotes for two spaces (Find in the footnote pane); Test 1 covers the main story"
+    Case 102
+        ResultArray(TestNum) = CountSoftHyphens
+        m_HintArray(TestNum) = "optional hyphens " & m_softHyphenSplit & "; a changed count means a word edit added or lost one (py/docm_front_softhyphens.py for the front matter)"
     Case Else
         Debug.Print "TestNum = " & TestNum & " >The test number is outside the accepted range"
     End Select
@@ -1817,6 +1833,10 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFrontMatterSeparationViolations"
     Case 100
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountContractions"
+    Case 101
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNoteDoubleSpaces"
+    Case 102
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSoftHyphens"
     Case Else
         Debug.Print "num = " & num & " >>The test number is outside the accepted range"
     End Select
@@ -2054,6 +2074,10 @@ Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As 
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFrontMatterSeparationViolations"
     Case 100
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountContractions"
+    Case 101
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNoteDoubleSpaces"
+    Case 102
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSoftHyphens"
     Case Else
         Debug.Print "num = " & num & " >>>The test number is outside the accepted range"
     End Select
@@ -5985,6 +6009,52 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSpaceFollowedByCarriageReturn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
+    m_lastFuncError = True
+    Resume PROC_EXIT
+End Function
+
+' RT-146a: the text of every range of one story type (footnotes and endnotes come as one story each). Empty when the story does not exist.
+Private Function StoryTextOf(ByVal storyType As WdStoryType) As String
+    Dim rng As Word.Range
+    On Error Resume Next
+    Set rng = ActiveDocument.StoryRanges(storyType)
+    If Err.Number <> 0 Then Err.Clear: Exit Function
+    On Error GoTo 0
+    Do While Not rng Is Nothing
+        StoryTextOf = StoryTextOf & rng.Text
+        Set rng = rng.NextStoryRange
+    Loop
+End Function
+
+Private Function OccurrencesOf(ByVal text As String, ByVal what As String) As Long
+    If Len(text) > 0 Then OccurrencesOf = UBound(Split(text, what))
+End Function
+
+' Test 101 (V-1): double spaces in the footnote and endnote stories.
+Private Function CountNoteDoubleSpaces() As Long
+    On Error GoTo PROC_ERR
+    CountNoteDoubleSpaces = OccurrencesOf(StoryTextOf(wdFootnotesStory), "  ") + OccurrencesOf(StoryTextOf(wdEndnotesStory), "  ")
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.CountNoteDoubleSpaces | Err: " & Err.Number & " | " & Err.Description
+    m_lastFuncError = True
+    Resume PROC_EXIT
+End Function
+
+' Test 102 (V-2): Word's optional hyphen Chr(31) in the main story plus the footnotes; the split is kept for the FAIL hint.
+Private Function CountSoftHyphens() As Long
+    On Error GoTo PROC_ERR
+    Dim mainCount As Long
+    Dim noteCount As Long
+    mainCount = OccurrencesOf(StoryTextOf(wdMainTextStory), Chr(31))
+    noteCount = OccurrencesOf(StoryTextOf(wdFootnotesStory), Chr(31))
+    m_softHyphenSplit = "main " & mainCount & " (baseline 7512), footnotes " & noteCount & " (baseline 41)"
+    CountSoftHyphens = mainCount + noteCount
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.CountSoftHyphens | Err: " & Err.Number & " | " & Err.Description
     m_lastFuncError = True
     Resume PROC_EXIT
 End Function
