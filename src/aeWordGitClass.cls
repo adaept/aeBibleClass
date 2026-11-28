@@ -158,21 +158,22 @@ Private Function aeDocumentTheWordCode(Optional ByVal varDebug As Variant) As Bo
     Dim response As VbMsgBoxResult
     
     ' Display the message box with "Yes" and "No" buttons
-    response = MsgBox("Files will be deleted from" & vbCrLf & _
-        FolderWithVBAProjectFiles & "*.*", vbYesNo + vbQuestion, "aeDocumentTheWordCode")
+    response = MsgBox("VBA files (.bas .cls .frm .frx) will be deleted from" & vbCrLf & _
+        FolderWithVBAProjectFiles, vbYesNo + vbQuestion, "aeDocumentTheWordCode")
     ' Handle the user's response
     Select Case response
         Case vbYes
             'MsgBox "You chose Yes.", vbInformation, "Response"
             ' Add your code here for when the user selects Yes
-            On Error Resume Next
-            Kill FolderWithVBAProjectFiles & "*.*"
-            If Err.Number <> 0 Then
-                MsgBox "Could not clear folder: " & Err.Description & vbCrLf & _
+            ' RT-146c (S-4): only the VBA export files, only in a safe folder, each deletion reported
+            Dim strClearError As String
+            strClearError = basSafeFolder.ClearVbaExportFiles(FolderWithVBAProjectFiles)
+            Debug.Print "Deleted before the export:" & vbLf & basSafeFolder.ClearLog()
+            If Len(strClearError) > 0 Then
+                MsgBox "Could not clear folder: " & strClearError & vbCrLf & _
                        FolderWithVBAProjectFiles, vbCritical, "aeDocumentTheWordCode"
                 Exit Function
             End If
-            On Error GoTo PROC_ERR
         Case vbNo
             'MsgBox "You chose No.", vbInformation, "Response"
             ' Add your code here for when the user selects No

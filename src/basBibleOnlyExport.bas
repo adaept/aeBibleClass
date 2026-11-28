@@ -166,6 +166,8 @@ Public Sub ExportPreflight()
     Set oExec = oShell.Exec("cmd.exe /c node --version")
     nodeVersion = Trim$(oExec.StdOut.ReadAll)
     Debug.Print "Node on PATH    : " & IIf(Len(nodeVersion) > 0, nodeVersion, "NOT FOUND - Pass 7d would fail")
+    Set oExec = oShell.Exec("cmd.exe /c where node")
+    Debug.Print "Node resolved to: " & Replace(Trim$(oExec.StdOut.ReadAll), vbCrLf, " | ") & " (the first one runs; check it is the install you expect)"
 
     Debug.Print "Missing fonts   : [" & basFontRunAudit.MissingAllowedFonts() & "] (empty is good)"
     Debug.Print "Options.StoreRSIDOnSave now: " & Options.StoreRSIDOnSave & " (the export restores this)"
@@ -478,7 +480,7 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
     If oSettings("FinishFontsInNode") Then
         Dim finishRc As Long
         Dim finishedPath As String
-        finishedPath = destPath & ".finished.tmp"
+        finishedPath = destPath & "." & Format$(Now, "yyyymmddhhnnss") & "-" & CStr(Int(Rnd * 100000)) & ".finished.tmp"  ' RT-146c S-3: unique, not predictable
         If Dir(finishedPath) <> "" Then Kill finishedPath
         finishRc = RunNodeStep("Pass7d_FinishFonts", oSettings("RwbToolsFolder") & "\tools\rwb-export\docx-finish-cli.mjs", _
             Array(destPath, finishedPath))

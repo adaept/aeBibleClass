@@ -241,3 +241,6 @@ pip-log.txt
 
 # Mac crap
 .DS_Store
+
+# RT-54: rewritten by every test run, not evidence
+rpt/HeadingLog.txt
