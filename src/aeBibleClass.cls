@@ -52,7 +52,7 @@ Private Const bTimeAllTests As Boolean = True
 ' Used to store Expected results
 Private oneBasedExpectedArray As Variant
 Private SkippedTestNum As Long
-Private Const MaxTests = 102
+Private Const MaxTests = 104
 Private ResultArray(1 To MaxTests) As Long
 Private GetPassFailArray(1 To MaxTests) As String
 Private TestTimingArray(0 To MaxTests) As Variant
@@ -74,6 +74,11 @@ Private m_ReportBuf As String          ' Accumulates TestReport lines; flushed o
 Private m_lapRunStart As Double        ' Timer at the start of the run (LogTestLap)
 Private m_lastFuncError As Boolean     ' Set True in any Count function PROC_ERR; checked in GetPassFail
 Private m_softHyphenSplit As String    ' RT-146a: main and footnote counts of Test 102, shown in its FAIL hint
+Private Const EM_DASH_CODE As Long = &H2014          ' Test 103
+Private Const NO_BREAK_SPACE_CODE As Long = 160      ' Test 103
+Private Const C1_FIRST_CODE As Long = &H80             ' Test 104: the C1 control characters U+0080 ...
+Private Const C1_LAST_CODE As Long = &H9F              ' ... to U+009F
+Private Const REPLACEMENT_CHARACTER_CODE As Long = &HFFFD  ' Test 104
 Private m_lastHint As String           ' Set by Count functions on first violation; cleared in GetPassFail
 Private m_verseScanDone As Boolean     ' True after EnsureVerseMarkerCounts has walked the Doc this run
 Private m_verseMarkerCount As Long     ' Count of "Verse marker"-styled runs found in VerseText paragraphs
@@ -333,6 +338,8 @@ Private Sub Expected1BasedArray()
     '      RunTest 1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16     17 18  19 20 21 22 23 24    25 26 27   28  29  30 31 32   33   34 35 36 37  38   39 40 41 42 43 44 45 46 47 48 49  50   51    52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70  71  72 73 74 75 76 77 78 79 80 81 82     83     84 85 86 87 88 89 90 91 92 93 94 95 96 97 98)
     ' Test 100 (CountContractions, RT-84, 2026-11-13): expected 0; it FAILS (15) until the contractions are changed to the full forms in the docm.
     ' Tests 101 and 102 (RT-146a, V-1 and V-2 of rvw/Code_review 2026-11-27.md section 8, 2026-11-28): 101 CountNoteDoubleSpaces expected 0 (Test 1 reads the main story only); 102 CountSoftHyphens expected 7553 = 7512 main story + 41 footnotes (the owner's hand-set optional hyphens, measured on docm 56b7d1ed; a word replacement by Find silently removes one).
+    ' Test 103 (owner 2026-11-29): CountSpacedEmDashes expected 0 - an em dash has no space before or after it, as in the verse text (219 em dashes, none spaced); found 3 outside the verses (p18988 twice, footnote 103).
+    ' Test 104 (owner 2026-11-29): CountEncodingDamage expected 0 - no C1 control character U+0080 to U+009F and no replacement character U+FFFD (the marks of text decoded with the wrong encoding); wrong in every language.
     ' Baselines moved 2026-11-12 by the RWB front matter (RT-22a, follow-up FU-46): 3 front sections (Test 27 and 50: 145 to 148; Test 28: 79 to 82),
     ' 16 front paragraphs (Test 16: 33826 to 33842), 6 RWBFront paragraph styles (Test 49: 41 to 47), the ". (" before the licence URL in the
     ' copyright line (Test 9: 7 to 8) and the tab-only footer: the three tab-only spacers of the old first section are replaced by the first front
@@ -341,7 +348,7 @@ Private Sub Expected1BasedArray()
     ' Test 16 and Test 49 moved 2026-11-15 (owner-approved, the docm decides): Test 16 33842 to 33853 (+11 paragraphs: the Foreword, 10, and the trademark paragraph, 1);
     ' Test 49 47 to 45 (the Header and Footer paragraph styles are no longer used after the RT-84 fix, so 41 + 6 RWBFront - 2 = 45; Test 84 now 0).
     ' Test 16 moved again 2026-11-18 (owner-approved, the docm decides): 33853 to 33855 (+2 paragraphs: the Foreword split made by the owner in the docm session of 2026-11-17; proved by the session logs: 33853 after the 14-edit run, 33855 when the question word order run opened).
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33855, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 148, 82, 66, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 45, 148, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553)
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33855, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 148, 82, 66, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 45, 148, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553, 0, 0)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -982,6 +989,10 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             RunTest (101)
             DoEvents
             RunTest (102)
+            DoEvents
+            RunTest (103)
+            DoEvents
+            RunTest (104)
         Case vbNo
             'MsgBox "You chose No.", vbInformation, "Response"
             Debug.Print ">>>RunBibleClassTests = NO"
@@ -1245,7 +1256,7 @@ Public Function GetTestDescription(num As Long) As String
     Case 72
         GetTestDescription = "Rule: No 'VerseText' paragraph is left- or right-aligned - all VerseText must be justified; OneVersePerPara branch only - CountStyleParagraphsNotAligned(""VerseText"", wdAlignParagraphJustify) should return 0"
     Case 73
-        GetTestDescription = "Rule: No invisible Unicode characters in any story range - zero-width space U+200B, zero-width non-joiner U+200C, zero-width joiner U+200D, BOM U+FEFF, word joiner U+2060 (common paste artifacts) - CountInvisibleCharacters should return 0"
+        GetTestDescription = "Rule: No invisible Unicode characters in any story range - zero-width space U+200B, zero-width non-joiner U+200C, zero-width joiner U+200D, BOM U+FEFF, word joiner U+2060 (common paste artifacts), and since 2026-11-29 the direction marks U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, U+061C (needed only in a right-to-left edition; language profile groups invisibleCharacters and directionMarks) - CountInvisibleCharacters should return 0"
     Case 74
         GetTestDescription = "Integrity: No visually-empty paragraphs carrying inline shapes, fields, or bookmarks - CountEmptyParagraphsWithInlineContent should return 0"
     Case 75
@@ -1304,6 +1315,10 @@ Public Function GetTestDescription(num As Long) As String
         GetTestDescription = "Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0."
     Case 102
         GetTestDescription = "Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7553 (7512 main + 41 footnotes, measured on docm 56b7d1ed); a changed count needs the owner's decision before the baseline moves."
+    Case 103
+        GetTestDescription = "Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0."
+    Case 104
+        GetTestDescription = "Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0."
     Case 7 To 78
         GetTestDescription = ""
     Case Else
@@ -1601,6 +1616,12 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     Case 102
         ResultArray(TestNum) = CountSoftHyphens
         m_HintArray(TestNum) = "optional hyphens " & m_softHyphenSplit & "; a changed count means a word edit added or lost one (py/docm_front_softhyphens.py for the front matter)"
+    Case 103
+        ResultArray(TestNum) = CountSpacedEmDashes
+        m_HintArray(TestNum) = "find "" ^+"" and ""^+ "" (Word: ^+ is the em dash) in the body and the footnotes"
+    Case 104
+        ResultArray(TestNum) = CountEncodingDamage
+        m_HintArray(TestNum) = "find ^u65533 (U+FFFD) and the C1 characters ^u128 to ^u159 in the body and the footnotes; the text around them was decoded with the wrong encoding"
     Case Else
         Debug.Print "TestNum = " & TestNum & " >The test number is outside the accepted range"
     End Select
@@ -1837,6 +1858,10 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNoteDoubleSpaces"
     Case 102
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSoftHyphens"
+    Case 103
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSpacedEmDashes"
+    Case 104
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEncodingDamage"
     Case Else
         Debug.Print "num = " & num & " >>The test number is outside the accepted range"
     End Select
@@ -2078,6 +2103,10 @@ Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As 
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNoteDoubleSpaces"
     Case 102
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSoftHyphens"
+    Case 103
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSpacedEmDashes"
+    Case 104
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEncodingDamage"
     Case Else
         Debug.Print "num = " & num & " >>>The test number is outside the accepted range"
     End Select
@@ -2139,7 +2168,9 @@ Private Function CountInvisibleCharacters() As Long
     Dim i As Long
     Dim total As Long
 
-    targets = Array(ChrW(&H200B), ChrW(&H200C), ChrW(&H200D), ChrW(&HFEFF), ChrW(&H2060))
+    targets = Array(ChrW(&H200B), ChrW(&H200C), ChrW(&H200D), ChrW(&HFEFF), ChrW(&H2060), _
+                    ChrW(&H200E), ChrW(&H200F), ChrW(&H202A), ChrW(&H202B), ChrW(&H202C), ChrW(&H202D), ChrW(&H202E), _
+                    ChrW(&H2066), ChrW(&H2067), ChrW(&H2068), ChrW(&H2069), ChrW(&H61C))  ' zero-width characters, then the direction marks (2026-11-29)
     ReDim counts(UBound(targets))
 
     For Each r In ActiveDocument.StoryRanges
@@ -6028,6 +6059,52 @@ End Function
 
 Private Function OccurrencesOf(ByVal haystack As String, ByVal needle As String) As Long
     If Len(haystack) > 0 Then OccurrencesOf = UBound(Split(haystack, needle))
+End Function
+
+' Test 104: C1 control characters and the replacement character in the body, footnote and endnote stories.
+Private Function CountEncodingDamage() As Long
+    On Error GoTo PROC_ERR
+    Dim storyAll As String
+    Dim c1Code As Long
+    storyAll = StoryTextOf(wdMainTextStory) & vbCr & StoryTextOf(wdFootnotesStory) & vbCr & StoryTextOf(wdEndnotesStory)
+    For c1Code = C1_FIRST_CODE To C1_LAST_CODE
+        CountEncodingDamage = CountEncodingDamage + OccurrencesOf(storyAll, ChrW(c1Code))
+    Next c1Code
+    CountEncodingDamage = CountEncodingDamage + OccurrencesOf(storyAll, ChrW(REPLACEMENT_CHARACTER_CODE))
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.CountEncodingDamage | Err: " & Err.Number & " | " & Err.Description
+    m_lastFuncError = True
+    Resume PROC_EXIT
+End Function
+
+' Test 103: em dashes with a space or a no-break space right before or right after them, in the body, footnote and endnote stories.
+Private Function CountSpacedEmDashes() As Long
+    On Error GoTo PROC_ERR
+    Dim storyAll As String
+    Dim dashAt As Long
+    Dim charBefore As String
+    Dim charAfter As String
+    storyAll = StoryTextOf(wdMainTextStory) & vbCr & StoryTextOf(wdFootnotesStory) & vbCr & StoryTextOf(wdEndnotesStory)
+    dashAt = InStr(1, storyAll, ChrW(EM_DASH_CODE))
+    Do While dashAt > 0
+        charBefore = "": charAfter = ""
+        If dashAt > 1 Then charBefore = Mid$(storyAll, dashAt - 1, 1)
+        If dashAt < Len(storyAll) Then charAfter = Mid$(storyAll, dashAt + 1, 1)
+        If IsSpaceBesideDash(charBefore) Or IsSpaceBesideDash(charAfter) Then CountSpacedEmDashes = CountSpacedEmDashes + 1
+        dashAt = InStr(dashAt + 1, storyAll, ChrW(EM_DASH_CODE))
+    Loop
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.CountSpacedEmDashes | Err: " & Err.Number & " | " & Err.Description
+    m_lastFuncError = True
+    Resume PROC_EXIT
+End Function
+
+Private Function IsSpaceBesideDash(ByVal oneChar As String) As Boolean
+    IsSpaceBesideDash = (oneChar = " " Or oneChar = ChrW(NO_BREAK_SPACE_CODE))
 End Function
 
 ' Test 101 (V-1): double spaces in the footnote and endnote stories.
