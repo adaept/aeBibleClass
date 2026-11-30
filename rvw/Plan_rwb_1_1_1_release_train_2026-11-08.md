@@ -123,7 +123,7 @@ Status legend: ✅ Done | 🟡 In progress | 🔴 Blocked | ⚪ Not started.
 | RT-146c | **PL-3: security fixes of RT-50a** S-4 (`aeWordGitClass.cls` deletes `*.*` with `Kill` under `On Error Resume Next`: refuse an empty, root or unexpected folder and log what is deleted), S-2 (print the resolved `node` path in `ExportPreflight`), S-3 (a unique temp file name); RT-54 (untrack `rpt/HeadingLog.txt`, git-ignore it) | VBA | 2 | 100 | - | RT-146f, R27-6 | - | ✅ 2026-11-28 imported, compiled and exported by the owner (export round trip byte-identical, docm `56b7d1ed`); built outside src in `C:/adaept/aeTest/rt146c/` (new `basSafeFolder.bas`, patched `aeWordGitClass.cls` and `basBibleOnlyExport.bas`): behaviour test 18 of 18 in real Word, patched class compiles; RT-54 done (HeadingLog.txt untracked); owner approved the move into `src` |
 | RT-146d | **PL-3: English-only audits per language (I18N-8)**: profile field `audits` in `scripts/language-profiles.json` (contractions on/off, expected Word language) and a test that every audit group is named in it; Test 96 `CountVerseRunsNotEnglish` takes the edition language instead of a constant | VBA | 2 | 100 | - | RT-146f | - | ✅ 2026-11-28 Test 96 PASS 0 in the real docm after the import (owner, 16:26, docm `2289df0e`, 1.2 s; export clean); JS done: `audits` in `scripts/language-profiles.json` (contractions, quoteMarks, verseLanguage, frontMatter; en-GB verse language en-US because the converter keeps the US tags), `taskpane/src/language-audits.ts`, 3 profile tests, Case 96 port takes the expected language (2 tests); Python and aeRWB profile tests pass. VBA built outside src in `C:/adaept/aeTest/rt146d/src/` (`basDocmHygiene.bas`: `rwb.verseLanguage` property, tag table, unknown tag fails at once; Test 96 description): first Word run hit a compile error (Word language constant names), replaced by named ids; then in hidden Word on copies of docm `1a03e909`: 9 of 9 (tag table, clean copy 0, unknown tag -1 at once, explicit en-US 0, planted German word 1) and the class compiles; owner approved, moved into `src` (parity still clean); imported and run by the owner |
 | RT-146e | **PL-3: PB-2, export destination configurable** (owner 2026-11-28: NO change to the `src` folder and no docm move: the docm stays beside `src`, `ImportAllVBAFiles` keeps reading `ThisDocument.Path`); code built or tested outside `src` (copies, the Word COM harness) is moved into `src` only after the owner is told which files and why: a manual QA step; full gate afterwards | VBA | 2 | 80 | - | RT-146f, PB-2 | - | 🟡 2026-11-29 built outside src in `C:/adaept/aeTest/rt146e/src/basBibleOnlyExport.bas`: setting `ExportFolder` (empty = the folder of the source docm, as before), `ExportFolderFor` refuses a missing folder, OneDrive and `src` (10 of 10 in Word); the docx, the work copy and the Pass 9 snapshot go to the export folder, the reports (also the two tracked verify reports) stay in `rpt\` of the source folder; three full exports of copies in hidden Word, all CLEAN (0 issues): with an export folder (docx in it, work copy and snapshot made there and deleted) and with the default (docx beside the docm as before); the two docx have identical text and styles (32,735 paragraphs); WAITS for the owner to approve the move into `src` |
-| RT-146f | **PL-3 USER ACTION: import the batch into the docm, then the full `RUN_THE_TESTS`** (this run is the Pilot 3 test baseline; do not save the docm afterwards); the assistant verifies with the gate parsers | Owner | 1 | 0 | - | RT-127 | RT-146a, RT-146c, RT-146d, RT-146e | ⚪ 2026-11-28 owner accepted 2026-11-28, review 2026-11-27 section 12.2; not started |
+| RT-146f | **PL-3 USER ACTION: import the batch into the docm, then the full `RUN_THE_TESTS`** (this run is the Pilot 3 test baseline; do not save the docm afterwards); the assistant verifies with the gate parsers | Owner | 1 | 100 | - | RT-127 | RT-146a, RT-146c, RT-146d, RT-146e | ✅ 2026-11-30 12:48 the owner's full `RUN_THE_TESTS` on docm `c6d111a7` (the batch and the test speed-ups of review 2026-11-27 section 13 imported, aeBibleClass `4b6ef64`): gate parsers PASS, `rpt/TestReport.txt` 104/104 PASS, completed 2026-11-30 12:48:42, runtime 757.77 s (was 2,069.5 s on 2026-11-18), `rpt/VerseStructureAudit.txt` 31102 / 31102 verses, 0 structural issues; both reports newer than the docm. The Pilot 3 test baseline. RT-146e (export folder) is not in this run: it waits for the owner's OK to move into `src` and needs no test run (it changes only where the export writes) |
 | RT-147 | **PL-5: QV-9 as a step of the UK edition of Pilot 3 (`pilot-en-gb-2`)**: the front-matter quotations checked against the UK verse text (`rwb.verify` front-quotes with the en-GB text) | Node | 1 | 0 | - | QV-9 | RT-127 | ⚪ 2026-11-28 owner accepted 2026-11-28, review 2026-11-27 section 12.2; not started |
 | RT-148 | **PL-6: JS-only add-in release after Pilot 3** (`release.gate --addin-only`, preview channel, tested IN WORD before the tag; `main` was 368 commits past `v1.2.5` on 2026-11-28; CR-9c CSP report-only rides in it) | Add-in | 2 | 0 | - | CR-9c | RT-127 | ⚪ 2026-11-28 owner accepted 2026-11-28, review 2026-11-27 section 12.2; not started |
 | RT-149 | **PL-7: status check `npm run check.status`** (part of `npm run check`): in each `rvw/*.md` an ID shows one status in every table, a ⚪ row names no commit, a ✅ row names a commit or a file; baseline for the old reviews (proposal P-1) | Node | 2 | 100 | - | R27-2 | - | ✅ 2026-11-28 `scripts/check_status.py`, `npm run check.status` (in `npm run check`), 9 tests, baseline of 5 old violations; found and fixed R27-9 in the live review |
@@ -194,25 +194,25 @@ Status legend: ✅ Done | 🟡 In progress | 🔴 Blocked | ⚪ Not started.
 ### Progress of this side (generated; the same figures are in the hub plan section 2a)
 
 <!-- PROGRESS:BEGIN -->
-**Overall: 86% complete** (101 of 153 tasks finished; 270.05 of 315 effort points done). Generated from the table above by `npm run release.progress -- --write`; do not edit by hand.
+**Overall: 86% complete** (102 of 153 tasks finished; 271.05 of 315 effort points done). Generated from the table above by `npm run release.progress -- --write`; do not edit by hand.
 
 | By side | Tasks | Finished | Points done / total | % |
 |---|---|---|---|---|
 | VBA (aeBibleClass) | 35 | 23 | 69.20 / 77 | 90% |
 | Node (aeRWB, release, RadiantWordBible) | 67 | 49 | 126.10 / 139 | 91% |
 | Add-in (aeBibleAddin) | 29 | 13 | 46.55 / 61 | 76% |
-| Owner (decisions, Word sessions, writing) | 22 | 16 | 28.20 / 38 | 74% |
+| Owner (decisions, Word sessions, writing) | 22 | 17 | 29.20 / 38 | 77% |
 
 | By phase | Tasks | Finished | Points done / total | % |
 |---|---|---|---|---|
 | Phase 0 | 14 | 14 | 32.00 / 32 | 100% |
 | Phase 1 | 13 | 13 | 29.00 / 29 | 100% |
 | Phase 2 | 6 | 6 | 18.00 / 18 | 100% |
-| Phase 3 | 92 | 48 | 138.30 / 176 | 79% |
+| Phase 3 | 92 | 49 | 139.30 / 176 | 79% |
 | Phase 4 | 6 | 3 | 9.00 / 13 | 69% |
 | Cross-cutting (during the process) | 22 | 17 | 43.75 / 47 | 93% |
 
-Open points that wait on the owner: 9.80 of 38; open points of build work (VBA, Node, add-in): 35.15 of 277.
+Open points that wait on the owner: 8.80 of 38; open points of build work (VBA, Node, add-in): 35.15 of 277.
 Tasks with weight 0 are listed but not counted: RT-72, RT-95, RT-142, RT-143, RT-144, RT-106, RT-109, RT-126, RT-53.
 <!-- PROGRESS:END -->
 

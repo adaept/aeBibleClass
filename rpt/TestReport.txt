@@ -145,7 +145,7 @@ PASS              Copy ()       Test = 71     63            63            U+201D
 PASS              Copy ()       Test = 72     0             0             CountStyleParagraphsNotAligned(VerseText, Justify)
   Rule: No 'VerseText' paragraph is left- or right-aligned - all VerseText must be justified; OneVersePerPara branch only - CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify) should return 0
 PASS              Copy ()       Test = 73     0             0             CountInvisibleCharacters
-  Rule: No invisible Unicode characters in any story range - zero-width space U+200B, zero-width non-joiner U+200C, zero-width joiner U+200D, BOM U+FEFF, word joiner U+2060 (common paste artifacts) - CountInvisibleCharacters should return 0
+  Rule: No invisible Unicode characters in any story range - zero-width space U+200B, zero-width non-joiner U+200C, zero-width joiner U+200D, BOM U+FEFF, word joiner U+2060 (common paste artifacts), and since 2026-11-29 the direction marks U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, U+061C (needed only in a right-to-left edition; language profile groups invisibleCharacters and directionMarks) - CountInvisibleCharacters should return 0
 PASS              Copy ()       Test = 74     0             0             CountEmptyParagraphsWithInlineContent
   Integrity: No visually-empty paragraphs carrying inline shapes, fields, or bookmarks - CountEmptyParagraphsWithInlineContent should return 0
 PASS              Copy ()       Test = 75     0             0             CountApprovedStylesWithListParagraphRisk
@@ -191,7 +191,7 @@ PASS              Copy ()       Test = 94     0             0             AuditV
 PASS              Copy ()       Test = 95     0             0             CountFontRunsOutsideAllowlist
   Rule: the text is set in free fonts only - every run resolves to Carlito, Noto Sans or Liberation Serif (owner rule 2026-11-07; the fonts that ship with Office and Windows restrict printing and distribution). Reads the font of every run through Word Find in every story and counts the runs outside the allowlist (found 2026-11-07: 18 verse runs, 7 DatAuthRef, 1 footnote, 3 BodyText non-Latin; cleaned by basDocmHygiene.FixDirectFontRuns) - CountFontRunsOutsideAllowlist should return 0
 PASS              Copy ()       Test = 96     0             0             CountVerseRunsNotEnglish
-  Rule: no VerseText paragraph carries a language other than English (US), neither on a run nor on a paragraph mark (found 2026-11-10: 17 paragraph marks and 11 text stretches tagged de-DE; cleaned by basDocmHygiene.FixVerseTextLanguage). Characters outside VerseText, for example the German tags in BibleIndexList, are out of scope (follow-up FU-1) - CountVerseRunsNotEnglish should return 0
+  Rule: no VerseText paragraph carries a language other than the edition's verse language - English (US) unless the docm property rwb.verseLanguage names another tag (RT-146d, I18N-8, 2026-11-28) - neither on a run nor on a paragraph mark (found 2026-11-10: 17 paragraph marks and 11 text stretches tagged de-DE; cleaned by basDocmHygiene.FixVerseTextLanguage). Characters outside VerseText, for example the German tags in BibleIndexList, are out of scope (follow-up FU-1) - CountVerseRunsNotEnglish should return 0
 PASS              Copy ()       Test = 97     0             0             CountThemeAndStyleSlotFontsOutsideAllowlist
   Rule: the document theme fonts and the font slots of the paragraph and character styles name only the three free fonts - Latin, complex script and East Asian slots; a theme token such as +Body Asian counts as the font its theme slot resolves to, an empty slot is fine (found 2026-11-10: Aptos theme, 327 slots naming Calibri, Times New Roman, Arial Unicode MS or MS Mincho; cleaned by basDocmHygiene.FixThemeFonts and FixStyleSlotFonts). The per-script fallback names inside the theme file are RT-40b - CountThemeAndStyleSlotFontsOutsideAllowlist should return 0
 PASS              Copy ()       Test = 98     0             0             CountStrayDirectFormattingRuns
@@ -200,14 +200,22 @@ PASS              Copy ()       Test = 99     0             0             CountF
   Rule: the RWB front matter and the Study Bible are kept apart (RT-24, 2026-11-12) - the leading RWBFront sections hold only RWBFront paragraph styles and no footnote, endnote, field, hyperlink, table, shape or comment, and no RWBFront style is used after them - CountFrontMatterSeparationViolations should return 0
 PASS              Copy ()       Test = 100    0             0             CountContractions
   Rule: formal voice (owner decision 2026-11-13, FU-51, RT-84) - no VerseText paragraph holds a contraction: a word ending in an apostrophe (U+2019) plus ll, re, ve, d, m or n't, or the word let's; the possessive 's is not a contraction - CountContractions (basFormalVoice) should return 0; Tests 60 to 65 still test their named forms
-The Total Runtime: 2073.19 seconds
-[2026-11-18 21:42:32] Completed
+PASS              Copy ()       Test = 101    0             0             CountNoteDoubleSpaces
+  Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0.
+PASS              Copy ()       Test = 102    7553          7553          CountSoftHyphens
+  Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7553 (7512 main + 41 footnotes, measured on docm 56b7d1ed); a changed count needs the owner's decision before the baseline moves.
+PASS              Copy ()       Test = 103    0             0             CountSpacedEmDashes
+  Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0.
+PASS              Copy ()       Test = 104    0             0             CountEncodingDamage
+  Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0.
+The Total Runtime: 757.77 seconds
+[2026-11-30 12:48:42] Completed
 BibleClass VERSION: 0.2.0
 BibleClass VERSION_DATE: September 17, 2026
 == Word Build Info ==
 Application Name: Microsoft Word
 Platform Version: 16.0
-Platform Build: 16.0.20527
-Full Version String: Microsoft Word 16.0 (16.0.20527)
+Platform Build: 16.0.20625
+Full Version String: Microsoft Word 16.0 (16.0.20625)
 Marketing Version: 2506 (Build 18925.20158)
 Source: Microsoft 365 Current Channel, July 2025 update
