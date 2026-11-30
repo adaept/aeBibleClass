@@ -76,6 +76,8 @@ Private m_haltFired As Boolean
 Private m_report As String          ' accumulated run log, written to rpt\ at exit
 Private m_issues As Long            ' Count of halts/errors/failed post-save steps
 Private m_reportFolder As String    ' folder whose rpt\ receives the report
+Private m_docxOutputFolderError As String  ' RT-146e: why ScriptureDocxOutputFolderFor refused the setting
+Private m_exportRunning As Boolean     ' RT-146e: True between the start and the exit of ExportScriptureOnlyDocx
 Private m_runStart As Double        ' Timer at run start (seconds since midnight)
 Private m_lapStart As Double        ' Timer at the end of the previous lap
 Private m_timings As String         ' per-pass timing table, appended to the report
@@ -216,12 +218,22 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
     If sourcePath = "" Then sourcePath = ActiveDocument.FullName
     Dim SourceFolder As String
     SourceFolder = Left$(sourcePath, InStrRev(sourcePath, "\"))
-    If workingPath = "" Then workingPath = SourceFolder & "RadiantWordBible_work.docm"
-    If destPath = "" Then destPath = SourceFolder & "RadiantWordBible.docx"
     m_reportFolder = Left$(SourceFolder, Len(SourceFolder) - 1)
+    m_exportRunning = True
 
     Dim oSettings As Object
     Set oSettings = GetExportSettings()
+    ' RT-146e (PB-2): the docx, the work copy and the Pass 9 snapshot go to the export folder (the setting
+    ' ScriptureDocxOutputFolder; empty = the folder of the source docm, as before). The report stays in rpt\ of the source folder;
+    ' the py\ steps run from the source folder.
+    Dim outFolder As String
+    outFolder = ScriptureDocxOutputFolderFor(SourceFolder, CStr(oSettings("ScriptureDocxOutputFolder")))
+    If Len(outFolder) = 0 Then
+        ExportLog "HALT: " & m_docxOutputFolderError
+        GoTo PROC_EXIT
+    End If
+    If workingPath = "" Then workingPath = outFolder & "RadiantWordBible_work.docm"
+    If destPath = "" Then destPath = outFolder & "RadiantWordBible.docx"
     ExportLog "---- RadiantWordBible export " & Format(Now, "yyyy-mm-dd hh:nn:ss") & _
         " | ExportVersion " & oSettings("ExportVersion") & " ----"
     Dim sKey As Variant
@@ -347,7 +359,7 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
     ' verse text: a text edit can no longer make Pass 9 fail, while the emphasis, alignment, style, section and header checks still
     ' compare a true before with a true after. BaselineDocxRelPath, when set, names a stored docx instead (the old behaviour).
     If Len(oSettings("BaselineDocxRelPath")) = 0 And oSettings("ReplaceEmphasisStyles") Then
-        m_snapshotPath = Pass4b2_SaveBaselineSnapshot(oDoc, SourceFolder)
+        m_snapshotPath = Pass4b2_SaveBaselineSnapshot(oDoc, outFolder)
         LapTimer "Pass4b2_SaveBaselineSnapshot"
         If Len(m_snapshotPath) = 0 Then
             HaltExport "Pass4b2_SaveBaselineSnapshot", "the baseline snapshot could not be saved - see the Immediate window"
@@ -577,6 +589,7 @@ PROC_EXIT:
     StopKeepAwake
     LogTimingSummary
     WriteExportReport
+    m_exportRunning = False
     Exit Sub
 PROC_ERR:
     Application.ScreenUpdating = True
@@ -824,7 +837,7 @@ Public Function VerifyScriptureOnlyStrip(ByVal oDoc As Object) As Long
 
     sOut = sOut & NL & "TOTAL violations: " & violations & NL
     ExportLog sOut
-    WriteReportFileTo oDoc.Path, "VerifyScriptureOnlyStrip.txt", sOut
+    WriteReportFileTo ReportFolderFor(oDoc), "VerifyScriptureOnlyStrip.txt", sOut
     VerifyScriptureOnlyStrip = violations
 
 PROC_EXIT:
@@ -1335,7 +1348,7 @@ Public Function VerifyBibleIndexPageNumbers(ByVal docPath As String) As Long
 
     sOut = sOut & NL & "TOTAL mismatches: " & mismatches & NL
     ExportLog sOut
-    WriteReportFileTo oDoc.Path, "VerifyBibleIndexPageNumbers.txt", sOut
+    WriteReportFileTo ReportFolderFor(oDoc), "VerifyBibleIndexPageNumbers.txt", sOut
 
     oDoc.Close SaveChanges:=False
     VerifyBibleIndexPageNumbers = mismatches
@@ -1524,7 +1537,51 @@ Public Function GetExportSettings() As Object
     ' rewrites every Microsoft font name, checks the result independently and replaces the docx. Needs Node on the PATH of this Word.
     d("FinishFontsInNode") = True
     d("RwbToolsFolder") = "C:\adaept\aeRWB"
+    ' RT-146e (PB-2, owner 2026-11-28: no change to src and no docm move): the folder for the docx, the work copy and the Pass 9
+    ' snapshot. Empty = the folder of the source docm (the behaviour before RT-146e). Refused: a missing folder, a folder under
+    ' OneDrive (backup only), the src folder. A full path, for example C:\adaept\aeTest\export\.
+    d("ScriptureDocxOutputFolder") = ""
     Set GetExportSettings = d
+End Function
+
+' ==========================================================================
+' ScriptureDocxOutputFolderFor (RT-146e, PB-2)
+' --------------------------------------------------------------------------
+' The folder (with a trailing backslash) for the export outputs: the setting ScriptureDocxOutputFolder, or the source folder when it
+' is empty. Returns "" and sets m_docxOutputFolderError (see ScriptureDocxOutputFolderError) when the folder does not exist, is
+' under OneDrive, or is the src folder of the project. Public so a test can call it.
+' ==========================================================================
+Public Function ScriptureDocxOutputFolderFor(ByVal sourceFolderPath As String, ByVal wantedFolder As String) As String
+    Dim fso As Object
+    Dim folderPath As String
+    m_docxOutputFolderError = ""
+    folderPath = Trim$(wantedFolder)
+    If Len(folderPath) = 0 Then folderPath = sourceFolderPath
+    If Right$(folderPath, 1) <> "\" Then folderPath = folderPath & "\"
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    If Not fso.FolderExists(folderPath) Then
+        m_docxOutputFolderError = "ScriptureDocxOutputFolder does not exist: " & folderPath
+    ElseIf InStr(1, folderPath, "\OneDrive", vbTextCompare) > 0 Then
+        m_docxOutputFolderError = "ScriptureDocxOutputFolder is under OneDrive (backup only, never a work folder): " & folderPath
+    ElseIf StrComp(folderPath, sourceFolderPath & "src\", vbTextCompare) = 0 Then
+        m_docxOutputFolderError = "ScriptureDocxOutputFolder is the src folder of the project: " & folderPath
+    Else
+        ScriptureDocxOutputFolderFor = folderPath
+    End If
+End Function
+
+' RT-146e: during an export the verify reports go to rpt\ of the source folder (they are tracked there), also when the work copy
+' sits in another export folder; a verify routine run on its own writes beside its document, as before.
+Private Function ReportFolderFor(ByVal oDoc As Object) As String
+    If m_exportRunning And Len(m_reportFolder) > 0 Then
+        ReportFolderFor = m_reportFolder
+    Else
+        ReportFolderFor = oDoc.Path
+    End If
+End Function
+
+Public Function ScriptureDocxOutputFolderError() As String
+    ScriptureDocxOutputFolderError = m_docxOutputFolderError
 End Function
 
 ' ==========================================================================
