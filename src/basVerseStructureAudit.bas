@@ -349,6 +349,9 @@ Public Sub GetMarkerTotals(ByRef vmTotal As Long, ByRef cvmTotal As Long)
     cvmTotal = 0
 
     Dim oPara As Object
+    Dim paraRng As Object
+    Dim paraChars As Object
+    Const MARKER_SCAN_CHARS As Long = 12   ' the leading characters searched for the Verse marker (unchanged)
     Dim numChars As Long
     Dim maxScan As Long
     Dim j As Long
@@ -360,6 +363,11 @@ Public Sub GetMarkerTotals(ByRef vmTotal As Long, ByRef cvmTotal As Long)
     ' counter and a lap line goes to rpt\MarkerTotalsLaps.txt every MARKER_LAP_EVERY
     ' VerseText paragraphs. See MarkerLapLog for how to read it.
     Const MARKER_LAP_EVERY As Long = 250
+    ' 2026-11-30: MemSnapshot (three WMI queries) costs about 0.4 s a call; on all 124 lap lines that was 25 to 49 s of
+    ' the walk. The memory figures now go on every MARKER_MEM_EVERY_LAPS-th lap line (and the DONE line); the
+    ' timing buckets and the power state stay on every line.
+    Const MARKER_MEM_EVERY_LAPS As Long = 10
+    Dim memPart As String
     Dim qpf As Currency, qMark As Currency, qNow As Currency, qWalk As Currency
     Dim tPara As Double, tFirst As Double, tCount As Double, tScan As Double  ' this lap
     Dim sPara As Double, sFirst As Double, sCount As Double, sScan As Double  ' whole walk
@@ -384,15 +392,23 @@ Public Sub GetMarkerTotals(ByRef vmTotal As Long, ByRef cvmTotal As Long)
         If oPara.Style.NameLocal = "VerseText" Then
             QueryPerformanceCounter qNow: tPara = tPara + (qNow - qMark) / qpf: qMark = qNow
             nVerse = nVerse + 1
-            firstCharStyle = oPara.Range.Characters(1).Style.NameLocal
+            ' Speed-up 2026-11-30: the paragraph's Range and its Characters collection are fetched once (was a new
+            ' oPara.Range.Characters for every read), and Characters.Count (26 s of the walk) is read only for a
+            ' paragraph shorter than 2 x MARKER_SCAN_CHARS positions: a longer one has at least MARKER_SCAN_CHARS
+            ' characters even if every character took two positions. Same characters read, same counts.
+            Set paraRng = oPara.Range
+            Set paraChars = paraRng.Characters
+            firstCharStyle = paraChars(1).Style.NameLocal
             If firstCharStyle = "Chapter Verse marker" Then
                 cvmTotal = cvmTotal + 1
             End If
             QueryPerformanceCounter qNow: tFirst = tFirst + (qNow - qMark) / qpf: qMark = qNow
-            numChars = oPara.Range.Characters.Count
+            maxScan = MARKER_SCAN_CHARS
+            If paraRng.End - paraRng.Start < 2 * MARKER_SCAN_CHARS Then
+                numChars = paraChars.Count
+                If numChars < maxScan Then maxScan = numChars
+            End If
             QueryPerformanceCounter qNow: tCount = tCount + (qNow - qMark) / qpf: qMark = qNow
-            maxScan = 12
-            If numChars < maxScan Then maxScan = numChars
             ' 2026-10-19: character 1 was read above (firstCharStyle), so the scan does not re-read it: a first
             ' character that is itself a Verse marker counts directly, otherwise the scan starts at character 2.
             ' Same Result as scanning from 1, one style read fewer per VerseText paragraph.
@@ -402,7 +418,7 @@ Public Sub GetMarkerTotals(ByRef vmTotal As Long, ByRef cvmTotal As Long)
                 For j = 2 To maxScan
                     nIter = nIter + 1
                     nIterLap = nIterLap + 1
-                    charStyle = oPara.Range.Characters(j).Style.NameLocal
+                    charStyle = paraChars(j).Style.NameLocal
                     If charStyle = "Verse marker" Then
                         vmTotal = vmTotal + 1
                         Exit For
@@ -413,12 +429,14 @@ Public Sub GetMarkerTotals(ByRef vmTotal As Long, ByRef cvmTotal As Long)
 
             If nVerse Mod MARKER_LAP_EVERY = 0 Then
                 lapSecs = tPara + tFirst + tCount + tScan
+                memPart = vbNullString
+                If nVerse Mod (MARKER_LAP_EVERY * MARKER_MEM_EVERY_LAPS) = 0 Then memPart = MemSnapshot() & " | "
                 MarkerLapLog "VT " & PadLeft(CStr(nVerse), 6) & " (para " & PadLeft(CStr(nParas), 6) & _
                     ", pos " & PadLeft(CStr(oPara.Range.Start), 8) & ") | lap " & Format$(lapSecs, "0.00") & " s = " & _
                     "para " & Format$(tPara, "0.00") & " + first " & Format$(tFirst, "0.00") & _
                     " + Count " & Format$(tCount, "0.00") & " + scan " & Format$(tScan, "0.00") & _
                     " | scan chars/VT " & Format$(nIterLap / MARKER_LAP_EVERY, "0.0") & _
-                    " | " & MemSnapshot() & " | " & PowerStateLabel()
+                    " | " & memPart & PowerStateLabel()
                 sPara = sPara + tPara: sFirst = sFirst + tFirst: sCount = sCount + tCount: sScan = sScan + tScan
                 tPara = 0: tFirst = 0: tCount = 0: tScan = 0: nIterLap = 0
                 QueryPerformanceCounter qMark   ' the log write itself is not charged to any bucket

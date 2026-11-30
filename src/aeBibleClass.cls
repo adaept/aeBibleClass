@@ -1684,6 +1684,11 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
 
     Debug.Print ">> Starting Test " & num
     DoEvents
+    ' 2026-11-30: in a full run, put the cursor back at the start of the document before each test. A test that
+    ' selects its first hit (Test 93 always does: 2 Normal paragraphs are expected) left Word about 20x slower on
+    ' style reads (canary 0.9 to 18-20 ms), and Test 94 then took 1,177 s instead of 260 s (owner's Word, same
+    ' docm, same session; only the selection differed). A single-test run keeps the jump to its first hit.
+    If OneTest = 0 Then ActiveDocument.Range(0, 0).Select
     GetPassFail (num)
 
     Select Case num
@@ -2163,6 +2168,7 @@ Private Function CountInvisibleCharacters() As Long
     On Error GoTo PROC_ERR
 
     Dim r As Word.Range
+    Dim storyText As String
     Dim targets As Variant
     Dim counts() As Long
     Dim i As Long
@@ -2173,9 +2179,13 @@ Private Function CountInvisibleCharacters() As Long
                     ChrW(&H2066), ChrW(&H2067), ChrW(&H2068), ChrW(&H2069), ChrW(&H61C))  ' zero-width characters, then the direction marks (2026-11-29)
     ReDim counts(UBound(targets))
 
+    ' Speed-up 2026-11-30: read each story's text ONCE (was r.Text once per character, 17 copies of the whole story
+    ' out of Word: 76 s in the owner's Word, 70 s on the bench copy; now 4.6 s). Same stories, same characters,
+    ' same count (OccurrencesOf: binary compare, as Split did).
     For Each r In ActiveDocument.StoryRanges
+        storyText = r.Text
         For i = 0 To UBound(targets)
-            counts(i) = counts(i) + UBound(Split(r.Text, targets(i)))
+            counts(i) = counts(i) + OccurrencesOf(storyText, targets(i))
         Next i
     Next r
 
@@ -6057,8 +6067,16 @@ Private Function StoryTextOf(ByVal wantedStory As WdStoryType) As String
     Loop
 End Function
 
+' Non-overlapping occurrences, left to right, binary compare: the count UBound(Split(haystack, needle)) gave, without
+' Split's copy of the whole text into an array (2026-11-30). Binary compare matters: the module has Option Compare Text.
 Private Function OccurrencesOf(ByVal haystack As String, ByVal needle As String) As Long
-    If Len(haystack) > 0 Then OccurrencesOf = UBound(Split(haystack, needle))
+    Dim foundAt As Long
+    If Len(haystack) = 0 Or Len(needle) = 0 Then Exit Function
+    foundAt = InStr(1, haystack, needle, vbBinaryCompare)
+    Do While foundAt > 0
+        OccurrencesOf = OccurrencesOf + 1
+        foundAt = InStr(foundAt + Len(needle), haystack, needle, vbBinaryCompare)
+    Loop
 End Function
 
 ' Test 104: C1 control characters and the replacement character in the body, footnote and endnote stories.
@@ -6087,13 +6105,15 @@ Private Function CountSpacedEmDashes() As Long
     Dim charBefore As String
     Dim charAfter As String
     storyAll = StoryTextOf(wdMainTextStory) & vbCr & StoryTextOf(wdFootnotesStory) & vbCr & StoryTextOf(wdEndnotesStory)
-    dashAt = InStr(1, storyAll, ChrW(EM_DASH_CODE))
+    ' Binary compare (2026-11-30): the module's Option Compare Text made each InStr a slow text comparison
+    ' (12.3 s, now 4.6 s on the bench copy; 296 em dashes found either way).
+    dashAt = InStr(1, storyAll, ChrW(EM_DASH_CODE), vbBinaryCompare)
     Do While dashAt > 0
         charBefore = "": charAfter = ""
         If dashAt > 1 Then charBefore = Mid$(storyAll, dashAt - 1, 1)
         If dashAt < Len(storyAll) Then charAfter = Mid$(storyAll, dashAt + 1, 1)
         If IsSpaceBesideDash(charBefore) Or IsSpaceBesideDash(charAfter) Then CountSpacedEmDashes = CountSpacedEmDashes + 1
-        dashAt = InStr(dashAt + 1, storyAll, ChrW(EM_DASH_CODE))
+        dashAt = InStr(dashAt + 1, storyAll, ChrW(EM_DASH_CODE), vbBinaryCompare)
     Loop
 PROC_EXIT:
     Exit Function
