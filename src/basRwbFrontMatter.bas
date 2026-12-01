@@ -655,7 +655,7 @@ Private Function LastBookSection(ByVal oDoc As Word.Document) As Word.Section
         .Wrap = wdFindStop
         If Not .Execute Then Exit Function
     End With
-    If oVerse.Sections(1).Index < oHeading.Sections(1).Index Then Exit Function
+    If oVerse.Sections(1).index < oHeading.Sections(1).index Then Exit Function
     Set LastBookSection = oVerse.Sections(1)
 End Function
 
@@ -729,7 +729,7 @@ Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocN
         m_LastError = "InsertBackMatter: no Heading 1 """ & LAST_BOOK_HEADING & """ found; nothing inserted."
         GoTo PROC_FAIL
     End If
-    If oRev.Index >= oDoc.Sections.Count Then
+    If oRev.index >= oDoc.Sections.Count Then
         m_LastError = "InsertBackMatter: the section of " & LAST_BOOK_HEADING & " is the last section; this routine expects the section that follows it (the Study Bible material); nothing inserted."
         GoTo PROC_FAIL
     End If
@@ -740,7 +740,7 @@ Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocN
     nLenBefore = Len(oDoc.Content.Text)
     ' The header of the section that follows (the Study Bible's Concordance) as it is now, restored after the split: the new section takes
     ' its place in the chain, and the first test (2026-12-01) left it LINKED to the new header, so it would have read "Names of God".
-    With oDoc.Sections(oRev.Index + 1).Headers(wdHeaderFooterPrimary)
+    With oDoc.Sections(oRev.index + 1).Headers(wdHeaderFooterPrimary)
         bNextLinked = .LinkToPrevious
         sNextHeader = .Range.Text
     End With
@@ -771,7 +771,7 @@ Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocN
 
     Set oBack = oDoc.Range(lFirst, lFirst).Sections(1)
     ApplyBackSectionLayout oBack, oRev, sHeader
-    Set oAfter = oDoc.Sections(oBack.Index + 1).Headers(wdHeaderFooterPrimary)
+    Set oAfter = oDoc.Sections(oBack.index + 1).Headers(wdHeaderFooterPrimary)
     If Not bNextLinked Then
         oAfter.LinkToPrevious = False
         oAfter.Range.Text = sNextHeader
@@ -787,7 +787,7 @@ Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocN
         GoTo PROC_FAIL
     End If
     If Not oDoc Is oPrevious Then oPrevious.Activate
-    Debug.Print "InsertBackMatter: " & nParas & " paragraph(s) inserted after " & LAST_BOOK_HEADING & " as section " & oBack.Index & " of " & oDoc.Sections.Count & ", " & (lPos - lFirst) & " characters, header """ & sHeader & """."
+    Debug.Print "InsertBackMatter: " & nParas & " paragraph(s) inserted after " & LAST_BOOK_HEADING & " as section " & oBack.index & " of " & oDoc.Sections.Count & ", " & (lPos - lFirst) & " characters, header """ & sHeader & """."
     InsertBackMatter = nParas
     Exit Function
 PROC_ERR:
@@ -805,13 +805,13 @@ End Function
 ' linked to the book's (page numbers); page numbers continue (no restart).
 Private Sub ApplyBackSectionLayout(ByVal oBack As Word.Section, ByVal oRev As Word.Section, ByVal sHeader As String)
     With oBack.PageSetup
-        .PageWidth = oRev.PageSetup.PageWidth
+        .pageWidth = oRev.PageSetup.pageWidth
         .PageHeight = oRev.PageSetup.PageHeight
         .TopMargin = oRev.PageSetup.TopMargin
         .BottomMargin = oRev.PageSetup.BottomMargin
-        .LeftMargin = oRev.PageSetup.LeftMargin
-        .RightMargin = oRev.PageSetup.RightMargin
-        .Gutter = oRev.PageSetup.Gutter
+        .leftMargin = oRev.PageSetup.leftMargin
+        .rightMargin = oRev.PageSetup.rightMargin
+        .gutter = oRev.PageSetup.gutter
         .HeaderDistance = oRev.PageSetup.HeaderDistance
         .FooterDistance = oRev.PageSetup.FooterDistance
         .MirrorMargins = oRev.PageSetup.MirrorMargins
