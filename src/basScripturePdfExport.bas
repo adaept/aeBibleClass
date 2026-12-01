@@ -16,31 +16,30 @@ Option Explicit
 ' ==========================================================================
 ' basScripturePdfExport  (RT-33, 2026-11-12)
 ' ==========================================================================
-' The two PDFs of a Radiant Word Bible release, made from the FINISHED scripture-only .docx (the file that the export
+' The PDF of a Radiant Word Bible release, made from the FINISHED scripture-only .docx (the file that the export
 ' ExportScriptureOnlyDocx made and the Node steps rwb.fontsubset and rwb.fonts finished), never from the dev .docm:
 '
-'     rwb-print.pdf   print-ready: Word's "Standard (publishing online and printing)" quality (OptimizeFor print)
 '     rwb.pdf         screen: Word's "Minimum size (publishing online)" quality (OptimizeFor on screen)
 '
-' Both carry heading bookmarks (the navigation pane of a PDF reader), document structure tags (tagged PDF) and the document
+' ONE PDF (RT-154, owner 2026-11-30; decision of 2026-11-21): the print-quality PDF this module also wrote (rwb-print.pdf) differed
+' from rwb.pdf only in its creation date, modification date and file id (FU-43, FU-136), and a print version is the printer's, not a
+' deliverable. It carries heading bookmarks (the navigation pane of a PDF reader), document structure tags (tagged PDF) and the document
 ' properties. Fonts are embedded in the PDF by Word (the three free families only: the run stops first if one is not installed,
 ' RT-35). A PDF is NOT reproducible byte for byte (creation date and file id differ on every export): the manifest records its
 ' SHA-256 and its identity (pages, fonts), and rwb.verify checks the identity, not the bytes (RT-02).
 '
-' The .docx is opened READ-ONLY and closed without saving: it is never changed. The routine writes only the two PDFs and the
+' The .docx is opened READ-ONLY and closed without saving: it is never changed. The routine writes only the PDF and the
 ' report rpt\ScripturePdfExport.txt (beside the docx, or in the PDF folder when it has no rpt folder).
 '
 ' Entry point (Immediate window, one statement):
-'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx"            PDFs next to the docx
-'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx", "C:\adaept\aeTest\x\pdf"    PDFs in that folder
-' Run it on a COPY under C:\adaept\aeTest\ first (tools\word-com\run-pdf.vbs does that in a hidden Word). About 100 seconds a PDF.
+'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx"            the PDF next to the docx
+'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx", "C:\adaept\aeTest\x\pdf"    the PDF in that folder
+' Run it on a COPY under C:\adaept\aeTest\ first (tools\word-com\run-pdf.vbs does that in a hidden Word). About 100 seconds.
 ' ==========================================================================
 
-Private Const PRINT_PDF_NAME As String = "rwb-print.pdf"
 Private Const SCREEN_PDF_NAME As String = "rwb.pdf"
 Private Const REPORT_NAME As String = "ScripturePdfExport.txt"
 Private Const EXPORT_FORMAT_PDF As Long = 17
-Private Const OPTIMIZE_FOR_PRINT As Long = 0
 Private Const OPTIMIZE_FOR_SCREEN As Long = 1
 Private Const BOOKMARKS_FROM_HEADINGS As Long = 1
 Private Const REPORT_BYTES_PER_KB As Long = 1024
@@ -141,7 +140,6 @@ Public Sub ExportScripturePdf(ByVal docxPath As String, Optional ByVal pdfFolder
     End If
 
     If Not ExportOnePdf(oDoc, pdfFolder & "\" & SCREEN_PDF_NAME, OPTIMIZE_FOR_SCREEN, "Pass1_ScreenPdf") Then m_issues = m_issues + 1
-    If Not ExportOnePdf(oDoc, pdfFolder & "\" & PRINT_PDF_NAME, OPTIMIZE_FOR_PRINT, "Pass2_PrintPdf") Then m_issues = m_issues + 1
 
 PROC_CLOSE:
     oDoc.Close SaveChanges:=wdDoNotSaveChanges

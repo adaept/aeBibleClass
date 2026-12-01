@@ -1257,6 +1257,68 @@ Private Sub PatchIndexRowPageNumber(ByVal oPara As Object, ByVal pageNum As Long
 End Sub
 
 ' ==========================================================================
+' RegenerateBibleIndexInDocx  (RT-153, FU-135, owner 2026-11-30)
+' ==========================================================================
+' The Bible index of a LANGUAGE edition after its conversion. A language edition is not made by this export: the owner converts
+' a copy of the US docx in Word (the add-in's Convert button), which changes the text length and adds the edition label, so the
+' book headings move and the index page numbers (plain text) go stale: UK pilot 2 had 37 of 66 entries wrong. This runs the
+' export's own Pass 6 on that docx (repaginate, patch the BibleIndexList page numbers until stable), saves it with
+' Options.StoreRSIDOnSave off (no w:rsid marks, as the export saves) and then Pass 8 on the saved file.
+' Returns the Pass 8 mismatch count (0 = the index is right) or -1 when it could not run (the report says why). Writes
+' rpt\RegenerateBibleIndex.txt and Pass 8's rpt\VerifyBibleIndexPageNumbers.txt beside the docx.
+' Run it on a COPY in a hidden Word (tools\word-com\run-index.vbs); rwb.pilot step 2 does that for a language edition.
+' ==========================================================================
+Public Function RegenerateBibleIndexInDocx(ByVal docxPath As String) As Long
+    On Error GoTo PROC_ERR
+    Dim oDoc As Object
+    Dim docxFolder As String
+    RegenerateBibleIndexInDocx = -1
+    m_report = ""
+    m_issues = 0
+    m_haltFired = False
+    docxPath = Replace(docxPath, "/", Chr(92))   ' a path with forward slashes is accepted too (the folder is found by the last separator)
+    If LCase$(Right$(docxPath, 5)) <> ".docx" Or Len(Dir(docxPath)) = 0 Then
+        ExportLog "RegenerateBibleIndexInDocx: not an existing .docx: " & docxPath
+        m_issues = m_issues + 1
+        Exit Function
+    End If
+    docxFolder = Left$(docxPath, InStrRev(docxPath, "\") - 1)
+    ExportLog "---- RegenerateBibleIndexInDocx " & Format(Now, "yyyy-mm-dd hh:nn:ss") & " ----"
+    ExportLog "docx=" & docxPath
+    m_rsidWas = Options.StoreRSIDOnSave
+    Options.StoreRSIDOnSave = False
+    m_rsidChanged = True
+    Set oDoc = Documents.Open(fileName:=docxPath, ReadOnly:=False, AddToRecentFiles:=False, Visible:=False, _
+        ConfirmConversions:=False)
+    Pass6_RegenerateBibleIndex oDoc
+    If m_haltFired Then
+        oDoc.Close SaveChanges:=wdDoNotSaveChanges
+        Set oDoc = Nothing
+        ExportLog "RegenerateBibleIndexInDocx: Pass 6 halted; the docx was NOT saved."
+        GoTo PROC_EXIT
+    End If
+    oDoc.Save
+    oDoc.Close SaveChanges:=wdDoNotSaveChanges
+    Set oDoc = Nothing
+    RestoreRsidOption
+    RegenerateBibleIndexInDocx = VerifyBibleIndexPageNumbers(docxPath)
+    If RegenerateBibleIndexInDocx <> 0 Then m_issues = m_issues + 1
+    ExportLog "Pass8: " & RegenerateBibleIndexInDocx & " mismatch(es) after the regeneration (see VerifyBibleIndexPageNumbers.txt)."
+PROC_EXIT:
+    RestoreRsidOption
+    WriteReportFileTo docxFolder, "RegenerateBibleIndex.txt", m_report & "Result: " & _
+        IIf(m_issues = 0, "CLEAN (0 issues)", "NOT CLEAN (" & m_issues & " issue(s))") & vbCrLf
+    Exit Function
+PROC_ERR:
+    ExportLog "ERROR in basBibleOnlyExport.RegenerateBibleIndexInDocx | Err: " & Err.Number & " | " & Err.Description
+    m_issues = m_issues + 1
+    RegenerateBibleIndexInDocx = -1
+    On Error Resume Next
+    If Not oDoc Is Nothing Then oDoc.Close SaveChanges:=wdDoNotSaveChanges
+    Resume PROC_EXIT
+End Function
+
+' ==========================================================================
 ' VerifyBibleIndexPageNumbers  (Pass 8)
 ' ==========================================================================
 ' Opens the saved artefact FRESH (read-only, not added to recent files) -

@@ -3,8 +3,9 @@
 '   cscript //nologo run-pdf.vbs <src folder> <finished.docx> <pdf folder> <result.txt>
 '
 ' Imports every module of <src folder> into a scratch document (as run-export.vbs does), then runs ExportScripturePdf, which opens the
-' docx READ-ONLY and writes rwb.pdf (screen) and rwb-print.pdf (print-ready) into <pdf folder>. Put the docx copy in its own new
-' folder under C:\adaept\aeTest\ (never the release folder). A run takes about 3 to 4 minutes: start it in the background and poll
+' docx READ-ONLY and writes ONE PDF, rwb.pdf, into <pdf folder> (RT-154: the print-quality rwb-print.pdf is no longer made). Put the
+' docx copy in its own new folder under C:\adaept\aeTest\ (never the release folder). A run takes about 2 minutes: start it in the
+' background and poll
 ' the report <pdf folder>\ScripturePdfExport.txt or <docx folder>\rpt\ScripturePdfExport.txt (the verdict is its last line).
 ' Runtime errors land in <result.txt>.err.txt. Refuses to run while any Word is open (README.md).
 Option Explicit
