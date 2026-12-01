@@ -1,8 +1,8 @@
 ' export-code.vbs - export the VBA modules of the docm to its src folder, then run the casing normalizer, with Word starting NO program.
 '
-'   cscript //nologo export-code.vbs [<docm>]          (or double-click export-code.bat)
+'   cscript //nologo export-code.vbs [<docm>]          (or double-click export-code.bat beside the docm)
 '
-' RT-159 (owner 2026-12-01): EXPORT_THE_CODE started py/normalize_vba.bat through cmd.exe from Word. Malwarebytes (rule
+' RT-159 (owner 2026-12-01): EXPORT_THE_CODE started normalize_vba.bat (then in py/) through cmd.exe from Word. Malwarebytes (rule
 ' Exploit.OfficeSpawningBatchCommands) kills a Word that starts cmd.exe, so the export finished but Word closed and the normalizer
 ' never ran (38 files of casing drift). This script does both from outside Word:
 '   1. Word: attaches to the Word that is already running and finds the docm in it (default: Blank Bible Copy.docm in the
@@ -10,7 +10,7 @@
 '      basTEST_aeWordGitClass.aeWordGitClassTest there: the module export of EXPORT_THE_CODE, without its Shell call. Word stays
 '      open and nothing is saved. The export first asks (Yes/No) before it deletes the old module files of src: answer it in Word.
 '      With no Word running, it opens the docm read-only in a visible Word of its own and quits that Word after.
-'   2. Outside Word: wsl.exe --exec python3 -I <folder>/py/normalize_vba.py <folder>/src, the same step as py/normalize_vba.bat.
+'   2. Outside Word: wsl.exe --exec python3 -I <folder>/py/normalize_vba.py <folder>/src, the same step as normalize_vba.bat beside the docm.
 ' Exit 0 = exported and normalized; 1 = a step failed (the reason is printed).
 Option Explicit
 
@@ -73,6 +73,14 @@ End Sub
 Sub ExportModules()
   Dim t0
   gDoc.Activate
+  ' The export asks Yes/No in Word before it deletes the old module files. Bring Word to the front first: from a console the
+  ' question otherwise opens behind this window and the run seems to do nothing (owner, 2026-12-01). This process is in the
+  ' foreground when it starts, so Windows lets it hand the foreground to Word.
+  On Error Resume Next
+  gWord.Activate
+  CreateObject("WScript.Shell").AppActivate gDoc.Windows(1).Caption
+  On Error GoTo 0
+  WScript.Echo "answer the question in Word now (Yes = replace the module files in src); if you do not see it, click Word on the taskbar"
   t0 = Timer
   On Error Resume Next
   gWord.Run "basTEST_aeWordGitClass.aeWordGitClassTest"

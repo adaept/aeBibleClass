@@ -33,10 +33,10 @@ Public Function EXPORT_THE_CODE(Optional ByVal varDebug As Variant) As Boolean
     End If
 
     ' The casing normalizer runs OUTSIDE Word (RT-159, owner 2026-12-01): Word must start no program. The Shell call of
-    ' py/normalize_vba.bat that stood here made Malwarebytes (Exploit.OfficeSpawningBatchCommands) kill Word right after the export.
-    ' One action for both steps: double-click tools/word-com/export-code.bat (Word stays open). After this export by hand:
+    ' normalize_vba.bat that stood here made Malwarebytes (Exploit.OfficeSpawningBatchCommands) kill Word right after the export.
+    ' One action for both steps: double-click export-code.bat beside the docm (Word stays open). After this export by hand:
     Debug.Print "EXPORT_THE_CODE: modules exported. Now run the normalizer OUTSIDE Word: double-click " & ThisDocument.Path & _
-        Chr(92) & "py" & Chr(92) & "normalize_vba.bat (next time tools/word-com/export-code.bat does both)."
+        Chr(92) & "normalize_vba.bat (next time export-code.bat beside the docm does both)."
 
 PROC_EXIT:
     Exit Function
