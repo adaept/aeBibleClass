@@ -9,6 +9,9 @@
 ' (those two scripts) and an empty rpt\ folder; the baseline docx (Bible\v0.0.RadiantWordBible.docx) is optional, its check is skipped
 ' and logged when absent. Never point this at the real docm. A run takes minutes (Run blocks until the export ends): start it in
 ' the background and poll <result.txt>. Rules and cautions: README.md.
+' RT-158 (2026-12-01): Word starts no program. The export stops after the save with the verdict "Result: FILE STEPS PENDING
+' (0 issues in Word)" and writes rpt/RadiantWordBibleExport.handoff.txt; the file steps (the two python scripts, the font finish,
+' the index check, the character styles) then run outside Word: aeRWB npm run rwb.exportfiles -- "<folder of the source>".
 Option Explicit
 
 Dim gWord, gScratch, gOut, gFso, gErrText, gOutPath

@@ -86,6 +86,10 @@ Private m_totalPagesIn As Double    ' pages read from disk during this run
 Private m_minFreeMB As Double       ' lowest free physical memory seen at a lap (MB)
 Private m_rsidWas As Boolean        ' RT-40: Options.StoreRSIDOnSave before the export changed it
 Private m_rsidChanged As Boolean    ' RT-40: True while the export holds Options.StoreRSIDOnSave off
+Private Const HANDOFF_FILE As String = "RadiantWordBibleExport.handoff.txt"
+Private Const HANDOFF_VERSION As String = "1"
+Private Const FILE_STEPS_PENDING_RESULT As String = "Result: FILE STEPS PENDING (0 issues in Word)"
+Private m_fileStepsPending As Boolean    ' RT-158: the Word passes ended with 0 issues; the outer runner does the file steps
 Private m_snapshotPath As String    ' RT-98 (FU-62): the "before" snapshot Pass 9 compares with; "" when none was made
 
 Private Declare PtrSafe Function GetCurrentProcessId Lib "kernel32" () As Long
@@ -111,7 +115,8 @@ Public Function GetScriptureOnlyStyles() As Variant
         "Psalms BOOK", "PsalmSuperscription", _
         "Selah", "PsalmAcrostic", "SpeakerLabel", _
         "RWBFrontTitle", "RWBFrontEpigraph", "RWBFrontHeading", "RWBFrontBody", _
-        "RWBFrontSignature", "RWBFrontCopyright")
+        "RWBFrontSignature", "RWBFrontCopyright", _
+        "RWBBackHeading", "RWBBackBody")   ' RT-142: the back matter ("Names of God") is kept like the front matter
 End Function
 
 ' ==========================================================================
@@ -156,21 +161,14 @@ Public Function GetScriptureStripStyles() As Variant
 End Function
 
 Public Sub ExportPreflight()
-    Dim oShell As Object
-    Dim oExec As Object
-    Dim nodeVersion As String
 
     Debug.Print "Active document : " & ActiveDocument.FullName
     Debug.Print "Expected        : C:\adaept\aeBibleClass\Blank Bible Copy.docm"
     Debug.Print "Open documents  : " & Documents.Count & " (should be 1)"
 
-    Set oShell = CreateObject("WScript.Shell")
-    Set oExec = oShell.Exec("cmd.exe /c node --version")
-    nodeVersion = Trim$(oExec.StdOut.ReadAll)
-    Debug.Print "Node on PATH    : " & IIf(Len(nodeVersion) > 0, nodeVersion, "NOT FOUND - Pass 7d would fail")
-    Set oExec = oShell.Exec("cmd.exe /c where node")
-    Debug.Print "Node resolved to: " & Replace(Trim$(oExec.StdOut.ReadAll), vbCrLf, " | ") & " (the first one runs; check it is the install you expect)"
-
+    ' RT-158: no Node check here any more (it started cmd.exe); the outer runner (aeRWB rwb.exportfiles) is Node itself and checks
+    ' WSL python before the first file step.
+    Debug.Print "File steps      : run outside Word after the export (aeRWB: npm run rwb.exportfiles -- <hand-off>, RT-158)"
     Debug.Print "Missing fonts   : [" & basFontRunAudit.MissingAllowedFonts() & "] (empty is good)"
     Debug.Print "Options.StoreRSIDOnSave now: " & Options.StoreRSIDOnSave & " (the export restores this)"
 End Sub
@@ -199,6 +197,7 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
     On Error GoTo PROC_ERR
 
     m_haltFired = False
+    m_fileStepsPending = False
     m_snapshotPath = ""
     m_report = ""
     m_issues = 0
@@ -458,119 +457,26 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
     Set oDoc = Nothing
     LapTimer "Pass7_SaveAndClose"
 
-    ' Pass 7b - strip the orphaned ribbon part (py\strip_ribbon.py via WSL).
-    ' The document is closed in Word at this point, as the script requires.
-    If oSettings("StripRibbonAfterSave") Then
-        Dim ribbonRc As Long
-        ribbonRc = RunPythonStep("Pass7b_StripRibbon", SourceFolder & "py\strip_ribbon.py", _
-            Array(destPath))
-        If ribbonRc <> 0 Then
-            m_issues = m_issues + 1
-            ExportLog "Pass7b_StripRibbon: FAILED (exit code " & ribbonRc & "). " & _
-                "Artefact saved but still carries the ribbon part."
-        End If
-        LapTimer "Pass7b_StripRibbon"
-    End If
-
-    ' Pass 7c - RT-31 halting check of the embedded fonts (py\check_embedded_fonts.py via WSL): at least one face is
-    ' embedded, every embedded family is allowed (Carlito, Noto Sans, Liberation Serif), no part or entry is orphaned.
-    ' A failure makes the run not CLEAN (the artefact is already saved; the working copy is kept).
-    If oSettings("EmbedFonts") Then
-        Dim fontsRc As Long
-        fontsRc = RunPythonStep("Pass7c_CheckEmbeddedFonts", SourceFolder & "py\check_embedded_fonts.py", _
-            Array(destPath))
-        If fontsRc <> 0 Then
-            m_issues = m_issues + 1
-            ExportLog "Pass7c_CheckEmbeddedFonts: FAILED (exit code " & fontsRc & "). " & _
-                "Artefact saved but its embedded fonts are not the allowed set."
-        End If
-        LapTimer "Pass7c_CheckEmbeddedFonts"
-    End If
-
-    ' Pass 7d - RT-40: the font finish (aeRWB docx-finish-cli.mjs): six real subsets, no Microsoft font name, verse text and every text
-    ' part unchanged. It writes a new file and replaces the docx only when every check passed; otherwise the run is NOT CLEAN.
-    If oSettings("FinishFontsInNode") Then
-        Dim finishRc As Long
-        Dim finishedPath As String
-        finishedPath = destPath & "." & Format$(Now, "yyyymmddhhnnss") & "-" & CStr(Int(Rnd * 100000)) & ".finished.tmp"  ' RT-146c S-3: unique, not predictable
-        If Dir(finishedPath) <> "" Then Kill finishedPath
-        finishRc = RunNodeStep("Pass7d_FinishFonts", oSettings("RwbToolsFolder") & "\tools\rwb-export\docx-finish-cli.mjs", _
-            Array(destPath, finishedPath))
-        If finishRc = 0 And Dir(finishedPath) <> "" Then
-            Kill destPath
-            Name finishedPath As destPath
-            ExportLog "Pass7d_FinishFonts: the finished docx replaced " & destPath
-        Else
-            m_issues = m_issues + 1
-            ExportLog "Pass7d_FinishFonts: FAILED (exit code " & finishRc & "). The docx still has Word's full fonts and the " & _
-                "Microsoft font names: do not use it."
-            If Dir(finishedPath) <> "" Then Kill finishedPath
-        End If
-        LapTimer "Pass7d_FinishFonts"
-    End If
-
-    ' Pass 8 - final verification, fresh open, independent of Pass 6's
-    ' in-memory state
-    Dim mismatches As Long
-    mismatches = VerifyBibleIndexPageNumbers(destPath)
-    If mismatches <> 0 Then
-        m_issues = m_issues + 1
-        ExportLog "Pass8: " & mismatches & " mismatch(es) - see rpt\VerifyBibleIndexPageNumbers.txt."
-    Else
-        ExportLog "Pass8: Bible Index page numbers verified, 0 mismatches."
-    End If
-    LapTimer "Pass8_VerifyBibleIndexPageNumbers"
-
-    ' Pass 9 - character-style change verifier vs. the baseline .docx
-    ' (py\verify_char_style_change.py): nothing but the two emphasis
-    ' styles may have changed.
+    ' Passes 7b, 7c, 7d, 8 and 9 - RT-158 (owner 2026-12-01): Word never starts a shell. A security tool (Malwarebytes rule
+    ' Exploit.OfficeSpawningBatchCommands) stops a Word that starts cmd.exe, so these steps, which read and write the saved docx
+    ' file, run in the outer runner after Word closed it, in the same order: aeRWB `npm run rwb.exportfiles -- <hand-off>` (rwb.pilot
+    ' step 2 runs it after run-export.vbs). Pass 8 needs Word: the runner gives it a hidden Word of its own (run-index.vbs verify),
+    ' after the ribbon part is stripped. This export writes the hand-off the runner reads; its verdict says the file steps are pending.
+    Dim baselinePath As String
     If oSettings("ReplaceEmphasisStyles") Then
-        Dim baselinePath As String
         If Len(oSettings("BaselineDocxRelPath")) = 0 Then
             baselinePath = m_snapshotPath
         Else
             baselinePath = SourceFolder & oSettings("BaselineDocxRelPath")
         End If
-        If Len(baselinePath) = 0 Then
-            ExportLog "Pass9_VerifyCharStyles: SKIPPED - no baseline snapshot was made"
-        ElseIf Dir(baselinePath) = "" Then
-            ExportLog "Pass9_VerifyCharStyles: SKIPPED - no baseline at " & baselinePath
-        Else
-            Dim verifyRc As Long
-            If oSettings("VerseTextAlignment") <> "" Then
-                verifyRc = RunPythonStep("Pass9_VerifyCharStyles", _
-                    SourceFolder & "py\verify_char_style_change.py", _
-                    Array(baselinePath, destPath, "--verse-align", oSettings("VerseTextAlignment")))
-            Else
-                verifyRc = RunPythonStep("Pass9_VerifyCharStyles", _
-                    SourceFolder & "py\verify_char_style_change.py", Array(baselinePath, destPath))
-            End If
-            If verifyRc <> 0 Then m_issues = m_issues + 1
-            LapTimer "Pass9_VerifyCharStyles"
-        End If
     End If
+    WriteFileStepsHandoff oSettings, destPath, workingPath, baselinePath
 
     If m_issues = 0 Then
-        ExportLog "ExportScriptureOnlyDocx: COMPLETE. " & destPath & " - all checks passed."
-        ' Clean run: the working copy (already closed in Pass 7) is disposable.
-        On Error Resume Next
-        Kill workingPath
-        If Err.Number = 0 Then
-            ExportLog "  working copy deleted: " & workingPath
-        Else
-            ExportLog "  working copy NOT deleted (Err " & Err.Number & "): " & workingPath
-        End If
-        Err.Clear
-        If Len(m_snapshotPath) > 0 Then
-            Kill m_snapshotPath
-            If Err.Number = 0 Then
-                ExportLog "  baseline snapshot deleted: " & m_snapshotPath
-            Else
-                ExportLog "  baseline snapshot NOT deleted (Err " & Err.Number & "): " & m_snapshotPath
-            End If
-            Err.Clear
-        End If
-        On Error GoTo PROC_ERR
+        m_fileStepsPending = True
+        ExportLog "ExportScriptureOnlyDocx: WORD PASSES COMPLETE. " & destPath & " - the file steps (Passes 7b, 7c, 7d, 8, 9) are " & _
+            "pending: run them outside Word, in aeRWB: npm run rwb.exportfiles -- " & Chr(34) & HandoffPath() & Chr(34) & _
+            " (RT-158). The working copy and the baseline snapshot are kept until that run ends CLEAN."
     Else
         ExportLog "ExportScriptureOnlyDocx: FINISHED WITH " & m_issues & " ISSUE(S). " & _
             "Artefact saved but NOT clean - do not treat as done. See the report."
@@ -897,28 +803,39 @@ Private Sub Pass5_SectionSurgery(ByVal oDoc As Object, ByVal preDeleteSectionCou
     ' section Count must agree with it: two independent signals, as in the document profile detection.
     Dim shift As Long
     shift = basRwbFrontMatter.CountLeadingFrontSections(oDoc)
+    ' RT-142 (2026-12-01): the back matter ("Names of God") is ONE section of its own right after Revelation's (InsertBackMatter);
+    ' then the Study Bible block after Revelation moves up by backShift = 1 and the back-matter section, not Revelation's, is the last
+    ' kept section (its page setup and header go onto the final section before the block is deleted).
+    Dim backShift As Long
+    Dim lastKept As Long
+    Dim finalSec As Long
+    If oDoc.Sections.Count >= 140 + shift Then
+        If basRwbFrontMatter.SectionHoldsBackStyle(oDoc.Sections(140 + shift)) Then backShift = 1
+    End If
+    lastKept = 139 + shift + backShift
+    finalSec = 145 + shift + backShift
     If oDoc.Sections.Count <> preDeleteSectionCount Then
         HaltExport "Pass5_SectionSurgery", _
             "Section Count is " & preDeleteSectionCount & " before / " & oDoc.Sections.Count & _
             " after Pass 3, expected the same both times."
         Exit Sub
     End If
-    If preDeleteSectionCount <> SECTIONS_WITHOUT_FRONT + shift Then
+    If preDeleteSectionCount <> SECTIONS_WITHOUT_FRONT + shift + backShift Then
         HaltExport "Pass5_SectionSurgery", _
             "Section Count is " & preDeleteSectionCount & " before Pass 5, expected " & SECTIONS_WITHOUT_FRONT & " plus the " & shift & _
-            " leading front-matter section(s) = " & (SECTIONS_WITHOUT_FRONT + shift) & ". The section map " & _
+            " leading front-matter section(s) and " & backShift & " back-matter section(s) = " & (SECTIONS_WITHOUT_FRONT + shift + backShift) & ". The section map " & _
             "(1-4, 84-85, 140-145, moved up by the number of front sections) no longer applies - re-map before proceeding."
         Exit Sub
     End If
-    ExportLog "Pass5: " & shift & " front-matter section(s) " & IIf(shift = 0, "(map unshifted)", "kept (map shifted by " & shift & ")")
+    ExportLog "Pass5: " & shift & " front-matter section(s) " & IIf(shift = 0, "(map unshifted)", "kept (map shifted by " & shift & ")") & "; " & backShift & " back-matter section(s) kept after Revelation"
 
     ' Safety: none of the target sections may hold a KEEP-style paragraph.
     Dim keepDict As Object
     Set keepDict = BuildKeepDict()
     Dim blkFirst As Variant
     Dim blkLast As Variant
-    blkFirst = Array(1 + shift, 84 + shift, 140 + shift)
-    blkLast = Array(4 + shift, 85 + shift, 145 + shift)
+    blkFirst = Array(1 + shift, 84 + shift, 140 + shift + backShift)
+    blkLast = Array(4 + shift, 85 + shift, finalSec)
     Dim b As Long
     Dim s As Long
     Dim oPara As Object
@@ -939,7 +856,7 @@ Private Sub Pass5_SectionSurgery(ByVal oDoc As Object, ByVal preDeleteSectionCou
     ' sectPr cannot be deleted, so delete from the section-139 break
     ' through the end; 139 then takes the final section's setup, which is
     ' first overwritten with 139's own page setup.
-    basSectionPageSetup.CopySectionPageSetup oDoc.Sections(139 + shift), oDoc.Sections(145 + shift)
+    basSectionPageSetup.CopySectionPageSetup oDoc.Sections(lastKept), oDoc.Sections(finalSec)
     ' B4 (2026-10-08): the surviving final section would otherwise keep
     ' section 145's empty header, leaving Revelation without its running
     ' header. Headers are static per-book text, so copy 139's header(s)
@@ -947,25 +864,28 @@ Private Sub Pass5_SectionSurgery(ByVal oDoc As Object, ByVal preDeleteSectionCou
     ' 1 (PAGE field) and need no copy.
     Dim hdrIdx As Long
     Dim revHeaderText As String
-    revHeaderText = oDoc.Sections(139 + shift).Headers(wdHeaderFooterPrimary).Range.Text
+    revHeaderText = oDoc.Sections(lastKept).Headers(wdHeaderFooterPrimary).Range.Text
     Dim revHeaderParas As Long
-    revHeaderParas = oDoc.Sections(139 + shift).Headers(wdHeaderFooterPrimary).Range.Paragraphs.Count
+    revHeaderParas = oDoc.Sections(lastKept).Headers(wdHeaderFooterPrimary).Range.Paragraphs.Count
     For hdrIdx = wdHeaderFooterPrimary To wdHeaderFooterEvenPages
-        If oDoc.Sections(139 + shift).Headers(hdrIdx).Exists Then
-            oDoc.Sections(145 + shift).Headers(hdrIdx).LinkToPrevious = False
-            oDoc.Sections(145 + shift).Headers(hdrIdx).Range.FormattedText = _
-                oDoc.Sections(139 + shift).Headers(hdrIdx).Range.FormattedText
+        If oDoc.Sections(lastKept).Headers(hdrIdx).Exists Then
+            oDoc.Sections(finalSec).Headers(hdrIdx).LinkToPrevious = False
+            oDoc.Sections(finalSec).Headers(hdrIdx).Range.FormattedText = _
+                oDoc.Sections(lastKept).Headers(hdrIdx).Range.FormattedText
         End If
     Next hdrIdx
     Dim oRng As Object
-    Set oRng = oDoc.Range(oDoc.Sections(139 + shift).Range.End - 1, oDoc.Content.End - 1)
+    Set oRng = oDoc.Range(oDoc.Sections(lastKept).Range.End - 1, oDoc.Content.End - 1)
     oRng.Delete
+    ExportLog "Pass5: after the block after section " & lastKept & ": " & oDoc.Sections.Count & " sections (last first paragraph: " & oDoc.Sections(oDoc.Sections.Count).Range.Paragraphs(1).Style.NameLocal & ")"
     ' Historical Parallels Chart 84-85
     Set oRng = oDoc.Range(oDoc.Sections(84 + shift).Range.Start, oDoc.Sections(85 + shift).Range.End)
     oRng.Delete
+    ExportLog "Pass5: after the Historical Parallels Chart: " & oDoc.Sections.Count & " sections"
     ' Front matter 1-4 (Section 5 survives: it hosts the Bible Index tables)
     Set oRng = oDoc.Range(oDoc.Sections(1 + shift).Range.Start, oDoc.Sections(4 + shift).Range.End)
     oRng.Delete
+    ExportLog "Pass5: after the Study Bible front matter: " & oDoc.Sections.Count & " sections"
 
     Dim postCount As Long
     postCount = oDoc.Sections.Count
@@ -1856,7 +1776,9 @@ End Sub
 Private Sub WriteExportReport()
     If m_reportFolder = "" Then Exit Sub
     Dim sResult As String
-    If m_issues = 0 Then
+    If m_issues = 0 And m_fileStepsPending Then
+        sResult = FILE_STEPS_PENDING_RESULT
+    ElseIf m_issues = 0 Then
         sResult = "Result: CLEAN (0 issues)"
     Else
         sResult = "Result: NOT CLEAN (" & m_issues & " issue(s))"
@@ -1870,93 +1792,34 @@ Private Sub WriteExportReport()
 End Sub
 
 ' ==========================================================================
-' RunPythonStep
+' RT-158: the hand-off to the outer runner
 ' ==========================================================================
-' Runs a project py\ script inside WSL (python3 -I, per the project's WSL
-' convention) and waits for it. Output is captured to a temp file and
-' logged. Returns the script's exit code (-1 if it could not be launched).
-' wsl.exe --exec passes arguments without a Shell, so spaces are safe.
-' ==========================================================================
-Private Function RunPythonStep(ByVal stepName As String, ByVal scriptWinPath As String, _
-                               ByVal args As Variant) As Long
-    On Error GoTo PROC_ERR
+' The file steps (7b strip ribbon, 7c embedded fonts, 7d font finish, 8 index page numbers, 9 character styles) run outside
+' Word, so Word starts no program (RunPythonStep and RunNodeStep, which went through cmd.exe, are gone). The settings that
+' decide them stay here, in GetExportSettings, and travel in this file: one key=value per line, read by aeRWB
+' tools/rwb-export/export-file-steps.mjs. Written beside the report: rpt/RadiantWordBibleExport.handoff.txt.
 
-    Dim cmd As String
-    Dim i As Long
-    cmd = "wsl.exe --exec python3 -I " & Chr(34) & ToWslPath(scriptWinPath) & Chr(34)
-    For i = LBound(args) To UBound(args)
-        cmd = cmd & " " & Chr(34) & ToWslPath(CStr(args(i))) & Chr(34)
-    Next i
-
-    RunPythonStep = RunCommandStep(stepName, cmd)
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in basBibleOnlyExport.RunPythonStep | Err: " & Err.Number & " | " & _
-        Err.Description
-    RunPythonStep = -1
-    Resume PROC_EXIT
+Private Function HandoffPath() As String
+    HandoffPath = m_reportFolder & Application.PathSeparator & "rpt" & Application.PathSeparator & HANDOFF_FILE
 End Function
 
-' RT-40: a Node step of aeRWB (Windows Node, paths as they are, not WSL). Same logging and exit code as RunPythonStep.
-Private Function RunNodeStep(ByVal stepName As String, ByVal scriptWinPath As String, _
-                             ByVal args As Variant) As Long
-    On Error GoTo PROC_ERR
-
-    Dim cmd As String
-    Dim i As Long
-    cmd = "node " & Chr(34) & scriptWinPath & Chr(34)
-    For i = LBound(args) To UBound(args)
-        cmd = cmd & " " & Chr(34) & CStr(args(i)) & Chr(34)
-    Next i
-    RunNodeStep = RunCommandStep(stepName, cmd)
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in basBibleOnlyExport.RunNodeStep | Err: " & Err.Number & " | " & Err.Description
-    RunNodeStep = -1
-    Resume PROC_EXIT
-End Function
-
-' The shared part of the post-save steps: run the command line hidden through cmd.exe, log its output and exit code, return the code.
-Private Function RunCommandStep(ByVal stepName As String, ByVal cmd As String) As Long
-    On Error GoTo PROC_ERR
-
-    Dim outFile As String
-    outFile = Environ$("TEMP") & "\rwb_export_step.txt"
-    If Dir(outFile) <> "" Then Kill outFile
-
-    ExportLog stepName & ": running " & cmd
-    Dim oShell As Object
-    Set oShell = CreateObject("WScript.Shell")
-    Dim rc As Long
-    ' cmd /c wrapper (outer quotes) so the output redirection works
-    rc = oShell.Run("cmd.exe /c " & Chr(34) & cmd & " > " & Chr(34) & outFile & Chr(34) & _
-        " 2>&1" & Chr(34), 0, True)
-
-    If Dir(outFile) <> "" Then
-        Dim oFSO As Object
-        Set oFSO = CreateObject("Scripting.FileSystemObject")
-        Dim oTS As Object
-        Set oTS = oFSO.OpenTextFile(outFile, 1)
-        Dim sOut As String
-        If Not oTS.AtEndOfStream Then sOut = oTS.ReadAll
-        oTS.Close
-        If Len(sOut) > 0 Then ExportLog sOut
-    End If
-    ExportLog stepName & ": exit code " & rc
-
-    RunCommandStep = rc
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in basBibleOnlyExport.RunCommandStep | Err: " & Err.Number & " | " & Err.Description
-    RunCommandStep = -1
-    Resume PROC_EXIT
-End Function
+Private Sub WriteFileStepsHandoff(ByVal oSettings As Object, ByVal destPath As String, ByVal workingPath As String, _
+                                  ByVal baselinePath As String)
+    Dim s As String
+    s = "version=" & HANDOFF_VERSION & vbCrLf & _
+        "docx=" & destPath & vbCrLf & _
+        "working=" & workingPath & vbCrLf & _
+        "snapshot=" & m_snapshotPath & vbCrLf & _
+        "baseline=" & baselinePath & vbCrLf & _
+        "pyFolder=" & m_reportFolder & Application.PathSeparator & "py" & vbCrLf & _
+        "stripRibbon=" & IIf(CBool(oSettings("StripRibbonAfterSave")), "1", "0") & vbCrLf & _
+        "checkFonts=" & IIf(CBool(oSettings("EmbedFonts")), "1", "0") & vbCrLf & _
+        "finishFonts=" & IIf(CBool(oSettings("FinishFontsInNode")), "1", "0") & vbCrLf & _
+        "charStyles=" & IIf(CBool(oSettings("ReplaceEmphasisStyles")), "1", "0") & vbCrLf & _
+        "verseAlign=" & CStr(oSettings("VerseTextAlignment")) & vbCrLf
+    WriteReportFileTo m_reportFolder, HANDOFF_FILE, s
+    ExportLog "Pass7_Handoff: the file steps run outside Word (RT-158); hand-off written: " & HandoffPath()
+End Sub
 
 ' RT-40 (R111-6 a): put Word's own option back to what it was before the export changed it. Safe to call any number of times, from
 ' every exit path; the option belongs to the user's Word, not to the export.
@@ -1983,16 +1846,6 @@ Private Sub SetExportDocumentProperties(ByVal oDoc As Object, ByVal versionText 
     On Error GoTo 0
     ExportLog "Pass7_Properties: Title = " & TITLE_TEXT & ", RWB_Version = " & versionText
 End Sub
-
-' C:\a\b -> /mnt/c/a/b
-Private Function ToWslPath(ByVal winPath As String) As String
-    Dim p As String
-    p = Replace(winPath, "\", "/")
-    If Len(p) >= 2 And Mid$(p, 2, 1) = ":" Then
-        p = "/mnt/" & LCase$(Left$(p, 1)) & Mid$(p, 3)
-    End If
-    ToWslPath = p
-End Function
 
 ' ==========================================================================
 ' Pass4d_SetVerseTextAlignment

@@ -64,6 +64,7 @@ Public Function GetApprovedStyles() As Variant
                      "AuthorSectionHead", "ParallelHeader", "ParallelText", _
                      "RWBFrontTitle", "RWBFrontEpigraph", "RWBFrontHeading", "RWBFrontBody", _
                      "RWBFrontSignature", "RWBFrontCopyright", "RWBFrontItalic", _
+                     "RWBBackHeading", "RWBBackBody", _
                      "Normal")
 End Function
 
@@ -405,6 +406,9 @@ Public Sub RUN_TAXONOMY_STYLES()
     AuditOneStyle "RWBFrontBody", "Liberation Serif", 12, 3, 0, 0, 12, 0, 12, 0, 0, ""
     AuditOneStyle "RWBFrontSignature", "Liberation Serif", 12, 2, 0, 0, 12, 12, 0, 0, 0, ""
     AuditOneStyle "RWBFrontCopyright", "Liberation Serif", 10, 1, 0, 0, 12, 0, 6, 0, 0, ""
+    ' RT-142 (2026-12-01): the back-matter twins of RWBFrontHeading and RWBFrontBody (same specification)
+    AuditOneStyle "RWBBackHeading", "Liberation Serif", 22, 1, 0, 0, 12, 72, 12, 0, 0, ""
+    AuditOneStyle "RWBBackBody", "Liberation Serif", 12, 3, 0, 0, 12, 0, 12, 0, 0, ""
     ' Character style: italic only, based on Default Paragraph Font; font, size and colour skipped (it keeps the paragraph's font)
     AuditOneStyle "RWBFrontItalic", "", 0, -1, -999, -1, -999, -999, -999, -2, -1, "Default Paragraph Font", -2
 

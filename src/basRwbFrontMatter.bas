@@ -59,9 +59,16 @@ Public Const STYLE_FRONT_BODY As String = "RWBFrontBody"
 Public Const STYLE_FRONT_SIGNATURE As String = "RWBFrontSignature"
 Public Const STYLE_FRONT_COPYRIGHT As String = "RWBFrontCopyright"
 Public Const STYLE_FRONT_ITALIC As String = "RWBFrontItalic"
+' RT-142 option B (owner 2026-12-01): the back matter ("Names of God") has its own two paragraph styles, formatted as their front twins,
+' so every tool tells back matter from front matter by the style name (the Node export writes it as the USFM book BAK); italics use
+' the existing character style RWBFrontItalic (decision L-4).
+Public Const STYLE_BACK_HEADING As String = "RWBBackHeading"
+Public Const STYLE_BACK_BODY As String = "RWBBackBody"
 
 ' Which version of this module is loaded (changes with every edit; printed by DescribeFrontMatterStyles).
-Public Const FRONT_MATTER_VERSION As String = "2026-11-13 l (@pagebreak marker, InsertForeword)"
+Public Const FRONT_MATTER_VERSION As String = "2026-12-01 m (back matter: RWBBackHeading, RWBBackBody, InsertBackMatter)"
+Private Const LAST_BOOK_HEADING As String = "REVELATION"   ' the back matter follows the section of this Heading 1
+Private Const BACK_CARRIER_STYLE As String = "BodyText"     ' the empty paragraph that carries the back-matter section break
 
 Private Const FRONT_FONT As String = "Liberation Serif"
 Private Const BASE_CHARACTER_STYLE As String = "Default Paragraph Font"
@@ -96,6 +103,11 @@ Public Function GetFrontMatterStyles() As Variant
                                  STYLE_FRONT_BODY, STYLE_FRONT_SIGNATURE, STYLE_FRONT_COPYRIGHT)
 End Function
 
+' RT-142: the two paragraph styles of the back matter, in the order of the Word style gallery (the order used in GetApprovedStyles).
+Public Function GetBackMatterStyles() As Variant
+    GetBackMatterStyles = Array(STYLE_BACK_HEADING, STYLE_BACK_BODY)
+End Function
+
 ' The character styles of the front matter (the one for italics).
 Public Function GetFrontMatterCharacterStyles() As Variant
     GetFrontMatterCharacterStyles = Array(STYLE_FRONT_ITALIC)
@@ -114,6 +126,9 @@ Private Function SpecFor(ByVal sStyle As String) As Variant
         Case STYLE_FRONT_BODY:      SpecFor = Array(12, ALIGN_JUSTIFY, 0, 12, False, False, STYLE_FRONT_BODY)
         Case STYLE_FRONT_SIGNATURE: SpecFor = Array(12, ALIGN_RIGHT, 12, 0, False, False, STYLE_FRONT_BODY)
         Case STYLE_FRONT_COPYRIGHT: SpecFor = Array(10, ALIGN_CENTER, 0, 6, False, False, STYLE_FRONT_COPYRIGHT)
+        ' RT-142: the back styles are formatted exactly as their front twins; only the Next style stays inside the back matter.
+        Case STYLE_BACK_HEADING:    SpecFor = Array(22, ALIGN_CENTER, 72, 12, False, False, STYLE_BACK_BODY)
+        Case STYLE_BACK_BODY:       SpecFor = Array(12, ALIGN_JUSTIFY, 0, 12, False, False, STYLE_BACK_BODY)
         Case Else:                  SpecFor = Empty
     End Select
 End Function
@@ -296,6 +311,23 @@ Public Function SectionHoldsFrontStyle(ByVal oSection As Object) As Boolean
     Next oPara
 End Function
 
+' RT-142: True when the section holds an RWBBack paragraph (the back-matter section that InsertBackMatter makes after Revelation).
+Public Function SectionHoldsBackStyle(ByVal oSection As Object) As Boolean
+    Dim vNames As Variant
+    Dim oPara As Object
+    Dim i As Long
+
+    vNames = GetBackMatterStyles()
+    For Each oPara In oSection.Range.Paragraphs
+        For i = LBound(vNames) To UBound(vNames)
+            If StrComp(oPara.Style.NameLocal, CStr(vNames(i)), vbTextCompare) = 0 Then
+                SectionHoldsBackStyle = True
+                Exit Function
+            End If
+        Next i
+    Next oPara
+End Function
+
 ' The number of leading sections that hold an RWBFront paragraph (0 = the document has no RWB front matter).
 Public Function CountLeadingFrontSections(ByVal oDoc As Object) As Long
     Dim n As Long
@@ -419,7 +451,7 @@ End Function
 ' them), one vertical alignment per section in aSectionAlign (nSections of them). The document is not touched. False = failed (m_LastError).
 Private Function ParseFrontText(ByVal sTextFile As String, ByRef aSectionAlign() As Long, ByRef aStyle() As String, ByRef aPlain() As String, _
         ByRef aSpans() As String, ByRef aSectionOf() As Long, ByRef aJustify() As Boolean, ByRef aBreak() As Boolean, _
-        ByRef nParas As Long, ByRef nSections As Long) As Boolean
+        ByRef nParas As Long, ByRef nSections As Long, Optional ByVal bBack As Boolean = False) As Boolean
     Dim vLines As Variant
     Dim aStarts(0 To MAX_ITALIC_SPANS - 1) As Long
     Dim aEnds(0 To MAX_ITALIC_SPANS - 1) As Long
@@ -485,7 +517,10 @@ Private Function ParseFrontText(ByVal sTextFile As String, ByRef aSectionAlign()
             sText = Mid$(vLines(i), k + 1)
             aJustify(nParas) = (Left$(sText, Len(MARK_JUSTIFY)) = MARK_JUSTIFY)
             If aJustify(nParas) Then sText = Mid$(sText, Len(MARK_JUSTIFY) + 1)
-            If Not IsFrontMatterParagraphStyle(sStyle) Then
+            If bBack And Not IsBackMatterParagraphStyle(sStyle) Then
+                m_LastError = "InsertBackMatter: line " & (i + 1) & " names the style """ & sStyle & """, which is not a back-matter paragraph style."
+                Exit Function
+            ElseIf Not bBack And Not IsFrontMatterParagraphStyle(sStyle) Then
                 m_LastError = "InsertFrontMatter: line " & (i + 1) & " names the style """ & sStyle & """, which is not a front-matter paragraph style."
                 Exit Function
             End If
@@ -516,6 +551,284 @@ Private Function ParseFrontText(ByVal sTextFile As String, ByRef aSectionAlign()
 PROC_ERR:
     m_LastError = "InsertFrontMatter: " & Err.Number & " " & Err.Description
 End Function
+
+' RT-142 (option B, owner 2026-12-01): creates or re-sets the two back-matter paragraph styles with the specifications of their front twins
+' (and the italic character style when it is missing). Returns the number of styles created, -1 = failed (FrontMatterLastError).
+Public Function CreateBackMatterStyles(Optional ByVal sDocName As String = "") As Long
+    Dim oDoc As Word.Document
+    Dim oPrevious As Word.Document
+    Dim vNames As Variant
+    Dim i As Long
+    Dim nCreated As Long
+    Dim nLenBefore As Long
+
+    On Error GoTo PROC_ERR
+    m_LastError = ""
+    Set oDoc = ResolveDoc(sDocName)
+    Set oPrevious = ActiveDocument
+    If Not oDoc Is oPrevious Then oDoc.Activate   ' a Next style is resolved in the ACTIVE document (error 5171)
+    nLenBefore = Len(oDoc.Content.Text)
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If FindStyle(oDoc, CStr(vNames(i))) Is Nothing Then
+            oDoc.Styles.Add name:=CStr(vNames(i)), Type:=wdStyleTypeParagraph
+            nCreated = nCreated + 1
+        End If
+    Next i
+    If FindStyle(oDoc, STYLE_FRONT_ITALIC) Is Nothing Then
+        oDoc.Styles.Add name:=STYLE_FRONT_ITALIC, Type:=wdStyleTypeCharacter
+        oDoc.Styles(STYLE_FRONT_ITALIC).Font.Italic = True
+        nCreated = nCreated + 1
+    End If
+    For i = LBound(vNames) To UBound(vNames)
+        ApplySpec oDoc, oDoc.Styles(CStr(vNames(i)))
+    Next i
+    If Not oDoc Is oPrevious Then oPrevious.Activate
+    If Len(oDoc.Content.Text) <> nLenBefore Then
+        m_LastError = "CreateBackMatterStyles: the document text length changed (" & nLenBefore & " -> " & Len(oDoc.Content.Text) & ")."
+        Debug.Print m_LastError
+        CreateBackMatterStyles = -1
+        Exit Function
+    End If
+    Debug.Print "CreateBackMatterStyles: " & nCreated & " style(s) created, the rest only re-set. Text length unchanged (" & nLenBefore & ")."
+    CreateBackMatterStyles = nCreated
+    Exit Function
+PROC_ERR:
+    m_LastError = "CreateBackMatterStyles: " & Err.Number & " " & Err.Description
+    On Error Resume Next
+    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
+    On Error GoTo 0
+    Debug.Print m_LastError
+    CreateBackMatterStyles = -1
+End Function
+
+' True when a paragraph of the document already carries a back-matter style (a second insertion is refused).
+Private Function HasBackMatter(ByVal oDoc As Word.Document) As Boolean
+    Dim vNames As Variant
+    Dim i As Long
+    Dim oRange As Word.Range
+
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If Not FindStyle(oDoc, CStr(vNames(i))) Is Nothing Then
+            Set oRange = oDoc.Content
+            With oRange.Find
+                .ClearFormatting
+                .Text = ""
+                .Style = oDoc.Styles(CStr(vNames(i)))
+                .Format = True
+                .Forward = True
+                .Wrap = wdFindStop
+                If .Execute Then HasBackMatter = True: Exit Function
+            End With
+        End If
+    Next i
+End Function
+
+' The section that holds the LAST verse of the Bible (the last VerseText paragraph, Rev 22:21), or Nothing. It must lie at or after the
+' section of the last book's Heading 1 (LAST_BOOK_HEADING): in the docm the Heading 1 "REVELATION" has a title section of its own and the
+' chapters follow in the next section, so the Heading 1's section is NOT the end of the book (the first test on a copy, 2026-12-01, put
+' the back matter between the book title and chapter 1 for that reason).
+Private Function LastBookSection(ByVal oDoc As Word.Document) As Word.Section
+    Dim oHeading As Word.Range
+    Dim oVerse As Word.Range
+    Set oHeading = oDoc.Content
+    With oHeading.Find
+        .ClearFormatting
+        .Text = LAST_BOOK_HEADING
+        .Style = oDoc.Styles(wdStyleHeading1)
+        .Format = True
+        .MatchCase = True
+        .MatchWholeWord = True
+        .Forward = True
+        .Wrap = wdFindStop
+        If Not .Execute Then Exit Function
+    End With
+    Set oVerse = oDoc.Content
+    oVerse.Collapse wdCollapseEnd
+    With oVerse.Find
+        .ClearFormatting
+        .Text = ""
+        .Style = oDoc.Styles("VerseText")
+        .Format = True
+        .Forward = False
+        .Wrap = wdFindStop
+        If Not .Execute Then Exit Function
+    End With
+    If oVerse.Sections(1).Index < oHeading.Sections(1).Index Then Exit Function
+    Set LastBookSection = oVerse.Sections(1)
+End Function
+
+' RT-142 (owner 2026-12-01, design rvw/RWB Back Matter Design RT-142 2026-12-01.md, decisions L-1 to L-4): puts the back matter of the text file
+' (one @section line, then RWBBackHeading/RWBBackBody paragraphs, {i}...{/i} italics) into a NEW section directly after the section of the
+' last book (Revelation) and before the Study Bible material that follows it (stripped by the export). The section gets one column, the page
+' setup of Revelation's section, its own running header (the text of the first back heading, style TheHeaders, not linked), the footer of
+' the book (linked) and continued page numbers. Refuses when the styles are missing or out of specification, when the document already
+' has back matter, or when the text file is wrong; nothing is changed on a refusal. Returns the number of paragraphs inserted, -1 = failed.
+Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocName As String = "") As Long
+    Dim oDoc As Word.Document
+    Dim oPrevious As Word.Document
+    Dim oRev As Word.Section
+    Dim oBack As Word.Section
+    Dim oPara As Word.Paragraph
+    Dim vNames As Variant
+    Dim aSectionAlign() As Long
+    Dim aStyle() As String
+    Dim aPlain() As String
+    Dim aSpans() As String
+    Dim aSectionOf() As Long
+    Dim aJustify() As Boolean
+    Dim aBreak() As Boolean
+    Dim nParas As Long
+    Dim nSections As Long
+    Dim nSectionsBefore As Long
+    Dim i As Long
+    Dim lFirst As Long
+    Dim lPos As Long
+    Dim lStart As Long
+    Dim nLenBefore As Long
+    Dim sHeader As String
+    Dim sNextHeader As String
+    Dim bNextLinked As Boolean
+    Dim oAfter As Word.HeaderFooter
+
+    On Error GoTo PROC_ERR
+    m_LastError = ""
+    Set oDoc = ResolveDoc(sDocName)
+    Set oPrevious = ActiveDocument
+    If Not oDoc Is oPrevious Then oDoc.Activate
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If FindStyle(oDoc, CStr(vNames(i))) Is Nothing Then
+            m_LastError = "InsertBackMatter: the style " & vNames(i) & " is missing (run CreateBackMatterStyles); nothing inserted."
+            GoTo PROC_FAIL
+        End If
+        If Not MatchesSpec(oDoc.Styles(CStr(vNames(i))), SpecFor(CStr(vNames(i)))) Then
+            m_LastError = "InsertBackMatter: the style " & vNames(i) & " differs from its specification (run CreateBackMatterStyles); nothing inserted."
+            GoTo PROC_FAIL
+        End If
+    Next i
+    If HasBackMatter(oDoc) Then
+        m_LastError = "InsertBackMatter: " & oDoc.Name & " already has back matter; nothing inserted."
+        GoTo PROC_FAIL
+    End If
+    If Not ParseFrontText(sTextFile, aSectionAlign, aStyle, aPlain, aSpans, aSectionOf, aJustify, aBreak, nParas, nSections, True) Then GoTo PROC_FAIL
+    If nSections <> 1 Then
+        m_LastError = "InsertBackMatter: the text file must hold exactly one @section line, it holds " & nSections & "; nothing inserted."
+        GoTo PROC_FAIL
+    End If
+    For i = 0 To nParas - 1
+        If aStyle(i) = STYLE_BACK_HEADING And Len(sHeader) = 0 Then sHeader = aPlain(i)
+    Next i
+    If Len(sHeader) = 0 Then
+        m_LastError = "InsertBackMatter: the text file has no " & STYLE_BACK_HEADING & " paragraph (it gives the running header); nothing inserted."
+        GoTo PROC_FAIL
+    End If
+    Set oRev = LastBookSection(oDoc)
+    If oRev Is Nothing Then
+        m_LastError = "InsertBackMatter: no Heading 1 """ & LAST_BOOK_HEADING & """ found; nothing inserted."
+        GoTo PROC_FAIL
+    End If
+    If oRev.Index >= oDoc.Sections.Count Then
+        m_LastError = "InsertBackMatter: the section of " & LAST_BOOK_HEADING & " is the last section; this routine expects the section that follows it (the Study Bible material); nothing inserted."
+        GoTo PROC_FAIL
+    End If
+
+    ' Insert at the start of the section after Revelation's: every paragraph with its mark, then the Next Page section break in an empty
+    ' BodyText carrier paragraph (see the note after the loop).
+    nSectionsBefore = oDoc.Sections.Count
+    nLenBefore = Len(oDoc.Content.Text)
+    ' The header of the section that follows (the Study Bible's Concordance) as it is now, restored after the split: the new section takes
+    ' its place in the chain, and the first test (2026-12-01) left it LINKED to the new header, so it would have read "Names of God".
+    With oDoc.Sections(oRev.Index + 1).Headers(wdHeaderFooterPrimary)
+        bNextLinked = .LinkToPrevious
+        sNextHeader = .Range.Text
+    End With
+    If Right$(sNextHeader, 1) = vbCr Then sNextHeader = Left$(sNextHeader, Len(sNextHeader) - 1)
+    lFirst = oRev.Range.End
+    lPos = lFirst
+    For i = 0 To nParas - 1
+        lStart = lPos
+        oDoc.Range(lPos, lPos).InsertAfter aPlain(i) & vbCr
+        lPos = lPos + Len(aPlain(i)) + 1
+        Set oPara = oDoc.Range(lStart, lStart).Paragraphs(1)
+        oPara.Style = oDoc.Styles(aStyle(i))
+        If aJustify(i) Then oPara.Alignment = wdAlignParagraphJustify
+        If aBreak(i) Then oPara.PageBreakBefore = True
+        ApplyItalicSpans oDoc, lStart, aSpans(i)
+    Next i
+    ' The section ends as every other section of the docm does: an EMPTY carrier paragraph in BodyText whose mark is the section break
+    ' (Revelation's section ends so). The export's Pass 3 turns such carriers into break-only paragraphs and Pass 5 deletes from that
+    ' break to the end; a break that ended a text paragraph instead (the front-matter way, README rule 10) left one section behind
+    ' there (export test of 2026-12-01: 11 sections removed instead of 12).
+    oDoc.Range(lPos, lPos).InsertBreak wdSectionBreakNextPage
+    oDoc.Range(lPos, lPos).Paragraphs(1).Style = oDoc.Styles(BACK_CARRIER_STYLE)
+    lPos = lPos + 1
+    If oDoc.Sections.Count <> nSectionsBefore + 1 Then
+        m_LastError = "InsertBackMatter: one new section was expected (" & (nSectionsBefore + 1) & "), the document has " & oDoc.Sections.Count & "."
+        GoTo PROC_FAIL
+    End If
+
+    Set oBack = oDoc.Range(lFirst, lFirst).Sections(1)
+    ApplyBackSectionLayout oBack, oRev, sHeader
+    Set oAfter = oDoc.Sections(oBack.Index + 1).Headers(wdHeaderFooterPrimary)
+    If Not bNextLinked Then
+        oAfter.LinkToPrevious = False
+        oAfter.Range.Text = sNextHeader
+        oAfter.Range.Style = STYLE_HEADER
+    End If
+    With oDoc.Range(lFirst, lPos)
+        .LanguageID = LANG_ENGLISH_US
+        .NoProofing = True
+        .LanguageDetected = False
+    End With
+    If Len(oDoc.Content.Text) - nLenBefore <> lPos - lFirst Then
+        m_LastError = "InsertBackMatter: the document text grew by " & (Len(oDoc.Content.Text) - nLenBefore) & " characters, expected " & (lPos - lFirst) & "."
+        GoTo PROC_FAIL
+    End If
+    If Not oDoc Is oPrevious Then oPrevious.Activate
+    Debug.Print "InsertBackMatter: " & nParas & " paragraph(s) inserted after " & LAST_BOOK_HEADING & " as section " & oBack.Index & " of " & oDoc.Sections.Count & ", " & (lPos - lFirst) & " characters, header """ & sHeader & """."
+    InsertBackMatter = nParas
+    Exit Function
+PROC_ERR:
+    m_LastError = "InsertBackMatter: " & Err.Number & " " & Err.Description
+PROC_FAIL:
+    On Error Resume Next
+    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
+    On Error GoTo 0
+    Debug.Print m_LastError
+    InsertBackMatter = -1
+End Function
+
+' The layout of the back-matter section (decisions L-2, L-3): the page setup of Revelation's section, one column, top alignment, a New Page
+' start; its own primary header with the given text in TheHeaders (not linked, so Revelation's "REVELATION" does not run on); the footer
+' linked to the book's (page numbers); page numbers continue (no restart).
+Private Sub ApplyBackSectionLayout(ByVal oBack As Word.Section, ByVal oRev As Word.Section, ByVal sHeader As String)
+    With oBack.PageSetup
+        .PageWidth = oRev.PageSetup.PageWidth
+        .PageHeight = oRev.PageSetup.PageHeight
+        .TopMargin = oRev.PageSetup.TopMargin
+        .BottomMargin = oRev.PageSetup.BottomMargin
+        .LeftMargin = oRev.PageSetup.LeftMargin
+        .RightMargin = oRev.PageSetup.RightMargin
+        .Gutter = oRev.PageSetup.Gutter
+        .HeaderDistance = oRev.PageSetup.HeaderDistance
+        .FooterDistance = oRev.PageSetup.FooterDistance
+        .MirrorMargins = oRev.PageSetup.MirrorMargins
+        .OddAndEvenPagesHeaderFooter = oRev.PageSetup.OddAndEvenPagesHeaderFooter
+        .DifferentFirstPageHeaderFooter = False
+        .SectionStart = wdSectionNewPage
+        .VerticalAlignment = wdAlignVerticalTop
+        .TextColumns.SetCount 1
+    End With
+    With oBack.Headers(wdHeaderFooterPrimary)
+        .LinkToPrevious = False
+        .Range.Text = sHeader
+        .Range.Style = STYLE_HEADER
+        .PageNumbers.RestartNumberingAtSection = False
+    End With
+    oBack.Footers(wdHeaderFooterPrimary).LinkToPrevious = True
+End Sub
 
 ' RT-78 (owner decision 2026-11-13): puts the Foreword into a docm that already has the front matter. The Foreword is the paragraphs of the text file
 ' that stand before the paragraph "RWBFrontHeading<TAB>Introduction" in the same section of the text file; they are inserted at the start of the
@@ -820,6 +1133,16 @@ Private Function AllFrontMatterStyleNames() As Variant
     Next i
     vAll(UBound(vNames) + 1) = STYLE_FRONT_ITALIC
     AllFrontMatterStyleNames = vAll
+End Function
+
+Private Function IsBackMatterParagraphStyle(ByVal sName As String) As Boolean
+    Dim vNames As Variant
+    Dim i As Long
+
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If StrComp(sName, CStr(vNames(i)), vbTextCompare) = 0 Then IsBackMatterParagraphStyle = True: Exit Function
+    Next i
 End Function
 
 Private Function IsFrontMatterParagraphStyle(ByVal sName As String) As Boolean

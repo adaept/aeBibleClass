@@ -1,6 +1,11 @@
 ' run-index.vbs - regenerate and verify the Bible index of a LANGUAGE edition docx (RT-153, FU-135), in a hidden Word.
 '
 '   cscript //nologo run-index.vbs <src folder> <language docx> <result.txt>
+'   cscript //nologo run-index.vbs <src folder> <exported docx> <result.txt> verify
+'
+' RT-158 (2026-12-01): with the fourth argument "verify" it runs only Pass 8 (VerifyBibleIndexPageNumbers, read-only) on the docx:
+' the export's own Pass 8, run by the outer runner (aeRWB export-file-steps.mjs) after the file steps, so Word starts no shell.
+' The docx is NOT changed in that mode; the last line of <result.txt> is the same "mismatches N".
 '
 ' Imports every module of <src folder> into a scratch document (as run-pdf.vbs does) and runs
 ' basBibleOnlyExport.RegenerateBibleIndexInDocx on the docx: Pass 6 (repaginate, patch the index page numbers until stable),
@@ -27,7 +32,7 @@ Sub Fail(text)
   Err.Clear
 End Sub
 
-Sub Main(srcFolder, docx)
+Sub Main(srcFolder, docx, routine)
   Dim folder, file, nm, n, tmp, t0, vbc, mismatches
   On Error Resume Next
   Set gWord = CreateObject("Word.Application")
@@ -51,7 +56,7 @@ Sub Main(srcFolder, docx)
   vbc.Name = "zRunIndex"
   vbc.CodeModule.AddFromString "Public Function zRun(ByVal docx As String, ByVal errFile As String) As Long" & vbCrLf & _
     "    On Error GoTo E" & vbCrLf & _
-    "    zRun = basBibleOnlyExport.RegenerateBibleIndexInDocx(docx)" & vbCrLf & _
+    "    zRun = basBibleOnlyExport." & routine & "(docx)" & vbCrLf & _
     "    Exit Function" & vbCrLf & _
     "E:" & vbCrLf & _
     "    zRun = -1" & vbCrLf & _
@@ -75,14 +80,23 @@ Sub Main(srcFolder, docx)
 End Sub
 
 If WScript.Arguments.Count < 3 Then
-  WScript.Echo "usage: cscript //nologo run-index.vbs <src folder> <language docx> <result.txt>"
+  WScript.Echo "usage: cscript //nologo run-index.vbs <src folder> <language docx> <result.txt> [verify]"
   WScript.Quit 1
+End If
+Dim gRoutine
+gRoutine = "RegenerateBibleIndexInDocx"
+If WScript.Arguments.Count >= 4 Then
+  If WScript.Arguments(3) <> "verify" Then
+    WScript.Echo "the fourth argument can only be: verify"
+    WScript.Quit 1
+  End If
+  gRoutine = "VerifyBibleIndexPageNumbers"
 End If
 RefuseIfWordRunning
 Set gFso = CreateObject("Scripting.FileSystemObject")
 gOutPath = WScript.Arguments(2)
 Set gOut = gFso.CreateTextFile(WScript.Arguments(2), True, False)
-Main WScript.Arguments(0), WScript.Arguments(1)
+Main WScript.Arguments(0), WScript.Arguments(1), gRoutine
 If gErrText <> "" Then gOut.WriteLine "FAILED: " & gErrText
 gOut.Close
 On Error Resume Next
