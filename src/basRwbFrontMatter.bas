@@ -68,6 +68,8 @@ Public Const STYLE_BACK_BODY As String = "RWBBackBody"
 ' Which version of this module is loaded (changes with every edit; printed by DescribeFrontMatterStyles).
 Public Const FRONT_MATTER_VERSION As String = "2026-12-01 m (back matter: RWBBackHeading, RWBBackBody, InsertBackMatter)"
 Private Const LAST_BOOK_HEADING As String = "REVELATION"   ' the back matter follows the section of this Heading 1
+Private Const BACK_TEXT_FOLDER As String = "frontmatter"      ' Test 105: the approved back-matter text, beside the document
+Private Const BACK_TEXT_FILE As String = "rwb-back-matter.txt"
 Private Const BACK_CARRIER_STYLE As String = "BodyText"     ' the empty paragraph that carries the back-matter section break
 
 Private Const FRONT_FONT As String = "Liberation Serif"
@@ -1369,4 +1371,253 @@ End Function
 Private Function IsAllowedBackItalic(ByVal sStyle As String, ByVal oRng As Word.Range) As Boolean
     If StrComp(sStyle, STYLE_FRONT_ITALIC, vbTextCompare) <> 0 Then Exit Function
     IsAllowedBackItalic = IsBackMatterParagraphStyle(oRng.Paragraphs(1).Style.NameLocal)
+End Function
+
+' ==========================================================================
+' Test 105 (RT-142, owner 2026-12-01): the back matter equals its approved text file
+' ==========================================================================
+' Returns the number of mismatches (expected 0; -1 when the check itself failed) between the document's back matter and the text file
+' (default: frontmatter/rwb-back-matter.txt in the folder of the document, the file InsertBackMatter inserted). It counts:
+'   - each paragraph whose style, text (optional hyphens included) or italic spans (RWBFrontItalic) differ from the file's paragraph at
+'     the same position, and each paragraph that only one side has;
+'   - another paragraph inside the back-matter section (its empty BodyText carrier at the end excepted), and a back-matter paragraph
+'     outside that section;
+'   - the section not directly after the section of the last verse (Rev 22:21);
+'   - its primary header not the text of the first back heading, or linked to the previous section (decision L-2).
+' A document without back matter misses every paragraph of the file. `ListBackMatterMismatches` prints each mismatch.
+' The document name comes first, as in the other hygiene functions, so run-counts.vbs can run it on a copy.
+Public Function CountBackMatterMismatches(Optional ByVal sDocName As String = "", Optional ByVal sTextFile As String = "") As Long
+    On Error GoTo PROC_ERR
+    CountBackMatterMismatches = BackMatterMismatches(ResolveDoc(sDocName), sTextFile, False)
+    Exit Function
+PROC_ERR:
+    m_LastError = "CountBackMatterMismatches: " & Err.Number & " " & Err.Description
+    Debug.Print m_LastError
+    CountBackMatterMismatches = -1
+End Function
+
+' Read-only: prints every mismatch CountBackMatterMismatches counts.
+Public Sub ListBackMatterMismatches(Optional ByVal sDocName As String = "", Optional ByVal sTextFile As String = "")
+    On Error GoTo PROC_ERR
+    Debug.Print "ListBackMatterMismatches: " & BackMatterMismatches(ResolveDoc(sDocName), sTextFile, True) & " mismatch(es)"
+    Exit Sub
+PROC_ERR:
+    Debug.Print "ListBackMatterMismatches: " & Err.Number & " " & Err.Description
+End Sub
+
+Private Function BackMatterMismatches(ByVal oDoc As Word.Document, ByVal sTextFile As String, ByVal bList As Boolean) As Long
+    Dim aSectionAlign() As Long
+    Dim aStyle() As String
+    Dim aPlain() As String
+    Dim aSpans() As String
+    Dim aSectionOf() As Long
+    Dim aJustify() As Boolean
+    Dim aBreak() As Boolean
+    Dim nParas As Long
+    Dim nSections As Long
+    Dim nInside As Long
+    Dim oFirst As Word.Range
+    Dim oBack As Word.Section
+
+    If Len(sTextFile) = 0 Then sTextFile = oDoc.Path & Application.PathSeparator & BACK_TEXT_FOLDER & Application.PathSeparator & BACK_TEXT_FILE
+    If Not ParseFrontText(sTextFile, aSectionAlign, aStyle, aPlain, aSpans, aSectionOf, aJustify, aBreak, nParas, nSections, True) Then
+        Err.Raise vbObjectError + 513, "BackMatterMismatches", m_LastError
+    End If
+    Set oFirst = FirstBackMatterRange(oDoc)
+    If oFirst Is Nothing Then
+        If bList Then Debug.Print "no back matter in " & oDoc.Name & ": all " & nParas & " paragraph(s) of " & sTextFile & " are missing"
+        BackMatterMismatches = nParas
+        Exit Function
+    End If
+    Set oBack = oFirst.Sections(1)
+    BackMatterMismatches = BackParagraphMismatches(oBack, aStyle, aPlain, aSpans, nParas, nInside, bList) _
+        + BackPlacementMismatches(oDoc, oBack, FirstBackHeadingText(aStyle, aPlain, nParas), nInside, bList)
+End Function
+
+' The paragraphs of the back-matter section against the file, position by position; nInside returns the back-matter paragraphs found there.
+Private Function BackParagraphMismatches(ByVal oBack As Word.Section, ByRef aStyle() As String, ByRef aPlain() As String, _
+        ByRef aSpans() As String, ByVal nParas As Long, ByRef nInside As Long, ByVal bList As Boolean) As Long
+    Dim oPara As Word.Paragraph
+    Dim sName As String
+    Dim sText As String
+    Dim nHits As Long
+    Dim nAt As Long
+
+    For Each oPara In oBack.Range.Paragraphs
+        sName = oPara.Style.NameLocal
+        sText = oPara.Range.Text
+        If Right$(sText, 1) = vbCr Then sText = Left$(sText, Len(sText) - 1)
+        If IsBackMatterParagraphStyle(sName) Then
+            nAt = nInside
+            nInside = nInside + 1
+            If nAt >= nParas Then
+                nHits = nHits + 1
+                If bList Then Debug.Print "paragraph " & (nAt + 1) & " is not in the text file | " & sName & " | " & Left$(sText, 40)
+            Else
+                nHits = nHits + OneBackParagraphMismatches(oPara, sName, sText, aStyle(nAt), aPlain(nAt), aSpans(nAt), nAt + 1, bList)
+            End If
+        ElseIf Not IsBackCarrier(oPara, sName, sText) Then
+            nHits = nHits + 1
+            If bList Then Debug.Print "a paragraph in style " & sName & " inside the back-matter section | " & Left$(sText, 40)
+        End If
+    Next oPara
+    If nInside < nParas Then
+        nHits = nHits + (nParas - nInside)
+        If bList Then Debug.Print (nParas - nInside) & " paragraph(s) of the text file are missing, from paragraph " & (nInside + 1)
+    End If
+    BackParagraphMismatches = nHits
+End Function
+
+' Style, text and italic spans of one paragraph (each difference counts once).
+Private Function OneBackParagraphMismatches(ByVal oPara As Word.Paragraph, ByVal sName As String, ByVal sText As String, _
+        ByVal sWantStyle As String, ByVal sWantText As String, ByVal sWantSpans As String, ByVal nNumber As Long, ByVal bList As Boolean) As Long
+    Dim sSpans As String
+    Dim nHits As Long
+
+    If StrComp(sName, sWantStyle, vbTextCompare) <> 0 Then
+        nHits = nHits + 1
+        If bList Then Debug.Print "paragraph " & nNumber & " | style " & sName & ", the file has " & sWantStyle
+    End If
+    If StrComp(sText, sWantText, vbBinaryCompare) <> 0 Then
+        nHits = nHits + 1
+        If bList Then Debug.Print "paragraph " & nNumber & " | text differs | docm: " & Left$(sText, 60) & " | file: " & Left$(sWantText, 60)
+    End If
+    sSpans = ItalicSpansOf(oPara)
+    If sSpans <> sWantSpans Then
+        nHits = nHits + 1
+        If bList Then Debug.Print "paragraph " & nNumber & " | italic spans " & sSpans & ", the file has " & sWantSpans
+    End If
+    OneBackParagraphMismatches = nHits
+End Function
+
+' The empty BodyText paragraph whose mark is the section break that ends the back-matter section (InsertBackMatter makes it).
+Private Function IsBackCarrier(ByVal oPara As Word.Paragraph, ByVal sName As String, ByVal sText As String) As Boolean
+    If StrComp(sName, BACK_CARRIER_STYLE, vbTextCompare) <> 0 Then Exit Function
+    IsBackCarrier = (Len(Replace(sText, Chr$(12), "")) = 0)
+End Function
+
+' The RWBFrontItalic spans of a paragraph as start-end; offsets within it, the form ParseFrontText gives (ApplyItalicSpans reads it).
+Private Function ItalicSpansOf(ByVal oPara As Word.Paragraph) As String
+    Dim oRng As Word.Range
+    Dim lStart As Long
+    Dim lEnd As Long
+    Dim sOut As String
+    Dim nGuard As Long
+
+    lStart = oPara.Range.Start
+    lEnd = oPara.Range.End
+    Set oRng = oPara.Range.Duplicate
+    With oRng.Find
+        .ClearFormatting
+        .Text = ""
+        .Style = oPara.Range.Document.Styles(STYLE_FRONT_ITALIC)
+        .Format = True
+        .Forward = True
+        .Wrap = wdFindStop
+        Do While .Execute And nGuard < MAX_ITALIC_SPANS
+            If oRng.Start >= lEnd Then Exit Do
+            sOut = sOut & (oRng.Start - lStart) & "-" & (IIf(oRng.End > lEnd, lEnd, oRng.End) - lStart) & ";"
+            nGuard = nGuard + 1
+            oRng.SetRange oRng.End, lEnd
+        Loop
+    End With
+    ItalicSpansOf = sOut
+End Function
+
+' Where the section is, its header, and back-matter paragraphs outside it.
+Private Function BackPlacementMismatches(ByVal oDoc As Word.Document, ByVal oBack As Word.Section, ByVal sHeading As String, _
+        ByVal nInside As Long, ByVal bList As Boolean) As Long
+    Dim oLast As Word.Section
+    Dim sHeader As String
+    Dim nAll As Long
+    Dim nHits As Long
+
+    Set oLast = LastBookSection(oDoc)
+    If oLast Is Nothing Then
+        nHits = nHits + 1
+        If bList Then Debug.Print "the section of the last verse (" & LAST_BOOK_HEADING & ") was not found"
+    ElseIf oBack.index <> oLast.index + 1 Then
+        nHits = nHits + 1
+        If bList Then Debug.Print "the back matter is section " & oBack.index & ", expected " & (oLast.index + 1) & " (directly after the last verse)"
+    End If
+    With oBack.Headers(wdHeaderFooterPrimary)
+        sHeader = .Range.Text
+        If Right$(sHeader, 1) = vbCr Then sHeader = Left$(sHeader, Len(sHeader) - 1)
+        If .LinkToPrevious Or StrComp(sHeader, sHeading, vbBinaryCompare) <> 0 Then
+            nHits = nHits + 1
+            If bList Then Debug.Print "the header is """ & sHeader & """ (linked " & .LinkToPrevious & "), expected """ & sHeading & """ not linked"
+        End If
+    End With
+    nAll = CountBackMatterParagraphs(oDoc)
+    If nAll <> nInside Then
+        nHits = nHits + Abs(nAll - nInside)
+        If bList Then Debug.Print (nAll - nInside) & " back-matter paragraph(s) outside the back-matter section"
+    End If
+    BackPlacementMismatches = nHits
+End Function
+
+' The text of the first RWBBackHeading paragraph of the file (it is the section's running header).
+Private Function FirstBackHeadingText(ByRef aStyle() As String, ByRef aPlain() As String, ByVal nParas As Long) As String
+    Dim i As Long
+    For i = 0 To nParas - 1
+        If aStyle(i) = STYLE_BACK_HEADING Then FirstBackHeadingText = aPlain(i): Exit Function
+    Next i
+End Function
+
+' The first range in a back-matter paragraph style, or Nothing. Find on a paragraph style can return several paragraphs in one hit.
+Private Function FirstBackMatterRange(ByVal oDoc As Word.Document) As Word.Range
+    Dim vNames As Variant
+    Dim oRng As Word.Range
+    Dim i As Long
+
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If Not FindStyle(oDoc, CStr(vNames(i))) Is Nothing Then
+            Set oRng = oDoc.Content
+            With oRng.Find
+                .ClearFormatting
+                .Text = ""
+                .Style = oDoc.Styles(CStr(vNames(i)))
+                .Format = True
+                .Forward = True
+                .Wrap = wdFindStop
+                If .Execute Then
+                    If FirstBackMatterRange Is Nothing Then
+                        Set FirstBackMatterRange = oRng.Duplicate
+                    ElseIf oRng.Start < FirstBackMatterRange.Start Then
+                        Set FirstBackMatterRange = oRng.Duplicate
+                    End If
+                End If
+            End With
+        End If
+    Next i
+End Function
+
+' The paragraphs in a back-matter style in the whole document (each Find hit counts its paragraphs).
+Private Function CountBackMatterParagraphs(ByVal oDoc As Word.Document) As Long
+    Dim vNames As Variant
+    Dim oRng As Word.Range
+    Dim i As Long
+    Dim nGuard As Long
+
+    vNames = GetBackMatterStyles()
+    For i = LBound(vNames) To UBound(vNames)
+        If Not FindStyle(oDoc, CStr(vNames(i))) Is Nothing Then
+            Set oRng = oDoc.Content
+            nGuard = 0
+            With oRng.Find
+                .ClearFormatting
+                .Text = ""
+                .Style = oDoc.Styles(CStr(vNames(i)))
+                .Format = True
+                .Forward = True
+                .Wrap = wdFindStop
+                Do While .Execute And nGuard < MAX_FOREIGN_HITS
+                    CountBackMatterParagraphs = CountBackMatterParagraphs + oRng.Paragraphs.Count
+                    nGuard = nGuard + 1
+                    oRng.Collapse wdCollapseEnd
+                Loop
+            End With
+        End If
+    Next i
 End Function
