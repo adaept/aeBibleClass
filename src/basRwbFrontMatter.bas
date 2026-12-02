@@ -1351,13 +1351,22 @@ Private Function ForeignFrontStyleViolations(ByVal oDoc As Word.Document, ByVal 
                 .MatchWildcards = False
                 nGuard = 0
                 Do While .Execute And nGuard < MAX_FOREIGN_HITS
-                    nHits = nHits + 1
                     nGuard = nGuard + 1
-                    If bList Then Debug.Print "after the front sections | style " & vNames(i) & " at " & oRng.Start & " | " & Left$(oRng.Text, 40)
+                    If Not IsAllowedBackItalic(CStr(vNames(i)), oRng) Then
+                        nHits = nHits + 1
+                        If bList Then Debug.Print "after the front sections | style " & vNames(i) & " at " & oRng.Start & " | " & Left$(oRng.Text, 40)
+                    End If
                     oRng.Collapse wdCollapseEnd
                 Loop
             End With
         End If
     Next i
     ForeignFrontStyleViolations = nHits
+End Function
+
+' RT-142 (owner decision L-4, 2026-12-01): the back matter uses the front italic character style for its italics, so a run of
+' RWBFrontItalic inside a RWBBackHeading or RWBBackBody paragraph is allowed after the front sections; every other use still counts.
+Private Function IsAllowedBackItalic(ByVal sStyle As String, ByVal oRng As Word.Range) As Boolean
+    If StrComp(sStyle, STYLE_FRONT_ITALIC, vbTextCompare) <> 0 Then Exit Function
+    IsAllowedBackItalic = IsBackMatterParagraphStyle(oRng.Paragraphs(1).Style.NameLocal)
 End Function
