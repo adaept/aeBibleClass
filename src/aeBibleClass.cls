@@ -52,7 +52,7 @@ Private Const bTimeAllTests As Boolean = True
 ' Used to store Expected results
 Private oneBasedExpectedArray As Variant
 Private SkippedTestNum As Long
-Private Const MaxTests = 105
+Private Const MaxTests = 107
 Private ResultArray(1 To MaxTests) As Long
 Private GetPassFailArray(1 To MaxTests) As String
 Private TestTimingArray(0 To MaxTests) As Variant
@@ -340,6 +340,7 @@ Private Sub Expected1BasedArray()
     ' Tests 101 and 102 (RT-146a, V-1 and V-2 of rvw/Code_review 2026-11-27.md section 8, 2026-11-28): 101 CountNoteDoubleSpaces expected 0 (Test 1 reads the main story only); 102 CountSoftHyphens expected 7553 = 7512 main story + 41 footnotes (the owner's hand-set optional hyphens, measured on docm 56b7d1ed; a word replacement by Find silently removes one).
     ' Test 103 (owner 2026-11-29): CountSpacedEmDashes expected 0 - an em dash has no space before or after it, as in the verse text (219 em dashes, none spaced); found 3 outside the verses (p18988 twice, footnote 103).
     ' Test 105 (RT-142, owner 2026-12-01): CountBackMatterMismatches expected 0 - the Names of God appendix equals frontmatter/rwb-back-matter.txt (paragraphs, styles, text, italics, place, header).
+    ' Tests 106 and 107 (FU-143, owner 2026-12-02): CountBibleIndexPageMismatches and CountContentsPageMismatches expected 0 - the page numbers of the Bible index and the Contents equal the displayed page of their targets (basPageLists; measured 70 wrong before the first RegeneratePageListsInDocm).
     ' Test 104 (owner 2026-11-29): CountEncodingDamage expected 0 - no C1 control character U+0080 to U+009F and no replacement character U+FFFD (the marks of text decoded with the wrong encoding); wrong in every language.
     ' Baselines moved 2026-11-12 by the RWB front matter (RT-22a, follow-up FU-46): 3 front sections (Test 27 and 50: 145 to 148; Test 28: 79 to 82),
     ' 16 front paragraphs (Test 16: 33826 to 33842), 6 RWBFront paragraph styles (Test 49: 41 to 47), the ". (" before the licence URL in the
@@ -353,7 +354,7 @@ Private Sub Expected1BasedArray()
     ' Revelation as its own section): Test 16 33855 to 33877 (+21 appendix paragraphs and the empty carrier of its section break), Tests 27
     ' and 50 148 to 149 (+1 section), Test 29 66 to 67 (its header 'Names of God' is a title-only header without the tab, decision L-2),
     ' Test 49 45 to 47 (+RWBBackHeading, RWBBackBody). Test 99 allows RWBFrontItalic inside those two styles (decision L-4).
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33877, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553, 0, 0, 0)
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33877, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553, 0, 0, 0, 0, 0)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -1000,6 +1001,10 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             RunTest (104)
             DoEvents
             RunTest (105)
+            DoEvents
+            RunTest (106)
+            DoEvents
+            RunTest (107)
         Case vbNo
             'MsgBox "You chose No.", vbInformation, "Response"
             Debug.Print ">>>RunBibleClassTests = NO"
@@ -1326,6 +1331,10 @@ Public Function GetTestDescription(num As Long) As String
         GetTestDescription = "Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0."
     Case 105
         GetTestDescription = "Rule: the back matter equals its approved text file (RT-142, owner 2026-12-01) - the Names of God appendix after Revelation (styles RWBBackHeading and RWBBackBody, italics RWBFrontItalic) holds exactly the paragraphs of frontmatter/rwb-back-matter.txt beside the docm, in order, with the same style, text and italic spans; it is its own section directly after the last verse, with the header of its first heading, not linked (L-2), and no back-matter paragraph stands elsewhere - CountBackMatterMismatches expected 0"
+    Case 106
+        GetTestDescription = "Rule: the Bible index page numbers are right (FU-143, owner 2026-12-02) - each of the 66 BibleIndexList rows ends with the page on which the Heading 1 of its book starts, as the page shows it (the displayed number in the number style of the book's section); typed numbers, no fields; regenerate with basPageLists.RegeneratePageListsInDocm - CountBibleIndexPageMismatches expected 0"
+    Case 107
+        GetTestDescription = "Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0"
     Case 104
         GetTestDescription = "Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0."
     Case 7 To 78
@@ -1631,6 +1640,12 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     Case 105
         ResultArray(TestNum) = CountBackMatterMismatches
         m_HintArray(TestNum) = "run ListBackMatterMismatches (basRwbFrontMatter) for the list; the text file is frontmatter/rwb-back-matter.txt"
+    Case 106
+        ResultArray(TestNum) = CountBibleIndexPageMismatches
+        m_HintArray(TestNum) = "run ListPageListMismatches (basPageLists) for the list; fix with RegeneratePageListsInDocm, then save"
+    Case 107
+        ResultArray(TestNum) = CountContentsPageMismatches
+        m_HintArray(TestNum) = "run ListPageListMismatches (basPageLists) for the list; fix with RegeneratePageListsInDocm, then save"
     Case 104
         ResultArray(TestNum) = CountEncodingDamage
         m_HintArray(TestNum) = "find ^u65533 (U+FFFD) and the C1 characters ^u128 to ^u159 in the body and the footnotes; the text around them was decoded with the wrong encoding"
@@ -1879,6 +1894,10 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSpacedEmDashes"
     Case 105
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBackMatterMismatches"
+    Case 106
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBibleIndexPageMismatches"
+    Case 107
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountContentsPageMismatches"
     Case 104
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEncodingDamage"
     Case Else
@@ -2126,6 +2145,10 @@ Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As 
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSpacedEmDashes"
     Case 105
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBackMatterMismatches"
+    Case 106
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBibleIndexPageMismatches"
+    Case 107
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountContentsPageMismatches"
     Case 104
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEncodingDamage"
     Case Else
