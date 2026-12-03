@@ -98,8 +98,10 @@ End Sub
 Public Sub RegeneratePageListsInDocm()
     Dim lLeft As Long
     lLeft = RegeneratePageLists(ActiveDocument)
-    MsgBox "Page-number lists regenerated: " & lLeft & " mismatch(es) left (0 is the only good result). Report: rpt" & _
-        Application.PathSeparator & REPORT_NAME & ". Save the document, then run the tests.", vbInformation, "FU-143"
+    ' The status goes to the Immediate window, never a MsgBox (owner 2026-12-02).
+    Debug.Print "RegeneratePageListsInDocm (FU-143): " & lLeft & " mismatch(es) left (0 is the only good result)"
+    Debug.Print "Report: " & ActiveDocument.Path & Application.PathSeparator & "rpt" & Application.PathSeparator & REPORT_NAME
+    Debug.Print "Next: save the document, then run the tests."
 End Sub
 
 ' Patches every wrong row (and adds a missing Contents row) until a pass finds nothing to change; then checks once more.
