@@ -231,3 +231,75 @@ the apps (3 to 6 weeks).
 3. **Cover:** who designs it?
 4. **Which edition first:** US only, or US and UK together?
 5. **Website name and repository:** RadiantWord.app; repository name (proposed `aeRadiantWord`).
+
+---
+
+## 12. Owner task list and answers (2026-12-05, later)
+
+Owner's list (the owner's side), with Claude's check of each point:
+
+| # | Owner task | Check |
+|---|---|---|
+| O-1 | Check with Amazon (KDP) support; the website can get its own email address if needed | ✅ agreed; draft message in section 13. An address on the site's domain helps show that the publisher and the free-text site are the same party |
+| O-2 | Tell them a new DPSB version is in preparation using this text | ✅ agreed, with one word changed: say "revised English text" or "edition", not "translation". KDP's "(Translated)" tag means an original translation from another language; the RWB is a revision of an English translation, and the word could be read as a claim it is not. The DPSB, with its own notes, is the edition that plainly qualifies as "(Annotated)" |
+| O-3 | International versions are planned | ✅ agreed; the pipeline is language-aware (the en-GB EPUB was built today from the same code). The translations themselves are content work |
+| O-4 | Claude prepares the cover and the inside; the owner plugs in the details | ✅ inside: built (section 14). Cover: a placeholder of KDP's ideal size is generated; the owner's image goes in `ebook-settings.json` `coverImage` |
+| O-5 | Publishing in about 2 to 3 weeks | ✅ fits section 10; the inside reached a passing draft on day 1 |
+| O-6 | The public-domain dedication only AFTER Amazon has cleared it, so the royalty is 70 %, not 35 % | 🟡 agreed as the order of steps, with the facts: KDP gives 35 % to works "in the public domain or consisting primarily of public domain content"; the WEB base is public domain whatever the RWB does. The record of changes (pilot 5, `changes/summary.json`) gives the evidence to put to KDP: 18,481 of 31,102 verses (59 %) differ from the WEB; 10,405 are the RWB's own edits (33 % of all verses), 8,076 come from the WEBU (also public domain); 12,624 verses (41 %) are identical. Many RWB edits are systematic (divine names 5,122, formatting 2,947, decontraction 2,046), and whether KDP counts them as "substantial original content" is exactly the question to ask. Do not tick "I own the copyright" unless KDP confirms it fits: a wrong answer there is a policy breach on the account. **Conflict found:** the docm copyright page ALREADY says the text "is also offered to the public domain under CC0 1.0 Universal" and carries the print line "I.S.B.N. XXXXXXXXXXXXX"; both are in the EPUB now (decision D-K1 below) |
+| O-7 | Ask Amazon about colour and about a trial with a few users | ✅ in the draft (section 13). What is known: colour shows on Kindle Colorsoft and in the Kindle apps on phones and tablets; for a private trial before publishing, testers can load the EPUB with Amazon's "Send to Kindle" (ask support to confirm this is the recommended way), and Kindle Previewer shows phone, tablet and e-ink views on this PC |
+
+**Decision D-K1 (owner):** the ebook's copyright page. The docm's print copyright page (CC0 dedication, ISBN placeholder, trademark
+line) is copied into the ebook as it is. Options: (a) the owner edits the docm copyright page (SSOT) before the upload; (b) the
+ebook leaves out the print copyright paragraphs and uses only the edition block of `ebook-settings.json` (the trademark line moves
+into the settings); (c) keep it as it is. Recommended: (b) for the ebook, so the print page stays as it is for print; then (a)
+later if the wording changes for both.
+
+**Tools to install (owner OK needed):** Kindle Previewer 3 (Amazon, free, Windows); Java and `epubcheck` (W3C, free; pinned
+version, checked hash) for K-4.
+
+## 13. Draft message to KDP support (O-1, O-2, O-3, O-6, O-7)
+
+```
+Subject: Rights and royalty question before publishing a new Bible edition (no ISBN, eBook first)
+
+Hello KDP Support,
+
+I am preparing to publish the Radiant Word Bible (RWB), First Edition 2026, as a Kindle eBook in about
+2 to 3 weeks, and I would like to confirm three things before I upload.
+
+1. Rights and royalty. The RWB is a revised English Bible text. Its base is the World English Bible (WEB),
+   which is in the public domain. I have revised it extensively: of 31,102 verses, 18,481 differ from the
+   WEB, and 10,405 of those are my own editorial revisions (the others follow the updated WEB text). Only
+   12,624 verses are identical to the WEB. Every change is recorded in a published register. The eBook also
+   contains original front matter (a Foreword and an Introduction), an original appendix (Names of God) and
+   its own navigation (a linked Bible index and chapter links).
+   - Should this edition be set up as "I own the copyright" or as "This is a public domain work"?
+   - Is it eligible for the 70% royalty option? If not, what original content would make it eligible?
+   - If it is treated as public domain content, which differentiation tag applies?
+
+2. Free text on my own website. I plan to offer the plain text (one verse per line) free on the edition's
+   website ([WEBSITE]). Does a free download from the publisher's own site cause a problem for the Kindle
+   edition? What proof that I am the publisher would you need (for example an email from the website's
+   domain, or the public repository where each release is signed)?
+
+3. Later editions. A study edition with original notes (working name DPSB) is in preparation, using this
+   revised text, and editions in other languages are planned. Is there anything I should do now so that
+   these can be linked to this edition later?
+
+4. Colour and testing. The words of Jesus are in red. Is colour shown on Kindle Colorsoft and in the Kindle
+   apps, and what happens on black-and-white Kindles and in dark mode? Before publishing, what is the
+   recommended way to let a few testers read the eBook on their own devices (for example Send to Kindle)?
+
+Thank you,
+[NAME]
+[PUBLISHER]
+[CONTACT EMAIL]
+```
+
+## 14. Progress
+
+| ID | Status |
+|---|---|
+| K-1 | 🟡 2026-12-05 owner task list recorded (section 12); waiting on KDP support's answer and on D-K1 |
+| K-3 | 🟡 2026-12-05 BUILT, committed aeRWB `1d58dcc` (not pushed); waits for epubcheck and Kindle Previewer (K-4, K-6): `npm run rwb.epub -- --docx <docx> --out <epub> [--language en-GB] [--version 1.1.1]`. Modules: `epub.mjs` (package, CLI), `epub-xhtml.mjs` (one renderer for the pages, meant for the website too), `epub-check.mjs` (OCF, well-formed XML, the package list against the zip, every link, and the verses read back to the fingerprint), `cover-placeholder.mjs` (PNG with node:zlib), `epub/rwb.css`, `ebook-settings.json` (dummy values in [BRACKETS], listed at every run), `text/<language>/ebook.json`. Small reuse changes: `zip-writer.mjs` per-entry `stored`, `usfm.mjs` exports `displayName`, `plan.mjs` exports `booksOf` and `requireKnownRunStyles`, `verse-json.mjs` `partsOfVerseId`, `templates.mjs` exports `EDITION_LABELS`. No new package. Real runs: US pilot 5 docx -> `C:/adaept/aeTest/epub-spike/rwb.epub` (1.5 MB, 31,102 verses, fingerprint `94b2c69e...` = the pilot 5 manifest); UK pilot 4 docx -> `rwb-en-GB.epub` (fingerprint `84e54bb0...` = the UK manifest); both PASS. Red letter (646 spans in Matthew), Selah, psalm titles, acrostic letters and speaker labels present. 8 new tests incl. mutation checks; aeRWB `npm test` 799/799, `npm run quality` 0 violations. To look at: Psalms is one page of 381 kB (Kindle Previewer will say whether to split it) |
+| K-2, K-4 to K-8 | ⚪ not started |
