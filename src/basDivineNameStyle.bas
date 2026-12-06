@@ -43,20 +43,26 @@ Option Compare Text
 ' Such a place gets DivineNameEmphasis (based on EmphasisBlack, so bold, + small caps): the docm keeps its emphasis and shows LORD. The
 ' scripture-only export converts DivineNameEmphasis to DivineName in Pass 4c (it does not remove it as it removes EmphasisBlack, or
 ' those LORDs would be lost) and purges the style. A place in any other character style is refused.
-' Both take the list path as a second, optional argument (default EDIT_LIST_DEFAULT). Run ApplyDivineNameStyle on a COPY first.
+'   ? CountDivineNamePlaceMismatches     Test 108, read-only: places not found or not styled, plus styled runs that are not a listed
+'                                        place or do not read "Lord" (expected 0); -1 = the check failed
+' All take the list path as a second, optional argument; the default is the PINNED copy beside the document,
+' census\divine-name-lord-places.tsv (a tracked copy of the aeRWB list, which aeRWB keeps git-ignored; Test 105 keeps its approved
+' text beside the docm the same way). When aeRWB's list changes, copy it on purpose; Test 108 shows the difference. Run
+' ApplyDivineNameStyle on a COPY first (with a census folder holding the list beside the copy).
 
 Public Const STYLE_DIVINE_NAME As String = "DivineName"
 ' Q&A 2026-12-06 (owner, option 1): a LORD place inside the Study Bible emphasis EmphasisBlack gets this style instead: EmphasisBlack
 ' (bold) + small caps. The scripture-only export converts it to DivineName (Pass 4c), so the Node export only sees DivineName.
 Public Const STYLE_DIVINE_NAME_EMPHASIS As String = "DivineNameEmphasis"
 ' Which version of this module is loaded (changes with every edit; printed by DescribeDivineNameStyle).
-Public Const DIVINE_NAME_STYLE_VERSION As String = "2026-12-06 g (K-12 step 2: DivineNameEmphasis; target activated while the styles are set; NoProofing kept)"
+Public Const DIVINE_NAME_STYLE_VERSION As String = "2026-12-06 h (K-12 step 3: Test 108 CountDivineNamePlaceMismatches; the list pinned beside the document)"
 
 Private Const BASE_CHARACTER_STYLE As String = "Default Paragraph Font"
 Private Const EMPHASIS_STYLE As String = "EmphasisBlack"
 
 ' K-12 step 2
-Private Const EDIT_LIST_DEFAULT As String = "C:\adaept\aeRWB\census\divine-name-lord-edits.tsv"
+Private Const LIST_FOLDER As String = "census"                         ' beside the document
+Private Const LIST_FILE As String = "divine-name-lord-places.tsv"      ' pinned copy of aeRWB census/divine-name-lord-edits.tsv
 Private Const REPORT_FILE As String = "DivineNamePlaces.txt"
 Private Const REPORT_FOLDER As String = "rpt"
 Private Const LIST_HEADER_START As String = "ref" & vbTab
@@ -522,11 +528,18 @@ Private Sub ResolvePlace(ByVal oDoc As Word.Document, ByVal i As Long)
     End If
 End Sub
 
+' The pinned place list beside the document: <folder of the document>\census\divine-name-lord-places.tsv.
+Private Function DefaultListPath(ByVal oDoc As Word.Document) As String
+    DefaultListPath = oDoc.Path & Application.PathSeparator & LIST_FOLDER & Application.PathSeparator & LIST_FILE
+End Function
+
 ' Loads the list and the books and resolves every place. Returns the number of problems, -1 on failure.
-Private Function ResolveAll(ByVal oDoc As Word.Document, ByVal sListPath As String, ByRef nPending As Long, ByRef nDone As Long) As Long
+Private Function ResolveAll(ByVal oDoc As Word.Document, ByRef sListPath As String, ByRef nPending As Long, ByRef nDone As Long) As Long
     Dim i As Long
     Dim nProblems As Long
 
+    If Len(sListPath) = 0 Then sListPath = DefaultListPath(oDoc)
+    If Len(Dir$(sListPath)) = 0 Then m_LastError = "the place list is missing: " & sListPath: ResolveAll = -1: Exit Function
     If LoadEditList(sListPath) < 0 Then ResolveAll = -1: Exit Function
     LoadBooks oDoc
     nPending = 0
@@ -576,7 +589,7 @@ Private Sub WritePlacesReport(ByVal oDoc As Word.Document, ByVal sListPath As St
     oOut.Close
 End Sub
 
-Public Function ListDivineNamePlaces(Optional ByVal sDocName As String = "", Optional ByVal sListPath As String = EDIT_LIST_DEFAULT) As Long
+Public Function ListDivineNamePlaces(Optional ByVal sDocName As String = "", Optional ByVal sListPath As String = "") As Long
     Dim oDoc As Word.Document
     Dim nPending As Long
     Dim nDone As Long
@@ -615,7 +628,7 @@ Private Sub StyleKeepingNoProofing(ByVal oDoc As Word.Document, ByVal nStart As 
     Next k
 End Sub
 
-Public Function ApplyDivineNameStyle(Optional ByVal sDocName As String = "", Optional ByVal sListPath As String = EDIT_LIST_DEFAULT) As Long
+Public Function ApplyDivineNameStyle(Optional ByVal sDocName As String = "", Optional ByVal sListPath As String = "") As Long
     Dim oDoc As Word.Document
     Dim oStyle As Word.Style
     Dim oEmphStyle As Word.Style
@@ -684,8 +697,8 @@ PROC_FAIL:
     ApplyDivineNameStyle = -1
 End Function
 
-' The runs in one character style in the main text.
-Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As String) As Long
+' The runs in one character style in the main text; nNotLord counts those whose text (soft hyphens left out) is not "Lord".
+Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As String, Optional ByRef nNotLord As Long) As Long
     Dim oStyle As Word.Style
     Dim r As Word.Range
     Dim lastStart As Long
@@ -706,6 +719,7 @@ Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As Stri
             If n > FIND_SAFETY_LIMIT Or r.Start <= lastStart Then Exit Do
             lastStart = r.Start
             n = n + 1
+            If StrComp(Replace(Replace(r.Text, ChrW$(CODE_WORD_SOFT_HYPHEN), ""), ChrW$(CODE_SOFT_HYPHEN), ""), LORD_WORD, vbBinaryCompare) <> 0 Then nNotLord = nNotLord + 1
             r.Collapse wdCollapseEnd
         Loop
     End With
@@ -729,4 +743,33 @@ PROC_ERR:
     m_LastError = "CountDivineNameRuns: " & Err.Number & " " & Err.Description
     Debug.Print m_LastError
     CountDivineNameRuns = -1
+End Function
+
+' Test 108 (K-12 step 3, 2026-12-06): the LORD places of the pinned list are exactly the divine-name runs of the document. Counts
+'   - a listed place that is not found (verse, n-th "Lord", context) or not styled DivineName / DivineNameEmphasis;
+'   - every run in those styles beyond the places found styled (a styled "Lord" that is not listed);
+'   - every such run whose text is not "Lord".
+' Returns the number (expected 0), -1 when the check itself failed (for example the list is missing). ListDivineNamePlaces writes each
+' place to rpt\DivineNamePlaces.txt.
+Public Function CountDivineNamePlaceMismatches(Optional ByVal sDocName As String = "", Optional ByVal sListPath As String = "") As Long
+    Dim oDoc As Word.Document
+    Dim nPending As Long
+    Dim nDone As Long
+    Dim nProblems As Long
+    Dim nRuns As Long
+    Dim nNotLord As Long
+
+    On Error GoTo PROC_ERR
+    m_LastError = ""
+    Set oDoc = ResolveDoc(sDocName)
+    nProblems = ResolveAll(oDoc, sListPath, nPending, nDone)
+    If nProblems < 0 Then GoTo PROC_FAIL
+    nRuns = CountStyleRuns(oDoc, STYLE_DIVINE_NAME, nNotLord) + CountStyleRuns(oDoc, STYLE_DIVINE_NAME_EMPHASIS, nNotLord)
+    CountDivineNamePlaceMismatches = nProblems + nPending + Abs(nRuns - nDone) + nNotLord
+    Exit Function
+PROC_ERR:
+    m_LastError = "CountDivineNamePlaceMismatches: " & Err.Number & " " & Err.Description
+PROC_FAIL:
+    Debug.Print m_LastError
+    CountDivineNamePlaceMismatches = -1
 End Function

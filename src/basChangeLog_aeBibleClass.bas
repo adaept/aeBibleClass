@@ -496,7 +496,7 @@ Public Const MODULE_NOT_EMPTY_DUMMY As String = vbNullString
     ' FIXED - #215 - Add test for paragraph mark styled - Calibri 9 Dark Red - should be color Automatic [test]
     ' FIXED - #216 - Error with H1 Count of 66 vs 59 for show/hide true false
     '    Problem list = "Joshua", "2 Kings", "Nehemiah", "Habakkuk", "Haggai", "Philemon", "1 Peter"
-    '        The issue wasn�t with the styles or outline levels themselves, but with invisible or corrupted inline content
+    '        The issue wasn't with the styles or outline levels themselves, but with invisible or corrupted inline content
     '        (probably non-printing characters or hidden formatting) hiding in those paragraphs. When one cleaned one (Joshua),
     '        it likely triggered a reflow/re-rendering in Word that corrected the others.
     '    Solution - Click at the end of the word "Joshua" and press Delete Then press Enter once.

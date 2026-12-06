@@ -1089,15 +1089,15 @@ Public Sub AuditVerseMarkers_VerifyMergedNumberPrefix_WithContext(pageNum As Lon
 
             If Len(verseDigits) = 0 Then
                 logBuffer = logBuffer & "! Chapter '" & chapterMarker & "' @ X=" & Format(digitPosX, "0.0") & _
-                    " | No styled Verse marker digits found | Next words: �" & Trim(nextWords) & "�" & vbCrLf
+                    " | No styled Verse marker digits found | Next words: '" & Trim(nextWords) & "'" & vbCrLf
             Else
                 combinedNumber = chapterMarker & verseDigits
                 If Left(combinedNumber, Len(chapterMarker)) = chapterMarker Then
                     logBuffer = logBuffer & "* Chapter '" & chapterMarker & "' ? Verse '" & combinedNumber & "' @ X=" & Format(digitPosX, "0.0") & _
-                        " | ? Valid | Next words: �" & Trim(nextWords) & "�" & vbCrLf
+                        " | ? Valid | Next words: '" & Trim(nextWords) & "'" & vbCrLf
                 Else
                     logBuffer = logBuffer & "! Chapter '" & chapterMarker & "' ? Verse '" & combinedNumber & "' @ X=" & Format(digitPosX, "0.0") & _
-                        " | ? Mismatch | Next words: �" & Trim(nextWords) & "�" & vbCrLf
+                        " | ? Mismatch | Next words: '" & Trim(nextWords) & "'" & vbCrLf
                 End If
             End If
 
@@ -1173,7 +1173,7 @@ Public Sub ReportAllMarkers_CondensedDiagnostics(pageNum As Long)
 
                 logBuffer = logBuffer & "[" & IIf(blockStyle = "Chapter Verse marker", "Chapter", "Verse") & "] '" & digitBlock & "' @ X=" & Format(charPosX, "0.0") & ", Y=" & Format(charPosY, "0.0") & _
                     " | Font: " & fontName & " " & fontSize & "pt | RGB: (" & (blockColor Mod 256) & "," & ((blockColor \ 256) Mod 256) & "," & (blockColor \ 65536) & ")" & _
-                    " | Pos: " & blockStart & "�" & (blockEnd - 1) & vbCrLf
+                    " | Pos: " & blockStart & "-" & (blockEnd - 1) & vbCrLf
 
                 i = blockEnd
                 GoTo ContinueLoop
@@ -1767,7 +1767,7 @@ End Sub
 ' Audit Notes:
 '   - Logs only via Debug.Print (ASCII-safe, no UI interference)
 '   - No assumptions about module layout beyond `=============` fences
-'   - Does not modify any content � purely read-only audit
+'   - Does not modify any content - purely read-only audit
 '   - Suitable for changelog integrity checks in version-controlled macros
 '==============================================
 Public Sub ValidateTaskInChangelogModule()
@@ -1869,7 +1869,7 @@ End Function
 '
 ' Notes   :
 ' - Requires external functions: GetPaperSizeName, GetBorderStyle,
-'   and PointsToInches � these must be present for successful output.
+'   and PointsToInches - these must be present for successful output.
 ' - Assumes target directory exists; no path creation is performed.
 ' - File output is line-oriented and portable for audit pipelines.
 ' - No content modification occurs; strictly layout reporting.
@@ -2515,7 +2515,7 @@ Public Sub FindTabsInAllFooters()
                         Debug.Print "Section " & sec.index & _
                                     ", Footer type " & hdrFtr.index & _
                                     ", applies to pages " & secStartPage & _
-                                    "�" & secEndPage
+                                    "-" & secEndPage
 
                         rng.Select
                         Stop

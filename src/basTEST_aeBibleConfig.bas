@@ -284,7 +284,7 @@ End Function
 '   pass/fail summary printed to Immediate and to rpt\StyleTaxonomyAudit.txt
 '   is the authoritative Count; literal totals are not maintained in this
 '   docstring (they went stale within 2 days every time previously - see
-'   Code_review 2026-05-16.md § 17).
+'   Code_review 2026-05-16.md section 17).
 '   Style audit buckets:
 '     Fully specified (all properties verified) - BodyText, VerseText,
 '                            Heading 1, Heading 2, ContentsRef,
@@ -308,7 +308,7 @@ End Function
 '     Not yet created     - bucket retired 2026-05-17; placeholders
 '                           BodyTextContinuation / AppendixTitle / AppendixBody
 '                           removed from GetApprovedStyles per
-'                           Code_review 2026-05-16.md § 16.
+'                           Code_review 2026-05-16.md section 16.
 '   Tab-stop audits:
 '      TheFooters          (1 stop at 7.2 pt, Left, Spaces)
 '      AuthorListItem      (1 stop at 36 pt, Left, Spaces)
@@ -451,7 +451,7 @@ Public Sub RUN_TAXONOMY_STYLES()
     ' DumpStyleProperties capture (e.g. Chapter Verse marker, Verse marker
     ' pending dumps per 2026-05-11 item 1).
 
-    ' -- Not yet created bucket retired 2026-05-17 (§ 16 / Code_review 2026-05-16.md).
+    ' -- Not yet created bucket retired 2026-05-17 (section 16 / Code_review 2026-05-16.md).
     '    BodyTextContinuation / AppendixTitle / AppendixBody removed from the
     '    approved array; Define routines for Appendix* remain in
     '    basFixDocxRoutines.bas as dormant code if the work is ever revived.

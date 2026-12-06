@@ -1,11 +1,4 @@
 {
   "about": "RT-166 (owner 2026-12-05): the most non-ASCII bytes each VBA source file may hold, counted 2026-12-05. A ceiling that only comes down (node tools/check-ascii.mjs --update); the clean-up of RT-166 removes every entry. A file not listed must be pure ASCII.",
-  "ceilings": {
-    "src/aeBibleClass.cls": 11,
-    "src/aeRibbonClass.cls": 8,
-    "src/basChangeLog_aeBibleClass.bas": 3,
-    "src/basTEST_aeBibleConfig.bas": 6,
-    "src/basTEST_aeBibleTools.bas": 30,
-    "src/bas_TODO.bas": 201
-  }
+  "ceilings": {}
 }

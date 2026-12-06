@@ -1072,7 +1072,7 @@ Private Sub GoToVerse(ByVal vsNum As Long)
     ' GoToVerseByScan finds the Nth "Verse marker" run - correct for both versions.
     ' GoToVerseByCount (MoveDown paragraph-counting) was study-only and broke on
     ' chapters with section-heading paragraphs (e.g. Psalm 119 has 22 Aleph-Taw
-    ' headings → MoveDown(176) landed at verse 155, Bug 25b). IsStudyVersion branch
+    ' headings -> MoveDown(176) landed at verse 155, Bug 25b). IsStudyVersion branch
     ' for verse navigation is therefore obsolete.
     Application.StatusBar = SB_NAVIGATING   ' visible during GoToVerseByScan layout cost
     GoToVerseByScan chPos, vsNum
@@ -1100,7 +1100,7 @@ End Sub
 Private Sub GoToVerseByCount(ByVal chPos As Long, ByVal vsNum As Long)
     ' Dead stub - GoToVerse now always calls GoToVerseByScan (Bug 25b).
     ' Paragraph-move counting broke on chapters with section-heading paragraphs
-    ' (Psalm 119: 22 Hebrew-letter headings caused MoveDown(176) → verse 155).
+    ' (Psalm 119: 22 Hebrew-letter headings caused MoveDown(176) -> verse 155).
     ' Retained for reference; not called.
 End Sub
 
@@ -1208,7 +1208,7 @@ Public Sub OnNewSearchClick(control As IRibbonControl)
     m_verseTextValid = True
     If Not m_ribbon Is Nothing Then m_ribbon.Invalidate
     ' Bug #597 - focusing cmbBook after reset is a known VBA limitation.
-    ' See rvw/Code_review 2026-04-20.md § 12 for analysis and VSTO resolution.
+    ' See rvw/Code_review 2026-04-20.md section 12 for analysis and VSTO resolution.
 End Sub
 
 ' -- Archived reference paths (not used by current ribbon flow) ----------------

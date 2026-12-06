@@ -677,3 +677,23 @@ audit (`AuditOneStyle` row) and in the export's KEEP list (`GetScriptureOnlyStyl
 - **Next: K-12 step 3**, Test 108 (every listed place carries DivineName or DivineNameEmphasis, no other "Lord" does) and its add-in
   port; then step 5, the export (`LORD` in the plain formats, `\nd` in USFM/USX, `<divineName>` in OSIS, small caps in the EPUB; the
   first full export run also proves the Pass 4c conversion and the purge); the RT-166 clean-up rides with the next import.
+- **K-12 step 3, Test 108 BUILT 2026-12-06 (🟡 waiting for the owner's import and test run).** `CountDivineNamePlaceMismatches`
+  (`basDivineNameStyle` `2026-12-06 h`): listed places not found or not styled + styled runs that are not a listed place + runs that do
+  not read "Lord"; expected 0. The list is PINNED beside the docm, `census/divine-name-lord-places.tsv` (tracked; a copy of aeRWB
+  `census/divine-name-lord-edits.tsv`, which aeRWB keeps git-ignored; `279ea2cd...`), the way Test 105 keeps its approved text in
+  `frontmatter/`; the step-2 routines read it by default too. When aeRWB's list changes, copy it on purpose; Test 108 shows the difference.
+  The nine steps of `md/Adding_To_Bible_Test_Class.md` (MaxTests 108, 108 expected values, Case 108 in the four Select Case blocks with
+  a hint, RunTest (108)). Compiles (`compile-check.vbs`). **Test before fix, on copies:** the docm before step 2 gives **645**, the docm
+  now **0**, the docm now with one unlisted "Lord" styled in memory (Gen 15:2, the title) **1**. Parity: 108 NOT PORTED (the only one);
+  the add-in port follows once Test 108 is live.
+- **RT-166 clean-up DONE in the same change:** the six `src` files are pure ASCII (U+FFFD from lost curly quotes, apostrophes and dashes
+  replaced by context; the six report strings now print `'` and `-`; `§` -> `section`; the arrow -> `->`; `O(n²)` -> `O(n^2)`);
+  `tools/check-ascii-baseline.json` ceilings emptied (`--update`), so any non-ASCII byte in `src` is refused; `normalize_vba.py` on a
+  copy of `src`: 0 warnings.
+- **Test 108 LIVE 2026-12-06 (✅):** owner's import; `? CountDivineNamePlaceMismatches` 0; **RUN_THE_TESTS 108 of 108 PASS** (session
+  20261206-102817, 824 s; docm saved 10:11:45, `9a603b25...`). The export left `src` as committed (no casing churn, ASCII guard OK).
+  `normalize_vba.py` now repeats its WARNING lines after the per-file list and ends with "Warnings: N" (owner 2026-12-06: the
+  RT-166 warnings had scrolled away unseen); its 21 tests pass.
+- **Next:** the add-in port of Test 108 (aeBibleAddin; parity shows 108 NOT PORTED; ask before every commit there); then K-12 step 5,
+  the export (`LORD` in the plain formats, `\nd` in USFM/USX, `<divineName>` in OSIS, small caps in the EPUB; the first full export
+  run also proves the Pass 4c conversion and the purge); the appendix and Reader notes; the re-pin and the pilots.

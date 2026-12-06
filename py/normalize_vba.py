@@ -239,6 +239,7 @@ def normalize_folder(src_folder: Path) -> None:
 
     total_files = 0
     total_changed = 0
+    warnings = []
 
     for path in sorted(src_folder.rglob('*')):
         if path.suffix.lower() not in EXTENSIONS:
@@ -256,10 +257,16 @@ def normalize_folder(src_folder: Path) -> None:
             print(f'ok       {path.name}')
         count, lines = non_ascii_lines(path)
         if count:
-            print(f'WARNING  {path.name}: {count} non-ASCII byte(s) ({", ".join(lines)}); kept as they are (RT-166)')
+            warning = f'WARNING  {path.name}: {count} non-ASCII byte(s) ({", ".join(lines)}); kept as they are (RT-166)'
+            warnings.append(warning)
+            print(warning)
 
     print('-' * 60)
-    print(f'Done. {total_changed} of {total_files} files updated.')
+    # The warnings again at the end (owner 2026-12-06): in the per-file list above they scroll away unseen.
+    for warning in warnings:
+        print(warning)
+    print(f'Done. {total_changed} of {total_files} files updated. Warnings: {len(warnings)}'
+          + (' - see the WARNING lines above.' if warnings else '.'))
 
 
 if __name__ == '__main__':
