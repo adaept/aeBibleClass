@@ -803,6 +803,59 @@ PROC_ERR:
     Resume PROC_EXIT
 End Sub
 
+' RT-165 (owner 2026-12-05): the document the tests ran on - full path, size and last saved time - so a report always says which
+' file it proves (the run of 2026-12-05 23:01 tested a copy of the docm, and nothing in the report said so).
+Private Function TestedDocumentLine() As String
+    Dim testedPath As String
+    On Error GoTo PROC_ERR
+    testedPath = ActiveDocument.FullName
+    If ActiveDocument.Path = "" Then
+        TestedDocumentLine = "Tested document: " & testedPath & " | not saved"
+    Else
+        TestedDocumentLine = "Tested document: " & testedPath & " | " & FileLen(testedPath) & " bytes | saved " _
+            & Format$(FileDateTime(testedPath), "yyyy-mm-dd hh:nn:ss")
+    End If
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.TestedDocumentLine | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    TestedDocumentLine = "Tested document: " & testedPath & " | size and time unknown (Err " & Err.Number & ")"
+    Resume PROC_EXIT
+End Function
+
+' RT-165 (owner 2026-12-05): the count of the results after a full run, "Passed X of Y tests, Failed Z", with ", Skipped S" when
+' a test was skipped and ", Not run N" when fewer tests ran than MaxTests. Counted from GetPassFailArray ("PASS    ", "FAIL!!!!",
+' "SKIP!!!!"); a test that was not run keeps its initial value and is counted as not run.
+Private Function ResultSummaryLine() As String
+    Dim summaryIndex As Long
+    Dim summaryPassed As Long
+    Dim summaryFailed As Long
+    Dim summarySkipped As Long
+    Dim summaryRun As Long
+    On Error GoTo PROC_ERR
+    For summaryIndex = 1 To MaxTests
+        Select Case GetPassFailArray(summaryIndex)
+            Case "PASS    ": summaryPassed = summaryPassed + 1
+            Case "FAIL!!!!": summaryFailed = summaryFailed + 1
+            Case "SKIP!!!!": summarySkipped = summarySkipped + 1
+        End Select
+    Next summaryIndex
+    summaryRun = summaryPassed + summaryFailed + summarySkipped
+    ResultSummaryLine = "Passed " & summaryPassed & " of " & summaryRun & " tests, Failed " & summaryFailed
+    If summarySkipped > 0 Then ResultSummaryLine = ResultSummaryLine & ", Skipped " & summarySkipped
+    If summaryRun < MaxTests Then ResultSummaryLine = ResultSummaryLine & ", Not run " & (MaxTests - summaryRun)
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeBibleClass.ResultSummaryLine | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    ResultSummaryLine = "Result summary could not be counted (Err " & Err.Number & ")"
+    Resume PROC_EXIT
+End Function
+
 Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boolean
     Dim startTime As Double
     Dim endTime As Double
@@ -858,6 +911,8 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             Call StartTestLaps
             If TestReportFlag And OneTest = 0 Then BufAppend "1234567890123412345678901234123456789012341234567890123412345678901234"
             If TestReportFlag And OneTest = 0 Then BufAppend "Pass/Fail" & Space(5) & "Copy ()" & Space(7) & "Test Num" & Space(6) & "Result" & Space(8) & "Expected" & Space(6) & "Function"
+            Debug.Print TestedDocumentLine
+            If TestReportFlag And OneTest = 0 Then BufAppend TestedDocumentLine
             
             RunTest (1)
             RunTest (2)
@@ -1026,6 +1081,10 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
     If TestReportFlag And OneTest = 0 Then Call RunTotalTimeTestSession(TheTotalRuntime)
     
     If TestReportFlag And OneTest = 0 Then BufAppend "The Total Runtime: " & TheTotalRuntime & " seconds"
+    Debug.Print ResultSummaryLine
+    If TestReportFlag And OneTest = 0 Then BufAppend ResultSummaryLine
+    Debug.Print TestedDocumentLine
+    If TestReportFlag And OneTest = 0 Then BufAppend TestedDocumentLine
     
     Debug.Print LogMessage("Completed")
     If TestReportFlag And OneTest = 0 Then BufAppend LogMessage("Completed")
