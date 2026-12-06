@@ -305,3 +305,80 @@ Thank you,
 | K-3a | 🟡 2026-12-05 parts (1) and (2) DONE, the colour waits for the owner's look on a device. (2) Owner accepted the wording; the docm edited with `tools/word-com/docm-text-edit.vbs` (one edit, only the changed words; rehearsed on a copy in `C:/adaept/aeTest/k3a-docm-edit`, backup `before.docm` = the old docm `1e3ab80b...`), then verified on the real docm: `verify_docm_edits.py` PASS (1 paragraph changed, styles unchanged), `py/docm_front_verify.py` 29 of 29 paragraphs 0 mismatches against the updated `frontmatter/rwb-front-matter.txt`, double spaces 0, `docm_quote_check.py` 343 pass, 6 accepted, 0 FAIL (run with `--rwb` pilot 5's rwb.txt: its default still points at the deleted pilot 2 folder, a small fix to make). **New docm SHA-256 `cd33bfea56a32e0450df0cfeaf272f059c7d7c88ee902deeff5fe4944763f50c`** (was `1e3ab80b...`): the next pilot re-pins, and the owner's full Word test run should follow. (1) Built in aeRWB: both marks on every verse with the print sizes, raise and colours (`.cn`, `.vn` in `epub/rwb.css`), a check that every verse paragraph has both marks agreeing with its anchor (mutation-tested), every chapter in the table of contents under its book (1,189 entries). Rebuilt `ebook-out/rwb.epub` and `rwb-en-GB.epub` from the pilot docx files (made BEFORE the docm edit, so their Introduction still has the old sentence until the next export): PASS, same fingerprints, epubcheck 0/0/0/0; aeRWB 800/800, quality 0. Original finding: BUG found by the owner in Kindle Previewer: the ebook shows only the verse number, but the Introduction says "Chapter and verse on every verse. Each verse begins with its own chapter and verse number, and the name of the book runs at the head of every page of the text ..." (`frontmatter/rwb-front-matter.txt` line 16, RWBFrontBody). In print each verse starts with two marks: the chapter number (style Chapter Verse marker: bold, `#FFA500`, 5 pt, raised 3.5 pt) and the verse number (style Verse marker: bold, `#50C878`, 8 pt, raised 1 pt). Fix, two parts. (1) Code, Claude: `epub-xhtml.mjs` writes both marks, `<span class="cn">1</span><span class="vn">1</span>`, with CSS after the print styles (sizes and raise in em); the marks stay outside the verse text, so the fingerprint and the read-back do not change; a test that every verse paragraph has both marks. Owner decision: the print orange has a contrast of about 2:1 on white and turns pale grey on e-ink; a darker orange for the ebook only? (2) Text, owner, in the docm (SSOT): the running-head half cannot be true in a reflowing ebook (no page headers). Suggested wording true for every format: "Each verse begins with its own chapter and verse number, so a verse that is photographed, copied or shared still says where it comes from; in print, the name of the book also runs at the head of every page." Ebook side, Claude: add every chapter to the table of contents under its book, so Kindle's Go To and progress show chapter names (the nearest an ebook comes to a running head) |
 | K-4 | 🟡 2026-12-05 tools in place and first run clean: epubcheck 5.4.0 (W3C, `C:/adaept/tools/epubcheck`, zip SHA-256 `33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c`) on Java 21.0.13.1 (Eclipse Temurin portable JRE, `C:/adaept/tools/jre`, zip SHA-256 `e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1`, checked against Adoptium's published hash): `rwb.epub` and `rwb-en-GB.epub` both "0 fatals / 0 errors / 0 warnings / 0 infos" (EPUB 3.4 rules). Kindle Previewer 4.0.6 converted `rwb.epub` to `rwb.kpf` without error. Still to do: run epubcheck from `rwb.epub` itself (a check step, pinned paths), then the gate rule (K-2) |
 | K-2, K-5 to K-8 | ⚪ not started |
+
+---
+
+## 15. Reader text: how to read the RWB ebook on your device (draft, owner 2026-12-05)
+
+For the website (RadiantWord.app), the store description and the README of a release. Plain wording for readers; the details in
+[BRACKETS] are filled in at publication. Store terms marked *verify* are from memory, not checked on the store's own pages.
+
+```
+Reading the Radiant Word Bible on your phone, tablet or e-reader
+
+The ebook is not a picture of the printed page. Its text reflows to fit your screen, so you choose the
+font, the size, the spacing and light or dark mode, and a phone shows fewer words on a screen than a
+tablet does. Nothing of the text is lost: every verse is there, in the same order as in print.
+
+Finding your way
+- Books of the Bible: the index at the front lists all 66 books. Tap a book to open it.
+- Chapters: each book opens with a grid of its chapter numbers. Tap a number to go to that chapter;
+  tap the chapter heading to come back to the grid. Tap the book's name to go back to the index.
+- Contents: your reading app's table of contents (or "Go To" on Kindle) lists every book and every
+  chapter.
+- Chapter and verse on every verse: each verse begins with its chapter number and its verse number,
+  so a verse you copy, quote or share still says where it comes from.
+- Words of Jesus are in red. On a black-and-white e-reader they show in grey; the text reads the same.
+- There are no page numbers: an ebook makes its pages to fit your screen. Quote by book, chapter and
+  verse (for example "Radiant Word Bible (RWB), First Edition 2026, Matt 10:8").
+
+Where to get it and how to read it
+- Amazon Kindle: buy the Kindle edition on Amazon [LINK]. Read it on a Kindle e-reader, or in the free
+  Kindle app on iPhone, iPad and Android phones and tablets, or in a web browser. The colour of the
+  Words of Jesus shows on Kindle Colorsoft and in the apps.
+- iPhone, iPad and Mac: [Apple Books link, once listed]. Open it in Apple Books.
+- Android: [Google Play Books link, once listed]. Open it in Google Play Books.
+- Kobo e-readers and the Kobo app: [Kobo link, once listed].
+- The plain text: the whole Bible as plain text (one verse per line) is free at [WEBSITE]. It is not an
+  ebook; it is for reading, searching and study software.
+
+Your reading app may change the look
+Every app lets you choose your own font and colours, and some apps change colours in dark mode. If
+something looks wrong, try the app's default font and the light theme first, then tell us at
+[CONTACT EMAIL] with the name of the app and of your device.
+```
+
+## 16. How the ebook is sold: Amazon Kindle vs the stores on iOS and Android (owner 2026-12-05)
+
+**Two different routes for the same book.**
+
+| | Amazon Kindle (KDP) | Apple Books, Google Play Books, Kobo (EPUB stores) |
+|---|---|---|
+| What we upload | `rwb.epub` (Amazon converts it to its own Kindle format) | the same `rwb.epub` as it is |
+| Where it is bought | Amazon's store (web, Kindle e-reader, Kindle apps where the platform allows a purchase in the app; on iPhone and iPad the purchase is often made on Amazon's website instead, *verify by country*) | the store of that platform: Apple Books on iPhone, iPad and Mac; Google Play Books on Android and the web; Kobo on Kobo e-readers and apps |
+| Where it is read | only in Kindle: Kindle e-readers, the Kindle app on iOS and Android, Kindle for PC and Mac, the web reader | in that store's app (Apple Books, Play Books, Kobo); the Kindle app cannot open a book bought there, and the other way round |
+| Account and contract | KDP (already the plan, K-7) | one account per store: Apple Books for Authors, Google Play Books Partner Center, Kobo Writing Life; or one aggregator (for example Draft2Digital) that delivers to several stores for a share of the sales, *verify* |
+| ISBN | not needed (Amazon gives an ASIN) | Apple and Kobo do not require one for ebooks; Google Play gives its own ID; some aggregators provide a free one, *verify* (if one is used, it is the ebook's own, not the print ISBN) |
+| Royalty (list prices in the usual band) | 70 % or 35 % depending on the public-domain question (sections 12, 13) | about 70 % at Apple, Google and Kobo for most prices, *verify*; an aggregator keeps about 10 % of the price on top, *verify* |
+| Exclusivity | none, as long as the book is NOT enrolled in KDP Select (Select requires the ebook to be sold only on Amazon) | none |
+| Colour | Kindle Colorsoft and the Kindle apps show it; black-and-white Kindles show grey | the iOS and Android apps show it; e-ink Kobos show grey (Kobo Libra Colour shows it) |
+| How the book looks | Kindle's renderer (Amazon's own conversion; Kindle Previewer shows it before upload) | each app's own renderer; Apple Books follows the CSS most closely; Android apps vary more |
+
+**What this means for us**
+1. **One file serves every store.** The same EPUB goes to Amazon and to the others; only the store listing differs. Checks:
+   epubcheck (the EPUB stores reject a file that fails it) and Kindle Previewer (Amazon).
+2. **Amazon first** (owner decision), the EPUB stores after the KDP questions are settled (K-8). Nothing in the file has to change.
+3. **Do not enrol in KDP Select**, or the book may not be sold anywhere else for 90 days at a time, and the free text on the
+   website may conflict with it.
+4. **Testing on iOS and Android before publishing** (owner question O-7, also asked of KDP support): Apple Books opens an EPUB
+   from the Files app or an email; Google Play Books accepts an uploaded EPUB (play.google.com/books, Upload); the Kindle app
+   receives one through Send to Kindle. All three work with the file in `C:/adaept/aeRWB/ebook-out/` without publishing anything.
+   A short tester guide can be made from section 15 once the owner chooses the testers.
+5. **The app** (section 6) is a third route: our own reader with offline text, search and bookmarks, sold or given away through
+   the App Store and Google Play. It does not replace the stores; it is a different product.
+
+| ID | Task | Who | Status |
+|---|---|---|---|
+| K-9 | Reader text "how to read the RWB ebook" (section 15): owner review of the wording; links and contact filled in at publication; placed on the website, in the store description and in the release README | owner, Claude | 🟡 2026-12-05 drafted |
+| K-10 | EPUB stores (Apple Books, Google Play Books, Kobo): choose direct accounts or one aggregator; check each store's current terms (royalty, ISBN, content rules for public-domain material, the same question as KDP); list the same `rwb.epub` | owner | ⚪ after K-7 (same as K-8, which it details) |
+| K-11 | Device tester round on iOS and Android before publishing: Apple Books, Google Play Books, the Kindle app (Send to Kindle); a tester guide from section 15; findings back into K-3a (colour) and K-6 | owner + testers | ⚪ |
