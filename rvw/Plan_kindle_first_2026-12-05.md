@@ -414,3 +414,112 @@ title page; a long chapter (Psalm 119).
 
 Note: Send to Kindle uses Amazon's personal-documents conversion, which is close to, but not guaranteed identical with, the
 conversion of a book published through KDP; Kindle Previewer shows the KDP conversion. Both together are the check.
+
+## 18. LORD for YHWH where the RWB prints "Lord" (owner proposal 2026-12-05; task K-12)
+
+**Proposal (owner).** Follow the convention most English Bibles keep (KJV tradition): **Lord** = the title (Adonai, adon; in the
+New Testament kyrios), **LORD** = the divine name YHWH. Today the RWB prints "Lord" for both, so a reader cannot tell them apart.
+
+**What the RWB prints now** (counted in the pilot 5 record `changes/divine-names.md`):
+
+| Hebrew | WEBU prints | RWB prints now | Occurrences | Effect of the proposal |
+|---|---|---|---:|---|
+| YHWH alone (rule 1) | LORD | God | 5,744 | none (stays "God") |
+| YHWH Elohim (rule 2) | LORD God | God | 42 | none |
+| YHWH + Elohim with a suffix (rule 3) | LORD your God | Lord your God | 545 | **LORD your God** |
+| Adonai YHWH (rule 4) | Lord GOD | Lord God | 288 | **Lord GOD** (here YHWH is the word "God"; KJV prints "Lord GOD") |
+| YHWH tsevaot (rule 7) | LORD of Armies | Lord God of Hosts | 259 | **LORD God of Hosts** (owner to confirm which word carries YHWH) |
+| Name statements and names given (rule 8; the exceptions list, about 40 verses: Exod 3:15, 6:3, 15:3, Deut 6:4, Ps 83:18, Isa 42:8, Mal 4:5, Gen 22:14 ...) | LORD | the Lord | about 40 verses | **the LORD** |
+| Adonai, adon, Aramaic mare; NT kyrios (rule 5) | Lord | Lord | 851 | none (the title stays "Lord"; also the NT quotations of YHWH verses, which render the Greek kyrios) |
+
+**Scope (Claude's reading, owner to confirm).** Only where the RWB ALREADY renders YHWH as "Lord" (and "God" in rule 4). The
+owner's general table (YHWH -> LORD, YHWH Elohim -> LORD God) would also reverse rule 1, the RWB's ratified choice of "God" for
+YHWH in 5,786 places; that is not assumed here.
+
+**Owner decisions needed**
+- K12-a: scope as above (yes / also rule 1).
+- K12-b: rule 4, "Lord GOD" (KJV) or leave "Lord God".
+- K12-c: rule 7, "LORD God of Hosts" or another form.
+- K12-d: the form in the text. Either:
+  - (1) **small capitals by a character style** (recommended): the docm text stays "Lord", formatted with a new character
+    style (for example `DivineName`, small caps), which prints the traditional L + small ORD. The export maps the style: `rwb.txt`,
+    CSV, JSON and xlsx write "LORD" in capitals, so the plain text keeps the difference; USFM and USX use the standard divine-name
+    marker `\nd ...\nd*`; OSIS `<divineName>`; the EPUB a span with small caps; or
+  - (2) plain capitals "LORD" typed in the text: simpler, but prints as full-size capitals, heavier on the page than small caps.
+- K12-e: timing: before the first Kindle publication (adds about a week to the 2 to 3 weeks) or in a later edition. KDP lets a
+  published ebook be updated, but every change of the text is a new text fingerprint and a new edition record.
+
+**What implementing it takes** (option (1); the steps follow the docm rules of `tools/word-com/README.md`)
+1. **Edit list from the census.** aeRWB's divine-name census already classifies every occurrence by rule; it gives the exact list
+   of verses and words to change (expected about 845 places for rules 3, 7, 8 and the exceptions, plus 288 for rule 4 if chosen),
+   reviewed by the owner before anything is changed.
+2. **The style** in the docm: created by a VBA routine (never the Modify Style dialog, which can hang Word), rehearsed on a copy;
+   added to the approved-styles list.
+3. **Apply it** on a copy with the existing word-com tools (`set-char-style.vbs` for a style on exact text), verify the saved file
+   (every listed word styled, nothing else changed, the character-style sequence of every other paragraph unchanged), then the real
+   docm with a backup; `npm run quote.check` after.
+4. **A VBA test** (Test 108: every YHWH "Lord" carries the style, no title "Lord" does) and its add-in port (rule: port every Case).
+5. **aeRWB:** the export knows the new run style (an unknown style stops the export today, which is the guard); the canonical text
+   writes "LORD"; USFM, USX, OSIS, EPUB as above; the divine-names census and its table learn the LORD form; the Names of God
+   appendix and the Reader notes say "the LORD"; tests with planted mistakes.
+6. **The add-in** (verse window, audits) reads the new style; parity check.
+7. **New text fingerprint**: owner approves the re-pin; both pilots re-run (US and UK); the EPUBs rebuilt and checked.
+
+Estimate: 3 to 5 sessions after the decisions, plus the owner's review of the edit list and a Word test run.
+
+| ID | Task | Who | Status |
+|---|---|---|---|
+| K-12 | LORD for YHWH where the RWB prints "Lord" (section 18) | owner decisions K12-a to e, then Claude | ⚪ 2026-12-05 proposed; waiting for the decisions |
+
+**Owner decisions 2026-12-05 (K-12):**
+- K12-a ✅ the narrow change only: LORD where the RWB already renders YHWH as "Lord"; rule 1 (YHWH = "God") stays.
+- K12-d ✅ option (1): small capitals by a character style (docm text "Lord"); the export writes "LORD" in `rwb.txt` and the
+  other plain formats, `\nd ...\nd*` in USFM and USX, `<divineName>` in OSIS, small caps in the EPUB.
+- K12-b ✅ keep "Lord God" for Adonai YHWH (rule 4): the RWB renders YHWH as plain "God" everywhere (rule 1), so "God" is not
+  set apart here either, and "Lord" in it is Adonai, the title. Rule 4 drops out of the change (288 places).
+- K12-c ⚪ open, raised by K12-b: rule 7 prints WEBU "LORD of Armies" (YHWH tsevaot) as "Lord God of Hosts". If, as in rule 4,
+  "God" is the YHWH word there, "Lord" is a title and stays plain (rule 7 drops out, 259 places); if "Lord" carries YHWH, it
+  becomes "LORD God of Hosts". The owner decides which word carries the name.
+- K12-e ⚪ open: before the first Kindle publication, or a later edition.
+- Scope after K12-b: rule 3 (545 places, "LORD your God") and rule 8 with the exceptions list (about 40 verses, "the LORD");
+  plus rule 7 (259) if K12-c says so; the appendix names (Gen 22:14 "The LORD Will Provide" and the five others) follow rule 8.
+
+**Owner decisions 2026-12-05, later (K-12):**
+- K12-c ✅ "God" means YHWH consistently: rule 7 stays "Lord God of Hosts" (the "Lord" is a title); rule 7 drops out (259 places).
+- K12-e ✅ before the first Kindle release. Started 2026-12-05.
+- **Final scope:** rule 3 ("LORD your/our/my God", 545 places) and rule 8 with the ratified exceptions (about 40 verses, "the
+  LORD"), and the appendix names that follow rule 8.
+
+**Validation by count against the Hebrew (owner 2026-12-05: "verify the count against Hebrew source for YHWH = God"; the other
+name counts should be checkable too).** Tool: aeRWB `tools/web-diff/divine-name-counts.mjs` (OSHB WLC, re-numbered to English with
+OSHB's VerseMap.xml, Qere reading; tests in `divine-name-counts.test.mjs`).
+- **Layer 1, Hebrew to WEBU (BUILT 2026-12-05, aeRWB, not committed):** in every Old Testament verse, YHWH (H3068, H3069) + Yah
+  (H3050) + the YHWH compound names (H3070-H3074; a name over two words counts once) against the WEBU's all-capital LORD/GOD.
+  Result: 23,145 verses; Hebrew 6,881, WEBU 6,882; 23,115 verses equal; 11 not comparable (a verse split between two numbers);
+  19 differ, every one explained in `LAYER1_EXPLAINED` by kind (8 the English names a subject the Hebrew leaves implied; 3 the WLC reads Adonai where the KJV (LORD), the ASV (Jehovah), the WEBU and the RWB (God) read YHWH: 1 Kgs 3:15, Ezek 21:9, Mal 1:12, a difference of Hebrew editions, found in the owner's review 2026-12-05, first wrongly filed as implied subjects; 4 psalm
+  titles counted in verse 1 by the Hebrew; 1 a rendering the KJV, ASV and WEBU share, "the ark of YHWH" as "the ark of God", 1 Chr 15:2; 2 the opposite edition difference, the WLC reads YHWH where the KJV and ASV print the title "Lord" (their Hebrew reads Adonai), Ps 68:26, Dan 9:8, both first filed as other renderings and corrected after the owner asked; 1 a line the
+  Masoretic text does not have, Ps 145:13). The kinds are Claude's reading: owner to confirm. A new difference, a changed count or
+  a listed verse that now agrees fails the test. aeRWB `npm test` 805/805.
+- **Layer 2, WEBU to RWB, "YHWH = God" (next):** per verse, from the census classification of each WEBU name (rules 1 to 8): the
+  number of YHWH renderings the RWB must show as "God" (rules 1, 2, 4, 7), "Yah" and "LORD" (rules 3 and 8, after K-12); checked
+  as counts against `rwb.txt`. Before the change it pins today's text; after it, the count of LORD in each verse must equal the
+  expected count exactly, and no title "Lord" may become LORD. It also produces the edit list for the docm.
+- **Layer 3, the other names (after layer 2):** Adonai (H136) and adon (H113) against "Lord"/"lord"; Elohim (H430), El (H410),
+  Eloah (H433) and Aramaic elah (H426) against "God"/"god"/"gods". These are reconciliations with an explained-difference list,
+  not equalities: a translation renders them less uniformly (Elohim also "gods" and "judges", adon also "master" and "sir").
+  The New Testament (kyrios G2962, theos G2316 from Robinson-Pierpont) can be added the same way later.
+
+- K12-f ⚪ owner to confirm (raised 2026-12-05 by the review of layer 1): **where Hebrew editions differ, the RWB follows the reading
+  behind the KJV and the ASV**, as it already does in all five such verses: Adonai in the WLC but YHWH in the KJV and ASV (1 Kgs 3:15,
+  Ezek 21:9, Mal 1:12: RWB "God"), and YHWH in the WLC but Adonai in the KJV and ASV (Ps 68:26, Dan 9:8: RWB "Lord", the title).
+  Under the new guidance none of the five changes, and none of them is a LORD place. The count check names each one, so a later
+  change of the principle would show exactly where.
+- K12-g ✅ owner 2026-12-05: **no God/GOD marking.** "God" renders both Elohim and YHWH (rule 1), so a reader cannot tell them
+  apart in the text; marking YHWH as GOD in small caps (about 5,800 places) was considered and declined: for a normal reader it
+  would be more confusing than helpful (the convention is unfamiliar outside "Lord GOD", and some ebook readers show small caps as
+  full capitals or not at all). The Names of God appendix explains rule 1. The distinction is to be made visible ON DEMAND instead,
+  by Original words for the RWB itself (task K-13, a later RWB version).
+
+| ID | Task | Who | Status |
+|---|---|---|---|
+| K-13 | **Original words for the RWB text (later RWB version):** link each RWB word to the Hebrew, Aramaic or Greek word behind it (a word alignment of the RWB, with Strong's numbers), so the add-in, the website and the app can show, for example, which "God" is YHWH and which is Elohim, without changing the printed text. Today's add-in shows the original words only through the Berean translation (verse window, BSB card, "Original words"), not tied to the RWB's words. Builds on: the count checks (`divine-name-counts.mjs`, layers 1 to 3: how many of each name every verse holds), the WEBU's capitals (where YHWH stands), the OSHB and the Berean interlinear (the words), Robinson-Pierpont for the New Testament. Needs its own plan (alignment method, review of uncertain words, licences of the data), after the first Kindle release | Claude, owner review | ⚪ 2026-12-05 recorded |
