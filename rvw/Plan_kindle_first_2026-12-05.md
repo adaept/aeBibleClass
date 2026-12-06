@@ -509,7 +509,7 @@ OSHB's VerseMap.xml, Qere reading; tests in `divine-name-counts.test.mjs`).
   not equalities: a translation renders them less uniformly (Elohim also "gods" and "judges", adon also "master" and "sir").
   The New Testament (kyrios G2962, theos G2316 from Robinson-Pierpont) can be added the same way later.
 
-- K12-f ⚪ owner to confirm (raised 2026-12-05 by the review of layer 1): **where Hebrew editions differ, the RWB follows the reading
+- K12-f ✅ owner confirmed 2026-12-05 (raised the same day by the review of layer 1): **where Hebrew editions differ, the RWB follows the reading
   behind the KJV and the ASV**, as it already does in all five such verses: Adonai in the WLC but YHWH in the KJV and ASV (1 Kgs 3:15,
   Ezek 21:9, Mal 1:12: RWB "God"), and YHWH in the WLC but Adonai in the KJV and ASV (Ps 68:26, Dan 9:8: RWB "Lord", the title).
   Under the new guidance none of the five changes, and none of them is a LORD place. The count check names each one, so a later
@@ -523,3 +523,58 @@ OSHB's VerseMap.xml, Qere reading; tests in `divine-name-counts.test.mjs`).
 | ID | Task | Who | Status |
 |---|---|---|---|
 | K-13 | **Original words for the RWB text (later RWB version):** link each RWB word to the Hebrew, Aramaic or Greek word behind it (a word alignment of the RWB, with Strong's numbers), so the add-in, the website and the app can show, for example, which "God" is YHWH and which is Elohim, without changing the printed text. Today's add-in shows the original words only through the Berean translation (verse window, BSB card, "Original words"), not tied to the RWB's words. Builds on: the count checks (`divine-name-counts.mjs`, layers 1 to 3: how many of each name every verse holds), the WEBU's capitals (where YHWH stands), the OSHB and the Berean interlinear (the words), Robinson-Pierpont for the New Testament. Needs its own plan (alignment method, review of uncertain words, licences of the data), after the first Kindle release | Claude, owner review | ⚪ 2026-12-05 recorded |
+
+**Layer 2 (occurrence level), first runs 2026-12-05 (spike in `C:/adaept/aeTest/epub-spike/layer2-align-spike.mjs`; the tool follows).**
+From the WEBU's names in order, the sequence of RWB name words is predicted (Lord for YHWH, Lord the title, God or Yah) and compared
+with the RWB's own (pilot 5 `rwb.txt`). 8,751 of the 8,798 verses with names agree occurrence by occurrence (99.5 %); in them 635
+"Lord" stand for YHWH (the LORD places). **Rule 3 is wider than the census counted:** the RWB prints "Lord my/your/our/his/their God"
+621 times; the census pattern knew only my/your/our (545) and its presence check let "his" and "their" (62) pass. The remaining 47
+verses go to a review list (patterns still to teach the check: "the LORD, the God of Armies" with the comma, about 15 verses; the
+two inscriptions "HOLY TO GOD"; editorial differences).
+
+**DEFECTS FOUND in the docm text by the count check (2026-12-05; the docm is the source, rwb.txt shows them):**
+
+| ID | Verse | RWB now | Proposed fix | Status |
+|---|---|---|---|---|
+| K12-D1 | Ruth 1:16 | "... Your people will be my people, and your the Lord my God." (a broken sentence, likely a faulty automated replacement) | "... and your God my God." (WEBU; KJV "thy God my God") | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+| K12-D2 | Numbers 15:41 | "... I am the lord your God." (lowercase lord for YHWH) | "Lord" (then LORD by K-12) | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+| K12-D3 | Deuteronomy 30:6 | "The lord your God will circumcise ..." | "Lord" | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+| K12-D4 | Joshua 23:5 | "The lord your God will thrust them out ..." | "Lord" | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+| K12-D5 | Psalm 80:7, 80:14 (corrected 2026-12-05: first listed as 80:7 and 80:19) | 80:7 "Turn us again, the Lord God of Hosts."; 80:14 "Turn again, we beg you, the Lord God of Hosts." The Hebrew is Elohim tsevaot, no YHWH (KJV "O God of hosts", WEBU "God of Armies"): "the Lord" was added | 80:7 "Turn us again, God of Hosts."; 80:14 "Turn again, we beg you, God of Hosts." Not an exception (owner asked 2026-12-05): "God" here is Elohim, its ordinary use (rule 6); K-13 will show it as Elohim like every other | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+| K12-D6 | Psalm 80:4, 80:19 | 80:4 "The Lord God of Hosts, how long ..."; 80:19 "Turn us again, the Lord God of Hosts." (Hebrew YHWH Elohim tsevaot, KJV "O LORD God of hosts": the words are right; only "the" in a direct address) | without "the", as Psalm 84:8 and 89:8 already read: "Lord God of Hosts, how long ...", "Turn us again, Lord God of Hosts." (Psalm 59:5 "You, the Lord God of Hosts" stays: ordinary apposition) | ✅ APPLIED 2026-12-05 (docm a9de8ddb) |
+
+Order (test before fix): the layer 2 tool fails on each of these first; then the docm edits with `docm-text-edit.vbs` (copy first,
+verified, backup), then the tool passes; plus a docm test for the lowercase and broken forms (part of Test 108).
+
+**K12-D1 to D6 APPLIED 2026-12-05** (owner approved; test before fix): the layer 2 tool (aeRWB `tools/web-diff/divine-name-lord.mjs`,
+5 tests) first FAILED on exactly the 8 verses; the 8 edits were made with `docm-text-edit.vbs` on a copy, verified, then on the real
+docm (backup `C:/adaept/aeTest/k12-docm-edit/before.docm` = docm `cd33bfea...`; edit file and results in the same folder; the
+verse-number context uses the narrow no-break space U+202F that follows the verse number). Proof on the real docm: 8 edits, 0 skipped;
+`verify_docm_edits.py` PASS (8 paragraphs changed, styles unchanged); layer 2 PASS; exactly 8 verses changed; double spaces 0;
+`docm_front_verify.py` 29 of 29; quote check 343 pass, 6 accepted, 0 FAIL (also run against the docm's own verses). **New docm
+SHA-256 `a9de8ddb039b5ce6dd5bc324276723cd3227717768b44febd354ad7ae2c27cd7`; new verse fingerprint
+`49ea88511f4fe4e78dd59cb7ab473fb23c1e930a5dd70712dd6c21548bbb5bb8`** (was `94b2c69e...`): the next pilots re-pin; the owner's Word
+test run should follow; the ebooks in `aeRWB/ebook-out` still carry the old text until the next export.
+
+**Layer 2 after the fixes (real docm):** 8,798 verses with names; 8,774 agree occurrence by occurrence; **640 "Lord" stand for YHWH**
+(the LORD places; edit list `aeRWB/census/divine-name-lord-edits.tsv`: the verse and the n-th "Lord" of the verse, with context);
+1,392 "Lord" are the title; **24 verses for review** (`aeRWB/census/divine-name-lord-review.md`, WEBU and RWB side by side). Most are
+deliberate RWB wordings (names merged or reworded: Gen 16:13, Josh 22:22, Ps 84:8, 89:8, Acts 8:37, Jude 1:4 and others). Three more
+candidate defects for the owner:
+
+| ID | Verse | RWB now | Proposed | Status |
+|---|---|---|---|---|
+| K12-D7 | Zechariah 1:12 | "... replied, 'O the Lord God of Hosts, how long ..." (the only "O the Lord" in the RWB) | "O Lord God of Hosts" | ✅ APPLIED 2026-12-05 (docm a7e624b1) |
+| K12-D8 | Haggai 1:12 | "... obeyed God, their God's voice, ... as God, their God, had sent him ..." (WEBU "the LORD their God", rule 3) | "... obeyed the Lord their God's voice, ... as the Lord their God had sent him ..." (then LORD by K-12) | ✅ APPLIED 2026-12-05 (docm a7e624b1) |
+| K12-D9 | Amos 9:5 | "For the Lord God of Hosts, is he who touches the land ..." (a comma left from the WEBU's "the Lord, the GOD of Armies, is he") | "For the Lord God of Hosts is he who touches the land ..." | ✅ APPLIED 2026-12-05 (docm a7e624b1) |
+
+**K12-D7 to D9 APPLIED 2026-12-05** (owner approved): the same order. The layer 2 tool first failed on exactly the 3 verses (the pins
+now take several required phrases: Haggai 1:12 has two changes); 4 edits with `docm-text-edit.vbs` on a copy, then on the real docm
+(backup `C:/adaept/aeTest/k12-docm-edit-2/before.docm` = docm `a9de8ddb...`; Zechariah 1:12 needed a shorter context: the owner's
+hand hyphenation puts a soft hyphen inside "Ho-sts"). Proof on the real docm: 4 edits, 0 skipped; `verify_docm_edits.py` PASS
+(3 paragraphs changed, styles unchanged); layer 2 PASS; exactly 3 verses changed; double spaces 0; front matter 29 of 29; quote check
+343 pass, 6 accepted, 0 FAIL against the docm's own verses. **Docm SHA-256 now
+`a7e624b1a1848bbd073099aca627e3e5eda1c2e99d3080f7436338b841764f96`; verse fingerprint now
+`386f11c9c5d1e3a59a33070b472c2af0d13b6f39a40c37f685b483d91f676465`** (replaces `a9de8ddb...` and `49ea8851...` above).
+**Layer 2 now:** 8,775 of 8,798 verses agree; **642 "Lord" stand for YHWH** (Haggai 1:12 now follows rule 3: two more); 1,392 titles;
+23 verses for review. aeRWB `npm test` 810/810, quality 0.
