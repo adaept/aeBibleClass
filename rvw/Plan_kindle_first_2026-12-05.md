@@ -578,3 +578,29 @@ hand hyphenation puts a soft hyphen inside "Ho-sts"). Proof on the real docm: 4 
 `386f11c9c5d1e3a59a33070b472c2af0d13b6f39a40c37f685b483d91f676465`** (replaces `a9de8ddb...` and `49ea8851...` above).
 **Layer 2 now:** 8,775 of 8,798 verses agree; **642 "Lord" stand for YHWH** (Haggai 1:12 now follows rule 3: two more); 1,392 titles;
 23 verses for review. aeRWB `npm test` 810/810, quality 0.
+
+**K12-d refined 2026-12-05 (owner asked why small caps were called unreliable in ebooks):** that remark was about God/GOD (K12-g),
+where the small capitals alone would carry the difference. For LORD the EPUB does not depend on them: it carries the capital letters
+themselves and only makes the last three smaller, `L<span class="sc">ORD</span>` with `.sc { font-size: 0.75em; }`. A reader
+app that follows the stylesheet shows the traditional L + small ORD; one that ignores it shows LORD in full capitals, still distinct
+from "Lord"; search, copy and text-to-speech get "LORD", the same as `rwb.txt` (so the EPUB read-back still proves the fingerprint).
+The website uses the same markup. Print (the docm) keeps the character style with Word's small caps on the text "Lord". To check on
+devices with K-3a: Kindle Previewer (colour and e-ink views) and the owner's black-and-white Kindle.
+
+**The 23 review verses ACCEPTED by the owner 2026-12-05** (deliberate RWB wordings). They are now a reviewed list in the tool
+(`REVIEWED` in `divine-name-lord.mjs`), each with its name signature, so a new verse that needs review, or a reviewed verse whose names
+change, fails the check. Their "Lord" words were labelled from the KJV's capitals and the owner's rules:
+- **YHWH (to become LORD), 3:** 1 Chronicles 29:10 ("You are blessed, Lord, the God of Israel"; KJV "LORD God of Israel"),
+  2 Chronicles 33:13 ("Manasseh knew that the Lord is God"; KJV "the LORD he was God"), Psalm 18:31 ("who is God, except the Lord?";
+  KJV "save the LORD").
+- **The title, 8:** "Lord God of Hosts" in Psalm 84:8, 89:8, Jeremiah 15:16, Amos 5:27, Amos 9:5 (K12-c); "The Lord God says"
+  Ezekiel 28:2 (rule 4); "you are great, Lord God" 2 Samuel 7:22 (read as rule 4's "Lord God"; KJV "O LORD God", the closest call of
+  the list); Jude 1:4 (New Testament kyrios).
+**K-12 scope now: 645 "Lord" stand for YHWH** (642 predicted + 3 labelled); 1,400 are the title. The edit list for the docm style is
+`aeRWB/census/divine-name-lord-edits.tsv`. aeRWB `npm test` 810/810, quality 0.
+
+**Next (K-12):** the owner's Word test run on the docm (edited three times on 2026-12-05: K-3a, D1 to D6, D7 to D9); then the
+character style for the divine name in the docm (created by a VBA routine, never the Modify Style dialog), applied to the 645 places
+by a tool that styles the n-th "Lord" of a verse (rehearsed on a copy, verified: every listed word styled, no other word, text
+unchanged); Test 108 and its add-in port; the export (`LORD` in the plain formats, `\nd` in USFM and USX, `<divineName>` in OSIS,
+`L<span class="sc">ORD</span>` in the EPUB); the appendix and Reader notes; the re-pin.
