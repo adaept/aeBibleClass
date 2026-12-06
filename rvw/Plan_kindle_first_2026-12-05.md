@@ -631,3 +631,49 @@ audit (`AuditOneStyle` row) and in the export's KEEP list (`GetScriptureOnlyStyl
 - **Next: K-12 step 2** (the tool that styles the n-th "Lord" of each listed verse, on a copy first). The RT-166 clean-up (six `src`
   files with old non-ASCII bytes: U+FFFD from lost quotes and dashes, `§`, the arrow; six report strings print U+FFFD) rides with the
   step 2 import, and the ceiling file is emptied then.
+
+**K-12 step 2, Q&A 2026-12-06 (owner):**
+- **Q (Claude, from the dry run):** `ListDivineNamePlaces` on a read-only copy found all 645 places (book, verse, n-th "Lord", the
+  40-character context exact) and 629 ready; **16 stand inside the Study Bible emphasis `EmphasisBlack`** (bold; Exodus 6:3, Deuteronomy
+  4:29, 4:31, 11:27, 11:28, 18:15, 28:1 (two), 28:2, 28:15, 1 Samuel 13:13, Isaiah 60:9, Jeremiah 23:6, Ezekiel 39:22, Amos 9:15,
+  Malachi 4:5). A run carries one character style. Options: (1) a second style `DivineNameEmphasis` = EmphasisBlack + small caps on those
+  16; (2) replace the emphasis with `DivineName` on the 16 words; (3) leave them for later.
+- **Q (owner):** the scripture-only export already removes EmphasisBlack; if option 1, `DivineNameEmphasis` must also be removed, an
+  additional task: confirm.
+- **A (Claude):** confirmed, with one correction: the export must CONVERT `DivineNameEmphasis` to `DivineName`, not remove it (removing
+  it like EmphasisBlack would turn those 16 back into plain "Lord"); only the bold goes. The extra tasks: the second style (created by
+  `CreateDivineNameStyle`, own spec check); approved list, taxonomy row, KEEP list; the styling tool picks the style by the word's current
+  style; Pass 4c converts `DivineNameEmphasis` -> `DivineName` FIRST and counts that none is left; `DivineNameEmphasis` on the purge list
+  (`GetPurgeStyles`, before EmphasisBlack, its base); Test 108 accepts both styles; Test 81 sees both once applied. The export changes are
+  proved only by the full export run of K-12 step 5.
+- **Decision (owner): option 1, "yes".** Built 2026-12-06: `basDivineNameStyle` version `2026-12-06 e`; `GetApprovedStyles` gets
+  `"DivineName", "DivineNameEmphasis"`; `AuditOneStyle "DivineNameEmphasis"` (base EmphasisBlack, bold -1, italic 0); `GetScriptureOnlyStyles`
+  and `GetPurgeStyles` updated; `Pass4c_ReplaceEmphasisStyles` converts and counts. New harness `tools/word-com/run-and-save.vbs`
+  (writable twin of `run-counts.vbs`: saves the copy only when every function returned a number >= 0; refuses a path outside
+  `C:\adaept\aeTest\`).
+- **Rule (owner 2026-12-06), after a near-miss in the rehearsal command:** in shell commands, absolute paths in every file operation, no
+  `rm`, no wildcards; a new empty scratch folder instead of emptying an old one (`cd X; rm rpt/*` would have emptied
+  `C:\adaept\aeBibleClass\rpt\` had the `cd` failed; the command was stopped before it ran).
+- **K-12 step 2 rehearsed 2026-12-06 (🟡 waiting for the owner's run on the docm).** On copies of docm `cf7332f9` with
+  `tools/word-com/run-and-save.vbs`: create 1 (DivineNameEmphasis), spec 0, list 0 problems, apply **645**, apply again **0**, list 645
+  of 645 done, **645** runs (DivineName 629, DivineNameEmphasis 16), text length 4,252,840 unchanged, saved. Independent check of the
+  saved file outside Word, `py/verify_divine_name_styling.py <before> <after> <edit list>`: **PASS** (33,976 paragraphs, same styles
+  and text; every character keeps its run properties except the character style; only none -> DivineName and EmphasisBlack ->
+  DivineNameEmphasis; every styled stretch is a whole-word "Lord" of the listed verse and n-th place; missing 0, extra 0).
+- Found and fixed by the rehearsal: (1) `BaseStyle` fails with 5170 even when given a Style OBJECT while another document is active:
+  `CreateDivineNameStyle` now activates the target document while setting the styles (as `CreateBackMatterStyles` does); (2) applying a
+  character style cleared the direct `w:noProof` of the word (all 645 had it): `StyleKeepingNoProofing` puts it back per character; the
+  verifier's property comparison caught it; (3) the verifier first read the U+202F after the verse digits (it is in the verse marker
+  style) as part of the verse number: digits only now.
+- Word wrote the base's properties into DivineNameEmphasis explicitly (Carlito, East Asian theme slot, bold, 9 pt), identical to
+  EmphasisBlack's own definition.
+- Backup of the docm before step 2: `C:\adaept\aeTest\k12-step2-backup\Blank Bible Copy before K-12 step 2.docm` (`cf7332f9`).
+- **K-12 step 2 DONE on the docm 2026-12-06 (✅, owner's run):** `CreateDivineNameStyle` 1 (DivineNameEmphasis), `WordEditingConfig`
+  (DivineName 46, DivineNameEmphasis 47), both styles match the specification, `ListDivineNamePlaces` 0 problems (645 to do),
+  `ApplyDivineNameStyle` **645**, `CountDivineNameRuns` 645 (DivineName 629, DivineNameEmphasis 16), text length 4,252,840 unchanged.
+  Docm saved 06:08 (`d535a797...`, 12,759,449 bytes). `py/verify_divine_name_styling.py` against the backup (`cf7332f9`): **PASS**
+  (missing 0, extra 0, problems 0). **RUN_THE_TESTS 06:22: 107 of 107 PASS**; Test 81 back to 0 (both styles present).
+  The verse text is unchanged, so the verse fingerprint `386f11c9` stays; the docm hash moved.
+- **Next: K-12 step 3**, Test 108 (every listed place carries DivineName or DivineNameEmphasis, no other "Lord" does) and its add-in
+  port; then step 5, the export (`LORD` in the plain formats, `\nd` in USFM/USX, `<divineName>` in OSIS, small caps in the EPUB; the
+  first full export run also proves the Pass 4c conversion and the purge); the RT-166 clean-up rides with the next import.

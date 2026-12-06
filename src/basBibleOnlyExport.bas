@@ -112,7 +112,7 @@ Public Function GetScriptureOnlyStyles() As Variant
         "Heading 1", "Heading 2", "VerseText", _
         "Chapter Verse marker", "Verse marker", _
         "Words of Jesus", "EmphasisBlack", "EmphasisRed", _
-        "DivineName", _
+        "DivineName", "DivineNameEmphasis", _
         "Psalms BOOK", "PsalmSuperscription", _
         "Selah", "PsalmAcrostic", "SpeakerLabel", _
         "RWBFrontTitle", "RWBFrontEpigraph", "RWBFrontHeading", "RWBFrontBody", _
@@ -1669,6 +1669,8 @@ End Function
 ' ==========================================================================
 ' B2/B3 (plan Doc, 2026-10-08). Both styles are CHARACTER styles and every
 ' run sits inside a VerseText paragraph (OOXML check of v0.0), so:
+'   DivineNameEmphasis -> DivineName (K-12 Q&A 2026-12-06: a LORD inside the emphasis keeps its small capitals, only the
+'                         bold of the emphasis goes; FIRST, so no LORD is lost)
 '   EmphasisBlack -> Default Paragraph Font (run takes VerseText formatting)
 '   EmphasisRed   -> Words of Jesus
 ' Format-only Find/Replace on the style, no per-run iteration.
@@ -1689,6 +1691,7 @@ Private Function Pass4c_ReplaceEmphasisStyles(ByVal oDoc As Object) As Long
     textBefore = oDoc.Content.Text
     parasBefore = oDoc.Paragraphs.Count
 
+    If StyleExists(oDoc, "DivineNameEmphasis") Then ReplaceCharStyle oDoc, "DivineNameEmphasis", oDoc.Styles("DivineName")
     ReplaceCharStyle oDoc, "EmphasisBlack", oDoc.Styles(wdStyleDefaultParagraphFont)
     ReplaceCharStyle oDoc, "EmphasisRed", oDoc.Styles("Words of Jesus")
 
@@ -1702,12 +1705,14 @@ Private Function Pass4c_ReplaceEmphasisStyles(ByVal oDoc As Object) As Long
     End If
     Dim remBlack As Long
     Dim remRed As Long
+    Dim remDivineEmph As Long
     remBlack = CountCharStyleHits(oDoc, "EmphasisBlack")
     remRed = CountCharStyleHits(oDoc, "EmphasisRed")
-    If remBlack <> 0 Or remRed <> 0 Then
+    If StyleExists(oDoc, "DivineNameEmphasis") Then remDivineEmph = CountCharStyleHits(oDoc, "DivineNameEmphasis")
+    If remBlack <> 0 Or remRed <> 0 Or remDivineEmph <> 0 Then
         violations = violations + 1
         ExportLog "Pass4c: EmphasisBlack hits=" & remBlack & ", EmphasisRed hits=" & remRed & _
-            ", expected 0"
+            ", DivineNameEmphasis hits=" & remDivineEmph & ", expected 0"
     End If
 
     ExportLog "Pass4c_ReplaceEmphasisStyles: violations=" & violations
@@ -2117,7 +2122,7 @@ Public Function GetPurgeStyles() As Variant
         "AuthorBookSections", "AuthorListItem", "AuthorListItemBody", "AuthorListItemTab", _
         "AuthorSectionHead", "Blank line", "BodyTextTopLineCPBB", "BookHyperlink", _
         "Brief", "CenterSubText", "Contents", "ContentsRef", "Cover", _
-        "CustomParaAfterH1", "CustomParaAfterH1-2nd", "DatAuthRef", "EmphasisBlack", _
+        "CustomParaAfterH1", "CustomParaAfterH1-2nd", "DatAuthRef", "DivineNameEmphasis", "EmphasisBlack", _
         "EmphasisRed", "End Note normal", "Footnote crossreference", "Footnote normal", _
         "FrontPageBodyText", "FrontPageTopLine", "Glossary", "Horizontal Rule", "Index", _
         "Introduction", "Paragraph", "Paragraph Continuation", "ParallelHeader", _
