@@ -1,6 +1,9 @@
 #!/bin/sh
-# aeBibleClass pre-commit: the line-ending policy (owner decision 2026-11-14, LINE_ENDINGS.md). Refuses the commit on any violation.
+# aeBibleClass pre-commit: the line-ending policy (owner decision 2026-11-14, LINE_ENDINGS.md) and the ASCII rule for VBA source
+# (RT-166, owner 2026-12-05: tools/check-ascii.mjs, ceiling tools/check-ascii-baseline.json). Refuses the commit on any violation.
 # Install once per clone: git config core.hooksPath .githooks
-# Deliberate bypass: git commit --no-verify. A bypass is not silent later: node tools/check-eol.mjs and node --test tools/check-eol.test.mjs fail until it is fixed.
+# Deliberate bypass: git commit --no-verify. A bypass is not silent later: node tools/check-eol.mjs, node tools/check-ascii.mjs and their
+# tests (node --test tools/) fail until it is fixed.
 root=$(git rev-parse --show-toplevel)
-exec node "$root/tools/check-eol.mjs"
+node "$root/tools/check-eol.mjs" || exit 1
+exec node "$root/tools/check-ascii.mjs"

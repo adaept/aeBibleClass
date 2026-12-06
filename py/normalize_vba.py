@@ -197,9 +197,21 @@ def normalize_code(text: str, pattern: str, replacement: str) -> tuple[str, int]
     return "".join(out), count
 
 
+def non_ascii_lines(path: Path, shown: int = 5) -> tuple[int, list[str]]:
+    """RT-166: the number of non-ASCII bytes of a file and the first lines that hold one (VBA source must be ASCII: use
+    ChrW(<named constant>) in code and plain ASCII in comments; tools/check-ascii.mjs refuses a commit that adds one)."""
+    data = path.read_bytes()
+    count = sum(1 for byte in data if byte > 0x7F)
+    lines = [f'line {number}' for number, line in enumerate(data.split(b'\n'), 1) if any(byte > 0x7F for byte in line)]
+    return count, lines[:shown]
+
+
 def normalize_file(path: Path) -> tuple[int, list[str]]:
     """Normalize a single file. Returns (change_count, list_of_change_descriptions)."""
-    with open(path, 'r', encoding='utf-8', errors='replace', newline='') as f:
+    # RT-166 (2026-12-05): byte-preserving. Word exports modules in the ANSI code page, where a curly quote is one byte (0x93);
+    # reading that as UTF-8 with errors='replace' turned it into U+FFFD and the write-back made the damage permanent. Latin-1 maps
+    # every byte to one character, so the casing rules (ASCII patterns) work unchanged and no byte is ever replaced.
+    with open(path, 'r', encoding='latin-1', newline='') as f:
         original = f.read()
     result = original
     changes = []
@@ -215,7 +227,7 @@ def normalize_file(path: Path) -> tuple[int, list[str]]:
         changes.append(f'  Trailing blank lines at EOF: collapsed {blank_lines_removed + 1} -> 1')
 
     if result != original:
-        with open(path, 'w', encoding='utf-8', errors='replace', newline='') as f:
+        with open(path, 'w', encoding='latin-1', newline='') as f:
             f.write(result)
 
     return len(changes), changes
@@ -242,6 +254,9 @@ def normalize_folder(src_folder: Path) -> None:
                 print(c)
         else:
             print(f'ok       {path.name}')
+        count, lines = non_ascii_lines(path)
+        if count:
+            print(f'WARNING  {path.name}: {count} non-ASCII byte(s) ({", ".join(lines)}); kept as they are (RT-166)')
 
     print('-' * 60)
     print(f'Done. {total_changed} of {total_files} files updated.')

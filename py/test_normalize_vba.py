@@ -113,6 +113,23 @@ class Stability(unittest.TestCase):
         self.assertNotIn("\r\n\r\n\r\n", once)
         self.assertEqual(once.count("\n"), once.count("\r\n"))
 
+    def test_a_windows_ansi_byte_is_kept_not_replaced(self):
+        """RT-166: a curly quote exported by Word as the single byte 0x93 must survive; it used to become U+FFFD."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "m.bas"
+            path.write_bytes(b"x = Selection.style\r\ns = \"\x93quoted\x94\"\r\n")
+            norm.normalize_file(path)
+            data = path.read_bytes()
+        self.assertIn(b"\x93quoted\x94", data)
+        self.assertNotIn(b"\xef\xbf\xbd", data)
+        self.assertIn(b"Selection.Style", data, "the casing rule still applies")
+
+    def test_non_ascii_lines_names_the_lines(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "m.bas"
+            path.write_bytes("a = 1\r\n' a dash \u2014 here\r\nb = ChrW(&H2014)\r\n".encode("utf-8"))
+            self.assertEqual(norm.non_ascii_lines(path), (3, ["line 2"]))
+
     def test_code_spans(self):
         line = 'a = "x" & b \' c'
         spans = norm.code_spans(line)
