@@ -61,6 +61,7 @@ Public Function GetApprovedStyles() As Variant
                      "SpeakerLabel", _
                      "EmphasisBlack", "EmphasisRed", _
                      "Words of Jesus", _
+                     "DivineName", _
                      "AuthorSectionHead", "ParallelHeader", "ParallelText", _
                      "RWBFrontTitle", "RWBFrontEpigraph", "RWBFrontHeading", "RWBFrontBody", _
                      "RWBFrontSignature", "RWBFrontCopyright", "RWBFrontItalic", _
@@ -411,6 +412,8 @@ Public Sub RUN_TAXONOMY_STYLES()
     AuditOneStyle "RWBBackBody", "Liberation Serif", 12, 3, 0, 0, 12, 0, 12, 0, 0, ""
     ' Character style: italic only, based on Default Paragraph Font; font, size and colour skipped (it keeps the paragraph's font)
     AuditOneStyle "RWBFrontItalic", "", 0, -1, -999, -1, -999, -999, -999, -2, -1, "Default Paragraph Font", -2
+    ' K-12 (2026-12-06): small capitals only, based on Default Paragraph Font (basDivineNameStyle); font, size and colour skipped, not bold, not italic
+    AuditOneStyle "DivineName", "", 0, -1, -999, -1, -999, -999, -999, 0, 0, "Default Paragraph Font", -2
 
     ' Paragraph styles promoted to bucket 1 on 2026-05-07 (specs captured via DumpStyleProperties)
     AuditOneStyle "SpeakerLabel", "Carlito", 9, 0, 0, 0, 12, 3, 2, 0, 0, ""

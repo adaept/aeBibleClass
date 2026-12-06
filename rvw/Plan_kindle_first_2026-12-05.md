@@ -604,3 +604,30 @@ character style for the divine name in the docm (created by a VBA routine, never
 by a tool that styles the n-th "Lord" of a verse (rehearsed on a copy, verified: every listed word styled, no other word, text
 unchanged); Test 108 and its add-in port; the export (`LORD` in the plain formats, `\nd` in USFM and USX, `<divineName>` in OSIS,
 `L<span class="sc">ORD</span>` in the EPUB); the appendix and Reader notes; the re-pin.
+
+**K-12 step 1 BUILT 2026-12-06 (🟡 rehearsed on a copy; waiting for the owner's import into the docm).** `src/basDivineNameStyle.bas`:
+the character style `DivineName` (constant `STYLE_DIVINE_NAME`), small capitals only, based on Default Paragraph Font, so a styled
+"Lord" keeps the font, size, colour and language of its paragraph. Entry points: `CreateDivineNameStyle` (1 = created, 0 = already
+there, -1 = failed; the text length is compared before and after), `CountDivineNameStyleOutsideSpec` (expected 0),
+`DescribeDivineNameStyle`. The style is in the approved-styles SSOT (`GetApprovedStyles`, after "Words of Jesus"), in the taxonomy
+audit (`AuditOneStyle` row) and in the export's KEEP list (`GetScriptureOnlyStyles`).
+- Rehearsal (`tools/word-com/run-counts.vbs`, a read-only copy of docm `e0ac6dad`, never saved): count 1 (missing), create 1, count 0,
+  create again 0, count 0. The saved style XML is `<w:basedOn w:val="DefaultParagraphFont"/>` + `<w:rPr><w:caps w:val="0"/><w:smallCaps/></w:rPr>`
+  (Word adds the caps-off itself; small caps and all caps exclude each other). A probe styled the "Lord" of Gen 27:20 "Lord your God"
+  in memory: Carlito 9 pt, automatic colour, en-US before and after, small caps on, text length unchanged.
+- Found by the rehearsal: `BaseStyle = "<name>"` fails with error 5170 when another document is active (the name is resolved in the
+  ACTIVE document, as `NextParagraphStyle` in rule 8 of `tools/word-com/README.md`); the routine now sets the base only when it differs,
+  as the style object. Bold, italic and all caps are checked, not set: setting them False would write an explicit "off" into the style,
+  and a "Lord" inside italic or bold text would lose it.
+- For step 2: a run has one character style, so the styling tool must refuse a listed "Lord" that already carries another character
+  style (and report it), not overwrite it.
+- **Imported into the docm 2026-12-06 (owner):** `CreateDivineNameStyle` = 1 (text length 4,252,840 unchanged), `WordEditingConfig`
+  (DivineName priority 46, UnhideWhenUsed False), `DescribeDivineNameStyle` "matches the specification", count 0. The export showed a
+  VBE casing clash (the helper `BaseName` re-cased a local `baseName` in `basBiblePalette.bas`); the helper is now `StyleBaseName`
+  (version `2026-12-06 c`), re-imported, `basBiblePalette.bas` unchanged. Docm saved 04:44 (12,713,269 bytes).
+- **Test run 2026-12-06 05:12: 106 of 107, Test 81 FAIL 1 (expected 0), ACCEPTED by the owner as expected until step 2.** Test 81
+  (`CountAuditCharacterStyles_ToFile`) looks for at least one RUN in each approved character style, not only for the style: `DivineName:
+  ABSENT` until step 2 styles the 645 places. Step 2 must bring it back to 0 (a free check that the tool styled something).
+- **Next: K-12 step 2** (the tool that styles the n-th "Lord" of each listed verse, on a copy first). The RT-166 clean-up (six `src`
+  files with old non-ASCII bytes: U+FFFD from lost quotes and dashes, `§`, the arrow; six report strings print U+FFFD) rides with the
+  step 2 import, and the ceiling file is emptied then.

@@ -112,6 +112,7 @@ Public Function GetScriptureOnlyStyles() As Variant
         "Heading 1", "Heading 2", "VerseText", _
         "Chapter Verse marker", "Verse marker", _
         "Words of Jesus", "EmphasisBlack", "EmphasisRed", _
+        "DivineName", _
         "Psalms BOOK", "PsalmSuperscription", _
         "Selah", "PsalmAcrostic", "SpeakerLabel", _
         "RWBFrontTitle", "RWBFrontEpigraph", "RWBFrontHeading", "RWBFrontBody", _
