@@ -469,7 +469,7 @@ Estimate: 3 to 5 sessions after the decisions, plus the owner's review of the ed
 
 | ID | Task | Who | Status |
 |---|---|---|---|
-| K-12 | LORD for YHWH where the RWB prints "Lord" (section 18) | owner decisions K12-a to e, then Claude | ⚪ 2026-12-05 proposed; waiting for the decisions |
+| K-12 | LORD for YHWH where the RWB prints "Lord" (section 18) | owner decisions K12-a to e, then Claude | ✅ 2026-12-06 COMPLETE in the docm (B `431b01f`); US pilot 6 `9331570` 2026-12-07 (progress below) |
 
 **Owner decisions 2026-12-05 (K-12):**
 - K12-a ✅ the narrow change only: LORD where the RWB already renders YHWH as "Lord"; rule 1 (YHWH = "God") stays.
@@ -697,3 +697,21 @@ audit (`AuditOneStyle` row) and in the export's KEEP list (`GetScriptureOnlyStyl
 - **Next:** the add-in port of Test 108 (aeBibleAddin; parity shows 108 NOT PORTED; ask before every commit there); then K-12 step 5,
   the export (`LORD` in the plain formats, `\nd` in USFM/USX, `<divineName>` in OSIS, small caps in the EPUB; the first full export
   run also proves the Pass 4c conversion and the purge); the appendix and Reader notes; the re-pin and the pilots.
+- **Add-in port of Test 108 (✅ A `f6723d0`, 2026-12-06)**; Tests 105/108 ports learn `{dn}` and count verse runs only (✅ A `516435d`).
+- **K-12 step 5, the export (✅ B `7a57514`, R `dba9306`, 2026-12-06):** Pass 4c converts `DivineNameEmphasis` -> `DivineName`, Pass 9
+  (`py/verify_char_style_change.py`) accepts it; aeRWB writes `LORD` / `\nd` / `<char style="nd">` / `<divineName>` /
+  `L<span class="sc">ORD</span>` (818 tests). Reader notes 2 and 6 (✅ R `8fd5940`, `f78ae5e`).
+- **The Names of God appendix (✅ B `431b01f`, 2026-12-06):** 18 LORD places in `DivineName` (`{dn}` spans in
+  `frontmatter/rwb-back-matter.txt`; Test 105 compares them; `ApplyBackMatterDivineNames`); the owner's edits (five names, draft A, the
+  "later edition" paragraph deleted) and soft hyphens; baselines Test 16 33877, Test 102 7556; **108 of 108** (docm `d03c17d7`).
+- **K-12 COMPLETE in the docm (✅ 2026-12-06):** 645 verse places + 18 appendix places.
+- **US pilot 6 published (✅ 2026-12-07, `pilot-v1.1.1-6`, RadiantWordBible `9331570`):** steps 0 to 11 OK; docx `b7dd6b21`, PDF
+  `b9546283`, text fingerprint `21d08ca5` (574 verses only Lord -> LORD + the 11 K12-D verses); the owner-approved re-pin (R `5f7c716`)
+  and the `rwb.txt` promote (R `2c605d0`). Offline docx inspection clean (645 verse runs all "Lord", 18 appendix runs, no unknown style,
+  `DivineNameEmphasis` and `EmphasisBlack` gone). Q&A in aeBibleAddin `rvw/Code_review 2026-12-04.md` (A `8132910`).
+- **FU-149 (✅ R `78799ee`, 2026-12-07):** the re-pin had not promoted `rwb.txt` (step 9 refused, nothing published): a US re-pin now
+  always promotes and step 5 checks the aeRWB copy against the set; 821/821.
+- **Next (Kindle):** ⚪ the EPUB rebuilt from the pilot 6 docx (`npm run rwb.epub`); ⚪ K-4 epubcheck as a step; ⚪ K-2 `--targets`;
+  ⚪ K-6; ⚪ K-7. Before the v1.2.6 add-in release: ⚪ the add-in style lists gain `DivineName`/`DivineNameEmphasis`, ⚪ a check test
+  against VBA `GetApprovedStyles`, ⚪ an automatic docx inspection as a pilot step. The live list: aeBibleAddin
+  `rvw/Code_review 2026-12-04.md` section 0.0.
