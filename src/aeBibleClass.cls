@@ -356,7 +356,11 @@ Private Sub Expected1BasedArray()
     ' Revelation as its own section): Test 16 33855 to 33877 (+21 appendix paragraphs and the empty carrier of its section break), Tests 27
     ' and 50 148 to 149 (+1 section), Test 29 66 to 67 (its header 'Names of God' is a title-only header without the tab, decision L-2),
     ' Test 49 45 to 47 (+RWBBackHeading, RWBBackBody). Test 99 allows RWBFrontItalic inside those two styles (decision L-4).
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33878, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7553, 0, 0, 0, 0, 0, 0)
+    ' Tests 16 and 102 moved 2026-12-06 (owner-approved, the docm decides): Test 16 33878 to 33877 (-1 paragraph: the owner deleted the
+    ' appendix paragraph 'A complete list of these quotations is planned for a later edition.'); Test 102 7553 to 7556 (main 7512 to
+    ' 7515: three soft hyphens the owner set by hand, in the Foreword 'It is recognized...' paragraph, 'belong-ing' in the appendix
+    ' introduction and 'com-plete' in its New Testament paragraph; footnotes still 41). Docm 70290f7d, run 20261206-223951.
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33877, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7556, 0, 0, 0, 0, 0, 0)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -1389,15 +1393,15 @@ Public Function GetTestDescription(num As Long) As String
     Case 101
         GetTestDescription = "Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0."
     Case 102
-        GetTestDescription = "Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7553 (7512 main + 41 footnotes, measured on docm 56b7d1ed); a changed count needs the owner's decision before the baseline moves."
+        GetTestDescription = "Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7556 (7515 main + 41 footnotes; 7553 on docm 56b7d1ed, +3 owner soft hyphens 2026-12-06); a changed count needs the owner's decision before the baseline moves."
     Case 103
         GetTestDescription = "Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0."
     Case 105
-        GetTestDescription = "Rule: the back matter equals its approved text file (RT-142, owner 2026-12-01) - the Names of God appendix after Revelation (styles RWBBackHeading and RWBBackBody, italics RWBFrontItalic) holds exactly the paragraphs of frontmatter/rwb-back-matter.txt beside the docm, in order, with the same style, text and italic spans; it is its own section directly after the last verse, with the header of its first heading, not linked (L-2), and no back-matter paragraph stands elsewhere - CountBackMatterMismatches expected 0"
+        GetTestDescription = "Rule: the back matter equals its approved text file (RT-142, owner 2026-12-01) - the Names of God appendix after Revelation (styles RWBBackHeading and RWBBackBody, italics RWBFrontItalic, the divine name DivineName - K-12 2026-12-06) holds exactly the paragraphs of frontmatter/rwb-back-matter.txt beside the docm, in order, with the same style, text, italic spans and divine-name spans; it is its own section directly after the last verse, with the header of its first heading, not linked (L-2), and no back-matter paragraph stands elsewhere - CountBackMatterMismatches expected 0"
     Case 106
         GetTestDescription = "Rule: the Bible index page numbers are right (FU-143, owner 2026-12-02) - each of the 66 BibleIndexList rows ends with the page on which the Heading 1 of its book starts, as the page shows it (the displayed number in the number style of the book's section); typed numbers, no fields; regenerate with basPageLists.RegeneratePageListsInDocm - CountBibleIndexPageMismatches expected 0"
     Case 108
-        GetTestDescription = "Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run carries those styles; built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0"
+        GetTestDescription = "Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0"
     Case 107
         GetTestDescription = "Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0"
     Case 104
@@ -6257,7 +6261,7 @@ Private Function CountSoftHyphens() As Long
     Dim noteCount As Long
     mainCount = OccurrencesOf(StoryTextOf(wdMainTextStory), Chr(31))
     noteCount = OccurrencesOf(StoryTextOf(wdFootnotesStory), Chr(31))
-    m_softHyphenSplit = "main " & mainCount & " (baseline 7512), footnotes " & noteCount & " (baseline 41)"
+    m_softHyphenSplit = "main " & mainCount & " (baseline 7515), footnotes " & noteCount & " (baseline 41)"
     CountSoftHyphens = mainCount + noteCount
 PROC_EXIT:
     Exit Function

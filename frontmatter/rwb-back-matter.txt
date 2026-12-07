@@ -3,25 +3,28 @@
 # RWBBackHeading; page numbers continue; italics with RWBFrontItalic ({i}...{/i}). One paragraph per line: STYLE<TAB>text. UTF-8, LF.
 # Read by basRwbFrontMatter.InsertBackMatter (one @section line). Every quotation is the RWB text verbatim (Pilot 3, fingerprint 94b2c69e); a verse
 # that itself contains quotation marks is set after its reference without outer marks, so nothing inside it changes.
+# K-12 (owner 2026-12-06): {dn}...{/dn} = the divine name, character style DivineName ("Lord" for YHWH, printed L + small ORD); 18 places.
+# The same day the owner edited the docm: the introduction (five names; draft A on LORD and Lord; a soft hyphen in "belong-ing"),
+# "These are three examples, not a complete list:", and the paragraph "A complete list ... later edition" deleted. This file was then
+# written from the docm (Test 105 compares the two) and the {dn} places marked by the approved rule.
 @section	top
 RWBBackHeading	Names of God
-RWBBackBody	The Hebrew Bible writes the name of God with four letters, YHWH. This edition follows a consistent set of rules for that name. In most verses it is rendered “God”, as in “whoever will call on God’s name shall be saved” (Joel 2:32). Where a verse speaks about the name itself, it is rendered “the Lord”: in a statement of the name (“the Lord is his name”, Amos 5:8), in the formula “I am the Lord” (Exod 6:2), and in the six place and altar names below, where YHWH is joined to another word. The record of every rule, with the verses, is published with this edition as changes/divine-names.md.
+RWBBackBody	The Hebrew Bible writes the name of God with four letters, YHWH. This edition follows a consistent set of rules for that name. In most verses it is rendered “God”, as in “whoever will call on God’s name shall be saved” (Joel 2:32). Where a verse speaks about the name itself, it is rendered “the {dn}Lord{/dn}”: in a statement of the name (“the {dn}Lord{/dn} is his name”, Amos 5:8), in the formula “I am the {dn}Lord{/dn}” (Exod 6:2), and in the five names below, where YHWH is joined to another word to name a place, an altar, a city or a king. It is also rendered “{dn}Lord{/dn}” where it stands with “God” and a word of belong­ing, as in “You shall love the {dn}Lord{/dn} your God” (Deut 6:5). “{dn}Lord{/dn}” in small capitals always stands for YHWH; “Lord” in ordinary letters is a title, Hebrew {i}Adonai{/i} or Greek {i}Kyrios{/i}. The record of every rule, with the verses, is published with this edition as changes/divine-names.md.
 RWBBackBody	{i}Names that contain YHWH{/i}
-RWBBackBody	{i}YHWH Yireh{/i}: “The Lord Will Provide” (Gen 22:14)
-RWBBackBody	{i}YHWH Nissi{/i}: “The Lord our Banner” (Exod 17:15)
-RWBBackBody	{i}YHWH Shalom{/i}: “The Lord is Peace.” (Judg 6:24)
-RWBBackBody	{i}YHWH Tsidkenu{/i}: “The Lord our righteousness” (Jer 23:6; 33:16)
-RWBBackBody	{i}YHWH Shammah{/i}: “The Lord is there.” (Ezek 48:35)
+RWBBackBody	{i}YHWH Yireh{/i}: “The {dn}Lord{/dn} Will Provide” (Gen 22:14)
+RWBBackBody	{i}YHWH Nissi{/i}: “The {dn}Lord{/dn} our Banner” (Exod 17:15)
+RWBBackBody	{i}YHWH Shalom{/i}: “The {dn}Lord{/dn} is Peace.” (Judg 6:24)
+RWBBackBody	{i}YHWH Tsidkenu{/i}: “The {dn}Lord{/dn} our righteousness” (Jer 23:6; 33:16)
+RWBBackBody	{i}YHWH Shammah{/i}: “The {dn}Lord{/dn} is there.” (Ezek 48:35)
 RWBBackBody	The verses, as this edition prints them:
-RWBBackBody	Gen 22:14 Abraham called the name of that place “The Lord Will Provide”. As it is said to this day, “On the Lord’s mountain, it will be provided.”
-RWBBackBody	Exod 17:15 Moses built an altar, and called its name “The Lord our Banner”.
-RWBBackBody	Judg 6:24 Then Gideon built an altar there to God, and called it “The Lord is Peace.” To this day it is still in Ophrah of the Abiezrites.
-RWBBackBody	Jer 23:6 In his days Judah will be saved, and Israel will dwell safely. This is his name by which he will be called: The Lord our righteousness.
-RWBBackBody	Jer 33:16 In those days Judah will be saved, and Jerusalem will dwell safely. This is the name by which she will be called: The Lord our righteousness.”
-RWBBackBody	Ezek 48:35 “It shall be eighteen thousand reeds around: and the name of the city from that day shall be, ‘The Lord is there.’
+RWBBackBody	Gen 22:14 Abraham called the name of that place “The {dn}Lord{/dn} Will Provide”. As it is said to this day, “On the {dn}Lord{/dn}’s mountain, it will be provided.”
+RWBBackBody	Exod 17:15 Moses built an altar, and called its name “The {dn}Lord{/dn} our Banner”.
+RWBBackBody	Judg 6:24 Then Gideon built an altar there to God, and called it “The {dn}Lord{/dn} is Peace.” To this day it is still in Ophrah of the Abiezrites.
+RWBBackBody	Jer 23:6 In his days Judah will be saved, and Israel will dwell safely. This is his name by which he will be called: The {dn}Lord{/dn} our righteousness.
+RWBBackBody	Jer 33:16 In those days Judah will be saved, and Jerusalem will dwell safely. This is the name by which she will be called: The {dn}Lord{/dn} our righteousness.”
+RWBBackBody	Ezek 48:35 “It shall be eighteen thousand reeds around: and the name of the city from that day shall be, ‘The {dn}Lord{/dn} is there.’
 RWBBackBody	{i}Old Testament words quoted in the New Testament{/i}
-RWBBackBody	Where the New Testament quotes an Old Testament verse that contains YHWH, the Greek text has {i}Kyrios{/i}, which this edition renders “Lord”. The two verses therefore read differently, although one quotes the other. Three examples:
+RWBBackBody	Where the New Testament quotes an Old Testament verse that contains YHWH, the Greek text has {i}Kyrios{/i}, which this edition renders “Lord”. The two verses therefore read differently, although one quotes the other. These are three examples, not a com­plete list:
 RWBBackBody	“whoever will call on God’s name shall be saved” (Joel 2:32); “Whoever will call on the name of the Lord will be saved.” (Rom 10:13)
 RWBBackBody	“Prepare the way of God in the wilderness!” (Isa 40:3); “make the way of the Lord ready!” (Matt 3:3)
 RWBBackBody	“to me every knee shall bow, every tongue shall take an oath” (Isa 45:23); “that at the name of Jesus every knee should bow, of those in heaven, those on earth, and those under the earth,” (Phil 2:10) “and that every tongue should confess that Jesus Christ is Lord, to the glory of God the Father.” (Phil 2:11)
-RWBBackBody	A complete list of these quotations is planned for a later edition.

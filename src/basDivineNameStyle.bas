@@ -55,7 +55,7 @@ Public Const STYLE_DIVINE_NAME As String = "DivineName"
 ' (bold) + small caps. The scripture-only export converts it to DivineName (Pass 4c), so the Node export only sees DivineName.
 Public Const STYLE_DIVINE_NAME_EMPHASIS As String = "DivineNameEmphasis"
 ' Which version of this module is loaded (changes with every edit; printed by DescribeDivineNameStyle).
-Public Const DIVINE_NAME_STYLE_VERSION As String = "2026-12-06 h (K-12 step 3: Test 108 CountDivineNamePlaceMismatches; the list pinned beside the document)"
+Public Const DIVINE_NAME_STYLE_VERSION As String = "2026-12-06 i (Test 108 counts verse runs only; the appendix divine names are Test 105s)"
 
 Private Const BASE_CHARACTER_STYLE As String = "Default Paragraph Font"
 Private Const EMPHASIS_STYLE As String = "EmphasisBlack"
@@ -697,8 +697,10 @@ PROC_FAIL:
     ApplyDivineNameStyle = -1
 End Function
 
-' The runs in one character style in the main text; nNotLord counts those whose text (soft hyphens left out) is not "Lord".
-Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As String, Optional ByRef nNotLord As Long) As Long
+' The runs in one character style in the main text; nNotLord counts those whose text (soft hyphens left out) is not "Lord". bVersesOnly:
+' only runs in VerseText paragraphs (Test 108; the divine name in the Names of God appendix is Test 105's, 2026-12-06).
+Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As String, Optional ByRef nNotLord As Long, _
+                                Optional ByVal bVersesOnly As Boolean = False) As Long
     Dim oStyle As Word.Style
     Dim r As Word.Range
     Dim lastStart As Long
@@ -718,15 +720,17 @@ Private Function CountStyleRuns(ByVal oDoc As Word.Document, ByVal sName As Stri
         Do While .Execute
             If n > FIND_SAFETY_LIMIT Or r.Start <= lastStart Then Exit Do
             lastStart = r.Start
-            n = n + 1
-            If StrComp(Replace(Replace(r.Text, ChrW$(CODE_WORD_SOFT_HYPHEN), ""), ChrW$(CODE_SOFT_HYPHEN), ""), LORD_WORD, vbBinaryCompare) <> 0 Then nNotLord = nNotLord + 1
+            If Not bVersesOnly Or r.Paragraphs(1).Style = VERSE_STYLE Then
+                n = n + 1
+                If StrComp(Replace(Replace(r.Text, ChrW$(CODE_WORD_SOFT_HYPHEN), ""), ChrW$(CODE_SOFT_HYPHEN), ""), LORD_WORD, vbBinaryCompare) <> 0 Then nNotLord = nNotLord + 1
+            End If
             r.Collapse wdCollapseEnd
         Loop
     End With
     CountStyleRuns = n
 End Function
 
-' The runs in DivineName plus DivineNameEmphasis (expected: the number of places).
+' The runs in DivineName plus DivineNameEmphasis in the whole main text: the verse places plus the appendix's (645 + 18 expected).
 Public Function CountDivineNameRuns(Optional ByVal sDocName As String = "") As Long
     Dim oDoc As Word.Document
     Dim nPlain As Long
@@ -745,7 +749,8 @@ PROC_ERR:
     CountDivineNameRuns = -1
 End Function
 
-' Test 108 (K-12 step 3, 2026-12-06): the LORD places of the pinned list are exactly the divine-name runs of the document. Counts
+' Test 108 (K-12 step 3, 2026-12-06): the LORD places of the pinned list are exactly the divine-name runs of the VERSES (VerseText
+' paragraphs; the 18 places of the Names of God appendix are checked by Test 105 against its text file). Counts
 '   - a listed place that is not found (verse, n-th "Lord", context) or not styled DivineName / DivineNameEmphasis;
 '   - every run in those styles beyond the places found styled (a styled "Lord" that is not listed);
 '   - every such run whose text is not "Lord".
@@ -764,7 +769,7 @@ Public Function CountDivineNamePlaceMismatches(Optional ByVal sDocName As String
     Set oDoc = ResolveDoc(sDocName)
     nProblems = ResolveAll(oDoc, sListPath, nPending, nDone)
     If nProblems < 0 Then GoTo PROC_FAIL
-    nRuns = CountStyleRuns(oDoc, STYLE_DIVINE_NAME, nNotLord) + CountStyleRuns(oDoc, STYLE_DIVINE_NAME_EMPHASIS, nNotLord)
+    nRuns = CountStyleRuns(oDoc, STYLE_DIVINE_NAME, nNotLord, True) + CountStyleRuns(oDoc, STYLE_DIVINE_NAME_EMPHASIS, nNotLord, True)
     CountDivineNamePlaceMismatches = nProblems + nPending + Abs(nRuns - nDone) + nNotLord
     Exit Function
 PROC_ERR:

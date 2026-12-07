@@ -72,7 +72,8 @@ If WScript.Arguments.Count < 4 Then
   WScript.Echo "usage: cscript //nologo run-and-save.vbs <copy.docm> <modules.bas;more.cls> <Module.Function;...> <result.txt>"
   WScript.Quit 1
 End If
-If LCase(Left(WScript.Arguments(0), Len(SAFE_ROOT))) <> SAFE_ROOT Then
+' Forward slashes are accepted (C:/adaept/aeTest/...): the guard compares the path with / turned into \ (2026-12-06).
+If LCase(Left(Replace(WScript.Arguments(0), "/", "\"), Len(SAFE_ROOT))) <> SAFE_ROOT Then
   WScript.Echo "refused: the copy must be under C:\adaept\aeTest\ (" & WScript.Arguments(0) & ")"
   WScript.Quit 1
 End If

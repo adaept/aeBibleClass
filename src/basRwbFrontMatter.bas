@@ -11,7 +11,8 @@ Option Compare Text
 ' pages can be centred vertically with Word's own Page Setup > Layout > Vertical alignment, no page numbers on these pages.
 ' The text comes from "RWB Introduction.docx" (accepted by the owner, no tracked changes), converted to frontmatter\rwb-front-matter.txt:
 '   @section<TAB>center|top       starts a section (a Next Page break between sections) with that vertical alignment
-'   STYLE<TAB>text                one paragraph; {i}...{/i} inside the text = character style RWBFrontItalic;
+'   STYLE<TAB>text                one paragraph; {i}...{/i} inside the text = character style RWBFrontItalic; {dn}...{/dn} = the
+'                                 divine name, character style DivineName (K-12, 2026-12-06: "Lord" for YHWH, printed L + small ORD);
 '                                 {justify} at the start of the text = direct justified alignment of that paragraph (the CC0 paragraph,
 '                                 as the owner set it in the docm on 2026-11-11)
 '   @pagebreak                    the NEXT paragraph starts a new page: a direct "page break before" on that paragraph only (the styles keep
@@ -66,7 +67,7 @@ Public Const STYLE_BACK_HEADING As String = "RWBBackHeading"
 Public Const STYLE_BACK_BODY As String = "RWBBackBody"
 
 ' Which version of this module is loaded (changes with every edit; printed by DescribeFrontMatterStyles).
-Public Const FRONT_MATTER_VERSION As String = "2026-12-01 m (back matter: RWBBackHeading, RWBBackBody, InsertBackMatter)"
+Public Const FRONT_MATTER_VERSION As String = "2026-12-06 n (K-12: {dn} divine-name spans in the text files; Test 105 compares them; ApplyBackMatterDivineNames)"
 Private Const LAST_BOOK_HEADING As String = "REVELATION"   ' the back matter follows the section of this Heading 1
 Private Const BACK_TEXT_FOLDER As String = "frontmatter"      ' Test 105: the approved back-matter text, beside the document
 Private Const BACK_TEXT_FILE As String = "rwb-back-matter.txt"
@@ -81,6 +82,9 @@ Private Const ALIGN_RIGHT As Long = 2
 Private Const ALIGN_JUSTIFY As Long = 3
 Private Const MARK_ITALIC_OPEN As String = "{i}"
 Private Const MARK_ITALIC_CLOSE As String = "{/i}"
+Private Const MARK_DN_OPEN As String = "{dn}"          ' K-12: the divine name (character style DivineName)
+Private Const MARK_DN_CLOSE As String = "{/dn}"
+Private Const SPAN_KIND_DN As String = "d:"           ' a divine-name span in a span list ("d:start-end;"); italic spans have no prefix
 Private Const MARK_JUSTIFY As String = "{justify}"
 Private Const DIRECTIVE_SECTION As String = "@section"
 Private Const DIRECTIVE_PAGEBREAK As String = "@pagebreak"
@@ -457,7 +461,10 @@ Private Function ParseFrontText(ByVal sTextFile As String, ByRef aSectionAlign()
     Dim vLines As Variant
     Dim aStarts(0 To MAX_ITALIC_SPANS - 1) As Long
     Dim aEnds(0 To MAX_ITALIC_SPANS - 1) As Long
+    Dim aIsDn(0 To MAX_ITALIC_SPANS - 1) As Boolean
     Dim nSpans As Long
+    Dim sItalic As String
+    Dim sDn As String
     Dim i As Long
     Dim k As Long
     Dim sStyle As String
@@ -529,11 +536,18 @@ Private Function ParseFrontText(ByVal sTextFile As String, ByRef aSectionAlign()
             aStyle(nParas) = sStyle
             ' The owner's hand-set optional hyphens are U+00AD in the text file; Word stores an optional hyphen as Chr(31) in a range's text (the docx
             ' element is w:softHyphen). The export keeps them in the front matter (Pass4b skips the front sections, 2026-11-12).
-            aPlain(nParas) = Replace(StripItalicMarkers(sText, aStarts, aEnds, nSpans), ChrW(173), Chr$(31))
-            aSpans(nParas) = ""
+            aPlain(nParas) = Replace(StripSpanMarkers(sText, aStarts, aEnds, aIsDn, nSpans), ChrW(173), Chr$(31))
+            ' the span list: the italic spans, then the divine-name spans with the prefix d: (the order of SpansOf)
+            sItalic = ""
+            sDn = ""
             For k = 0 To nSpans - 1
-                aSpans(nParas) = aSpans(nParas) & aStarts(k) & "-" & aEnds(k) & ";"
+                If aIsDn(k) Then
+                    sDn = sDn & SPAN_KIND_DN & aStarts(k) & "-" & aEnds(k) & ";"
+                Else
+                    sItalic = sItalic & aStarts(k) & "-" & aEnds(k) & ";"
+                End If
             Next k
+            aSpans(nParas) = sItalic & sDn
             aSectionOf(nParas) = nSections
             aBreak(nParas) = bBreakNext
             bBreakNext = False
@@ -962,15 +976,28 @@ PROC_FAIL:
     InsertForeword = -1
 End Function
 
-' Applies RWBFrontItalic to the "start-end;" spans (offsets within the paragraph that starts at lParaStart).
-Private Sub ApplyItalicSpans(ByVal oDoc As Word.Document, ByVal lParaStart As Long, ByVal sSpans As String)
+' Applies the spans of a span list (offsets within the paragraph that starts at lParaStart): "start-end;" = RWBFrontItalic,
+' "d:start-end;" = DivineName (K-12). bDnOnly: only the divine-name spans (ApplyBackMatterDivineNames).
+Private Sub ApplyItalicSpans(ByVal oDoc As Word.Document, ByVal lParaStart As Long, ByVal sSpans As String, _
+                             Optional ByVal bDnOnly As Boolean = False)
     Dim vSpan As Variant
     Dim vPair As Variant
+    Dim sSpan As String
+    Dim sStyle As String
 
     For Each vSpan In Split(sSpans, ";")
-        If Len(vSpan) > 0 Then
-            vPair = Split(vSpan, "-")
-            oDoc.Range(lParaStart + CLng(vPair(0)), lParaStart + CLng(vPair(1))).Style = oDoc.Styles(STYLE_FRONT_ITALIC)
+        sSpan = vSpan
+        If Len(sSpan) > 0 Then
+            If Left$(sSpan, Len(SPAN_KIND_DN)) = SPAN_KIND_DN Then
+                sSpan = Mid$(sSpan, Len(SPAN_KIND_DN) + 1)
+                sStyle = STYLE_DIVINE_NAME
+            Else
+                sStyle = STYLE_FRONT_ITALIC
+            End If
+            If Not bDnOnly Or sStyle = STYLE_DIVINE_NAME Then
+                vPair = Split(sSpan, "-")
+                oDoc.Range(lParaStart + CLng(vPair(0)), lParaStart + CLng(vPair(1))).Style = oDoc.Styles(sStyle)
+            End If
         End If
     Next vSpan
 End Sub
@@ -1157,30 +1184,48 @@ Private Function IsFrontMatterParagraphStyle(ByVal sName As String) As Boolean
     Next i
 End Function
 
-' The text without the {i}...{/i} markers; aStarts/aEnds receive the 0-based [start, end) offsets of each italic span in the plain text.
-Private Function StripItalicMarkers(ByVal sText As String, ByRef aStarts() As Long, ByRef aEnds() As Long, ByRef nSpans As Long) As String
+' The text without the {i}...{/i} and {dn}...{/dn} markers; aStarts/aEnds receive the 0-based [start, end) offsets of each span in the
+' plain text, aIsDn whether it is a divine-name span. Spans may not nest. Soft hyphens (U+00AD) count as one character, as in Word.
+Private Function StripSpanMarkers(ByVal sText As String, ByRef aStarts() As Long, ByRef aEnds() As Long, ByRef aIsDn() As Boolean, _
+                                  ByRef nSpans As Long) As String
     Dim sPlain As String
+    Dim lItalic As Long
+    Dim lDn As Long
     Dim lOpen As Long
     Dim lClose As Long
+    Dim sOpen As String
+    Dim sClose As String
+    Dim bDn As Boolean
 
     nSpans = 0
     Do
-        lOpen = InStr(1, sText, MARK_ITALIC_OPEN, vbBinaryCompare)
-        If lOpen = 0 Then
+        lItalic = InStr(1, sText, MARK_ITALIC_OPEN, vbBinaryCompare)
+        lDn = InStr(1, sText, MARK_DN_OPEN, vbBinaryCompare)
+        If lItalic = 0 And lDn = 0 Then
             sPlain = sPlain & sText
             Exit Do
         End If
-        lClose = InStr(lOpen + Len(MARK_ITALIC_OPEN), sText, MARK_ITALIC_CLOSE, vbBinaryCompare)
-        If lClose = 0 Then Err.Raise vbObjectError + 1, "StripItalicMarkers", "an " & MARK_ITALIC_OPEN & " has no " & MARK_ITALIC_CLOSE
-        If nSpans >= MAX_ITALIC_SPANS Then Err.Raise vbObjectError + 2, "StripItalicMarkers", "more than " & MAX_ITALIC_SPANS & " italic spans in one paragraph"
+        bDn = (lDn > 0 And (lItalic = 0 Or lDn < lItalic))
+        If bDn Then
+            lOpen = lDn: sOpen = MARK_DN_OPEN: sClose = MARK_DN_CLOSE
+        Else
+            lOpen = lItalic: sOpen = MARK_ITALIC_OPEN: sClose = MARK_ITALIC_CLOSE
+        End If
+        lClose = InStr(lOpen + Len(sOpen), sText, sClose, vbBinaryCompare)
+        If lClose = 0 Then Err.Raise vbObjectError + 1, "StripSpanMarkers", "a " & sOpen & " has no " & sClose
+        If InStr(1, Mid$(sText, lOpen + Len(sOpen), lClose - lOpen - Len(sOpen)), "{", vbBinaryCompare) > 0 Then
+            Err.Raise vbObjectError + 3, "StripSpanMarkers", "a marker inside " & sOpen & "..." & sClose & " (spans may not nest)"
+        End If
+        If nSpans >= MAX_ITALIC_SPANS Then Err.Raise vbObjectError + 2, "StripSpanMarkers", "more than " & MAX_ITALIC_SPANS & " spans in one paragraph"
         sPlain = sPlain & Left$(sText, lOpen - 1)
         aStarts(nSpans) = Len(sPlain)
-        sPlain = sPlain & Mid$(sText, lOpen + Len(MARK_ITALIC_OPEN), lClose - lOpen - Len(MARK_ITALIC_OPEN))
+        sPlain = sPlain & Mid$(sText, lOpen + Len(sOpen), lClose - lOpen - Len(sOpen))
         aEnds(nSpans) = Len(sPlain)
+        aIsDn(nSpans) = bDn
         nSpans = nSpans + 1
-        sText = Mid$(sText, lClose + Len(MARK_ITALIC_CLOSE))
+        sText = Mid$(sText, lClose + Len(sClose))
     Loop
-    StripItalicMarkers = sPlain
+    StripSpanMarkers = sPlain
 End Function
 
 Private Function ReadUtf8Text(ByVal sPath As String) As String
@@ -1405,6 +1450,100 @@ PROC_ERR:
     Debug.Print "ListBackMatterMismatches: " & Err.Number & " " & Err.Description
 End Sub
 
+' K-12 (2026-12-06): gives the divine-name spans ({dn}...{/dn}) of the back-matter text file the character style DivineName in the
+' document. Checks first that every back-matter paragraph has the file's style and text (optional hyphens included) and refuses, changing
+' nothing, when one differs. Spans that already carry DivineName are left as they are. Returns the number of spans styled now (0 on a
+' second run), -1 = refused or failed (FrontMatterLastError). Run CountBackMatterMismatches (Test 105) afterwards: expected 0.
+Public Function ApplyBackMatterDivineNames(Optional ByVal sDocName As String = "", Optional ByVal sTextFile As String = "") As Long
+    Dim oDoc As Word.Document
+    Dim aSectionAlign() As Long
+    Dim aStyle() As String
+    Dim aPlain() As String
+    Dim aSpans() As String
+    Dim aSectionOf() As Long
+    Dim aJustify() As Boolean
+    Dim aBreak() As Boolean
+    Dim nParas As Long
+    Dim nSections As Long
+    Dim oFirst As Word.Range
+    Dim oPara As Word.Paragraph
+    Dim colBack As Collection
+    Dim sText As String
+    Dim nAt As Long
+    Dim nStyled As Long
+    Dim nLenBefore As Long
+
+    On Error GoTo PROC_ERR
+    m_LastError = ""
+    Set oDoc = ResolveDoc(sDocName)
+    If FindStyle(oDoc, STYLE_DIVINE_NAME) Is Nothing Then m_LastError = "ApplyBackMatterDivineNames: the style " & STYLE_DIVINE_NAME & " is missing.": GoTo PROC_FAIL
+    If oDoc.TrackRevisions Then m_LastError = "ApplyBackMatterDivineNames: Track Changes is on; nothing changed.": GoTo PROC_FAIL
+    If Len(sTextFile) = 0 Then sTextFile = oDoc.Path & Application.PathSeparator & BACK_TEXT_FOLDER & Application.PathSeparator & BACK_TEXT_FILE
+    If Not ParseFrontText(sTextFile, aSectionAlign, aStyle, aPlain, aSpans, aSectionOf, aJustify, aBreak, nParas, nSections, True) Then GoTo PROC_FAIL
+    Set oFirst = FirstBackMatterRange(oDoc)
+    If oFirst Is Nothing Then m_LastError = "ApplyBackMatterDivineNames: the document has no back matter.": GoTo PROC_FAIL
+
+    ' 1. every back-matter paragraph must be the file's paragraph (style and text); nothing is changed otherwise
+    Set colBack = New Collection
+    For Each oPara In oFirst.Sections(1).Range.Paragraphs
+        If IsBackMatterParagraphStyle(oPara.Style.NameLocal) Then colBack.Add oPara
+    Next oPara
+    If colBack.Count <> nParas Then
+        m_LastError = "ApplyBackMatterDivineNames: the document has " & colBack.Count & " back-matter paragraph(s), the file " & nParas & "; nothing changed."
+        GoTo PROC_FAIL
+    End If
+    For nAt = 0 To nParas - 1
+        Set oPara = colBack(nAt + 1)
+        sText = oPara.Range.Text
+        If Right$(sText, 1) = vbCr Then sText = Left$(sText, Len(sText) - 1)
+        If StrComp(oPara.Style.NameLocal, aStyle(nAt), vbTextCompare) <> 0 Or StrComp(sText, aPlain(nAt), vbBinaryCompare) <> 0 Then
+            m_LastError = "ApplyBackMatterDivineNames: paragraph " & (nAt + 1) & " differs from the file (style or text); nothing changed. " & _
+                          "Run ListBackMatterMismatches."
+            GoTo PROC_FAIL
+        End If
+    Next nAt
+
+    ' 2. the divine-name spans
+    nLenBefore = Len(oDoc.Content.Text)
+    For nAt = 0 To nParas - 1
+        Set oPara = colBack(nAt + 1)
+        nStyled = nStyled + CountSpansToStyle(oDoc, oPara.Range.Start, aSpans(nAt))
+        ApplyItalicSpans oDoc, oPara.Range.Start, aSpans(nAt), True
+    Next nAt
+    If Len(oDoc.Content.Text) <> nLenBefore Then
+        m_LastError = "ApplyBackMatterDivineNames: the document text length changed (" & nLenBefore & " -> " & Len(oDoc.Content.Text) & "). Do not save."
+        GoTo PROC_FAIL
+    End If
+    Debug.Print "ApplyBackMatterDivineNames: " & nStyled & " divine-name span(s) styled now; text length unchanged (" & nLenBefore & ")."
+    ApplyBackMatterDivineNames = nStyled
+    Exit Function
+PROC_ERR:
+    m_LastError = "ApplyBackMatterDivineNames: " & Err.Number & " " & Err.Description
+PROC_FAIL:
+    Debug.Print m_LastError
+    ApplyBackMatterDivineNames = -1
+End Function
+
+' The divine-name spans ("d:start-end;") of a span list that do not yet carry DivineName.
+Private Function CountSpansToStyle(ByVal oDoc As Word.Document, ByVal lParaStart As Long, ByVal sSpans As String) As Long
+    Dim vSpan As Variant
+    Dim vPair As Variant
+    Dim sSpan As String
+    Dim sHas As String
+
+    For Each vSpan In Split(sSpans, ";")
+        sSpan = vSpan
+        If Left$(sSpan, Len(SPAN_KIND_DN)) = SPAN_KIND_DN Then
+            vPair = Split(Mid$(sSpan, Len(SPAN_KIND_DN) + 1), "-")
+            sHas = ""
+            On Error Resume Next
+            sHas = oDoc.Range(lParaStart + CLng(vPair(0)), lParaStart + CLng(vPair(1))).CharacterStyle.NameLocal
+            On Error GoTo 0
+            If sHas <> STYLE_DIVINE_NAME Then CountSpansToStyle = CountSpansToStyle + 1
+        End If
+    Next vSpan
+End Function
+
 Private Function BackMatterMismatches(ByVal oDoc As Word.Document, ByVal sTextFile As String, ByVal bList As Boolean) As Long
     Dim aSectionAlign() As Long
     Dim aStyle() As String
@@ -1468,7 +1607,7 @@ Private Function BackParagraphMismatches(ByVal oBack As Word.Section, ByRef aSty
     BackParagraphMismatches = nHits
 End Function
 
-' Style, text and italic spans of one paragraph (each difference counts once).
+' Style, text and character spans (italic, divine name) of one paragraph (each difference counts once).
 Private Function OneBackParagraphMismatches(ByVal oPara As Word.Paragraph, ByVal sName As String, ByVal sText As String, _
         ByVal sWantStyle As String, ByVal sWantText As String, ByVal sWantSpans As String, ByVal nNumber As Long, ByVal bList As Boolean) As Long
     Dim sSpans As String
@@ -1482,10 +1621,10 @@ Private Function OneBackParagraphMismatches(ByVal oPara As Word.Paragraph, ByVal
         nHits = nHits + 1
         If bList Then Debug.Print "paragraph " & nNumber & " | text differs | docm: " & Left$(sText, 60) & " | file: " & Left$(sWantText, 60)
     End If
-    sSpans = ItalicSpansOf(oPara)
+    sSpans = SpansOf(oPara)
     If sSpans <> sWantSpans Then
         nHits = nHits + 1
-        If bList Then Debug.Print "paragraph " & nNumber & " | italic spans " & sSpans & ", the file has " & sWantSpans
+        If bList Then Debug.Print "paragraph " & nNumber & " | spans (italic, d: divine name) " & sSpans & ", the file has " & sWantSpans
     End If
     OneBackParagraphMismatches = nHits
 End Function
@@ -1496,8 +1635,15 @@ Private Function IsBackCarrier(ByVal oPara As Word.Paragraph, ByVal sName As Str
     IsBackCarrier = (Len(Replace(sText, Chr$(12), "")) = 0)
 End Function
 
-' The RWBFrontItalic spans of a paragraph as start-end; offsets within it, the form ParseFrontText gives (ApplyItalicSpans reads it).
-Private Function ItalicSpansOf(ByVal oPara As Word.Paragraph) As String
+' The character spans of a paragraph in the form ParseFrontText gives: the RWBFrontItalic spans as "start-end;", then the DivineName
+' spans as "d:start-end;" (offsets within the paragraph).
+Private Function SpansOf(ByVal oPara As Word.Paragraph) As String
+    SpansOf = StyleSpansOf(oPara, STYLE_FRONT_ITALIC, "")
+    If Not FindStyle(oPara.Range.Document, STYLE_DIVINE_NAME) Is Nothing Then SpansOf = SpansOf & StyleSpansOf(oPara, STYLE_DIVINE_NAME, SPAN_KIND_DN)
+End Function
+
+' The spans of one character style in a paragraph as prefix + start-end; (offsets within the paragraph).
+Private Function StyleSpansOf(ByVal oPara As Word.Paragraph, ByVal sStyle As String, ByVal sPrefix As String) As String
     Dim oRng As Word.Range
     Dim lStart As Long
     Dim lEnd As Long
@@ -1510,18 +1656,18 @@ Private Function ItalicSpansOf(ByVal oPara As Word.Paragraph) As String
     With oRng.Find
         .ClearFormatting
         .Text = ""
-        .Style = oPara.Range.Document.Styles(STYLE_FRONT_ITALIC)
+        .Style = oPara.Range.Document.Styles(sStyle)
         .Format = True
         .Forward = True
         .Wrap = wdFindStop
         Do While .Execute And nGuard < MAX_ITALIC_SPANS
             If oRng.Start >= lEnd Then Exit Do
-            sOut = sOut & (oRng.Start - lStart) & "-" & (IIf(oRng.End > lEnd, lEnd, oRng.End) - lStart) & ";"
+            sOut = sOut & sPrefix & (oRng.Start - lStart) & "-" & (IIf(oRng.End > lEnd, lEnd, oRng.End) - lStart) & ";"
             nGuard = nGuard + 1
             oRng.SetRange oRng.End, lEnd
         Loop
     End With
-    ItalicSpansOf = sOut
+    StyleSpansOf = sOut
 End Function
 
 ' Where the section is, its header, and back-matter paragraphs outside it.
