@@ -15,6 +15,8 @@ new export. Checks:
      runs merge on save):
        EmphasisBlack -> 0, EmphasisRed -> 0,
        WordsofJesus_after == WordsofJesus_before + EmphasisRed_before,
+       DivineNameEmphasis -> 0,
+       DivineName_after == DivineName_before + DivineNameEmphasis_before (K-12, 2026-12-06),
        every other character style unchanged.
 
   4. Optional (--verse-align left|both|center|right): the VerseText style
@@ -213,7 +215,14 @@ def main(argv):
     if n_chars.get('WordsofJesus', 0) != want:
         failures.append('WordsofJesus covers %d chars, expected %d'
                         % (n_chars.get('WordsofJesus', 0), want))
-    others = (set(b_chars) | set(n_chars)) - {'EmphasisBlack', 'EmphasisRed', 'WordsofJesus'}
+    # K-12 (owner Q&A 2026-12-06): Pass 4c converts DivineNameEmphasis (LORD inside the Study Bible emphasis) to DivineName; the
+    # divine name keeps its small capitals, only the bold of the emphasis goes.
+    if n_chars.get('DivineNameEmphasis', 0) != 0:
+        failures.append('DivineNameEmphasis still covers %d chars, expected 0' % n_chars['DivineNameEmphasis'])
+    want_dn = b_chars.get('DivineName', 0) + b_chars.get('DivineNameEmphasis', 0)
+    if n_chars.get('DivineName', 0) != want_dn:
+        failures.append('DivineName covers %d chars, expected %d' % (n_chars.get('DivineName', 0), want_dn))
+    others = (set(b_chars) | set(n_chars)) - {'EmphasisBlack', 'EmphasisRed', 'WordsofJesus', 'DivineName', 'DivineNameEmphasis'}
     for sid in sorted(others):
         if b_chars.get(sid, 0) != n_chars.get(sid, 0):
             failures.append('%s changed: %d -> %d chars'
@@ -255,7 +264,7 @@ def main(argv):
         for f in failures:
             print('FAIL', f)
         return 1
-    print('PASS: only EmphasisBlack/EmphasisRed changed; all else identical.')
+    print('PASS: only EmphasisBlack/EmphasisRed/DivineNameEmphasis changed; all else identical.')
     return 0
 
 
