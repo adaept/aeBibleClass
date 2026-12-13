@@ -360,7 +360,12 @@ Private Sub Expected1BasedArray()
     ' appendix paragraph 'A complete list of these quotations is planned for a later edition.'); Test 102 7553 to 7556 (main 7512 to
     ' 7515: three soft hyphens the owner set by hand, in the Foreword 'It is recognized...' paragraph, 'belong-ing' in the appendix
     ' introduction and 'com-plete' in its New Testament paragraph; footnotes still 41). Docm 70290f7d, run 20261206-223951.
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 8, 1, 0, 0, 0, 0, 1, 33877, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7556, 0, 0, 0, 0, 0, 0)
+    ' Tests 9, 16 and 102 moved 2026-12-12 (owner-approved, the docm decides) by the owner's front-matter edits of 2026-12-11 (docm
+    ' 31578b48; frontmatter/rwb-front-matter.txt): the CC0 dedication and the ISBN placeholder line removed from the copyright page.
+    ' Test 9 8 to 7 (the '. (' before the CC0 licence URL, added 2026-11-12, is gone); Test 16 33877 to 33875 (-2 paragraphs);
+    ' Test 102 7556 to 7554 (main 7515 to 7513: the hand-set soft hyphens 'mod-ify' and 'app-reciated' of the CC0 paragraph; footnotes
+    ' still 41). Docm 2fed1116, run 20261212-191326 (105 of 108, these three only).
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 7, 1, 0, 0, 0, 0, 1, 33875, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7554, 0, 0, 0, 0, 0, 0)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -6261,7 +6266,7 @@ Private Function CountSoftHyphens() As Long
     Dim noteCount As Long
     mainCount = OccurrencesOf(StoryTextOf(wdMainTextStory), Chr(31))
     noteCount = OccurrencesOf(StoryTextOf(wdFootnotesStory), Chr(31))
-    m_softHyphenSplit = "main " & mainCount & " (baseline 7515), footnotes " & noteCount & " (baseline 41)"
+    m_softHyphenSplit = "main " & mainCount & " (baseline 7513), footnotes " & noteCount & " (baseline 41)"
     CountSoftHyphens = mainCount + noteCount
 PROC_EXIT:
     Exit Function

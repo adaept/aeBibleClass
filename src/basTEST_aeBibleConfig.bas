@@ -401,7 +401,7 @@ Public Sub RUN_TAXONOMY_STYLES()
     AuditOneStyle "CenterSubText", "Liberation Serif", 12, 1, 0, 0, 12, 12, 12, 0, 0, ""
 
     ' RWB front matter (RT-22a, 2026-11-11): specification in basRwbFrontMatter (prescriptive, new styles)
-    AuditOneStyle "RWBFrontTitle", "Liberation Serif", 36, 1, 0, 0, 12, 0, 12, 0, 0, ""
+    AuditOneStyle "RWBFrontTitle", "Liberation Serif", 33, 1, 0, 0, 12, 0, 12, 0, 0, ""
     AuditOneStyle "RWBFrontEpigraph", "Liberation Serif", 12, 1, 0, 0, 12, 12, 30, 0, 0, ""
     AuditOneStyle "RWBFrontHeading", "Liberation Serif", 22, 1, 0, 0, 12, 72, 12, 0, 0, ""
     AuditOneStyle "RWBFrontBody", "Liberation Serif", 12, 3, 0, 0, 12, 0, 12, 0, 0, ""

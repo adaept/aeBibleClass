@@ -126,7 +126,7 @@ End Function
 ' has a gap of 72 points (one inch) above it: the Introduction runs over several pages, so it is not centred, it just starts lower.
 Private Function SpecFor(ByVal sStyle As String) As Variant
     Select Case sStyle
-        Case STYLE_FRONT_TITLE:     SpecFor = Array(36, ALIGN_CENTER, 0, 12, False, False, STYLE_FRONT_EPIGRAPH)
+        Case STYLE_FRONT_TITLE:     SpecFor = Array(33, ALIGN_CENTER, 0, 12, False, False, STYLE_FRONT_EPIGRAPH)
         Case STYLE_FRONT_EPIGRAPH:  SpecFor = Array(12, ALIGN_CENTER, 12, 30, False, False, STYLE_FRONT_HEADING)
         Case STYLE_FRONT_HEADING:   SpecFor = Array(22, ALIGN_CENTER, 72, 12, False, False, STYLE_FRONT_BODY)
         Case STYLE_FRONT_BODY:      SpecFor = Array(12, ALIGN_JUSTIFY, 0, 12, False, False, STYLE_FRONT_BODY)
