@@ -233,7 +233,7 @@ Public Sub ExportScriptureOnlyDocx(Optional ByVal sourcePath As String, _
         GoTo PROC_EXIT
     End If
     If workingPath = "" Then workingPath = outFolder & "RadiantWordBible_work.docm"
-    If destPath = "" Then destPath = outFolder & "RadiantWordBible.docx"
+    If destPath = "" Then destPath = outFolder & "RadiantWordBible-en-US.docx" ' FU-159: every language-specific name carries its tag
     ExportLog "---- RadiantWordBible export " & Format(Now, "yyyy-mm-dd hh:nn:ss") & _
         " | ExportVersion " & oSettings("ExportVersion") & " ----"
     Dim sKey As Variant

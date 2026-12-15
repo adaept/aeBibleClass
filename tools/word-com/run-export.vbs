@@ -4,7 +4,7 @@
 '
 ' Imports every module of <src folder> into a scratch document (as compile-check.vbs does), then runs
 ' ExportScriptureOnlyDocx with <source.docm>. The export derives every path from the folder of <source.docm>: the working copy
-' (RadiantWordBible_work.docm), the result (RadiantWordBible.docx), the report folder rpt\ and the python steps py\strip_ribbon.py and
+' (RadiantWordBible_work.docm), the result (RadiantWordBible-en-US.docx, FU-159), the report folder rpt\ and the python steps py\strip_ribbon.py and
 ' py\verify_char_style_change.py. So put the source copy in its OWN new folder under C:\adaept\aeTest\ together with a py\ folder
 ' (those two scripts) and an empty rpt\ folder; the baseline docx (Bible\v0.0.RadiantWordBible.docx) is optional, its check is skipped
 ' and logged when absent. Never point this at the real docm. A run takes minutes (Run blocks until the export ends): start it in

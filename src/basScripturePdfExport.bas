@@ -19,10 +19,11 @@ Option Explicit
 ' The PDF of a Radiant Word Bible release, made from the FINISHED scripture-only .docx (the file that the export
 ' ExportScriptureOnlyDocx made and the Node steps rwb.fontsubset and rwb.fonts finished), never from the dev .docm:
 '
-'     rwb.pdf         screen: Word's "Minimum size (publishing online)" quality (OptimizeFor on screen)
+'     RadiantWordBible-<tag>.pdf   screen: Word's "Minimum size (publishing online)" quality (OptimizeFor on screen); the
+'                                  docx name with .pdf (FU-160; rwb.pdf before 2026-12-14)
 '
 ' ONE PDF (RT-154, owner 2026-11-30; decision of 2026-11-21): the print-quality PDF this module also wrote (rwb-print.pdf) differed
-' from rwb.pdf only in its creation date, modification date and file id (FU-43, FU-136), and a print version is the printer's, not a
+' from the screen PDF only in its creation date, modification date and file id (FU-43, FU-136), and a print version is the printer's, not a
 ' deliverable. It carries heading bookmarks (the navigation pane of a PDF reader), document structure tags (tagged PDF) and the document
 ' properties. Fonts are embedded in the PDF by Word (the three free families only: the run stops first if one is not installed,
 ' RT-35). A PDF is NOT reproducible byte for byte (creation date and file id differ on every export): the manifest records its
@@ -32,12 +33,11 @@ Option Explicit
 ' report rpt\ScripturePdfExport.txt (beside the docx, or in the PDF folder when it has no rpt folder).
 '
 ' Entry point (Immediate window, one statement):
-'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx"            the PDF next to the docx
-'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible.docx", "C:\adaept\aeTest\x\pdf"    the PDF in that folder
+'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible-en-US.docx"            the PDF next to the docx
+'     ExportScripturePdf "C:\adaept\aeTest\x\RadiantWordBible-en-US.docx", "C:\adaept\aeTest\x\pdf"    the PDF in that folder
 ' Run it on a COPY under C:\adaept\aeTest\ first (tools\word-com\run-pdf.vbs does that in a hidden Word). About 100 seconds.
 ' ==========================================================================
 
-Private Const SCREEN_PDF_NAME As String = "rwb.pdf"
 Private Const REPORT_NAME As String = "ScripturePdfExport.txt"
 Private Const EXPORT_FORMAT_PDF As Long = 17
 Private Const OPTIMIZE_FOR_SCREEN As Long = 1
@@ -139,7 +139,7 @@ Public Sub ExportScripturePdf(ByVal docxPath As String, Optional ByVal pdfFolder
         GoTo PROC_CLOSE
     End If
 
-    If Not ExportOnePdf(oDoc, pdfFolder & "\" & SCREEN_PDF_NAME, OPTIMIZE_FOR_SCREEN, "Pass1_ScreenPdf") Then m_issues = m_issues + 1
+    If Not ExportOnePdf(oDoc, pdfFolder & "\" & ScreenPdfNameFor(docxPath), OPTIMIZE_FOR_SCREEN, "Pass1_ScreenPdf") Then m_issues = m_issues + 1
 
 PROC_CLOSE:
     oDoc.Close SaveChanges:=wdDoNotSaveChanges
@@ -161,3 +161,12 @@ PROC_ERR:
     If Not oDoc Is Nothing Then oDoc.Close SaveChanges:=wdDoNotSaveChanges
     Resume PROC_EXIT
 End Sub
+
+' FU-160 (i18n Naming Standard, owner 2026-12-14): the PDF is named after its docx, so it carries the docx's language tag:
+' RadiantWordBible-en-US.docx gives RadiantWordBible-en-US.pdf, RadiantWordBible-en-GB.docx gives RadiantWordBible-en-GB.pdf
+' (before FU-160 every language wrote rwb.pdf).
+Private Function ScreenPdfNameFor(ByVal docxPath As String) As String
+    Dim docxFile As String
+    docxFile = Mid$(docxPath, InStrRev(docxPath, Application.PathSeparator) + 1)
+    ScreenPdfNameFor = Left$(docxFile, Len(docxFile) - Len(".docx")) & ".pdf"
+End Function
