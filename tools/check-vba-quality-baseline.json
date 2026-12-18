@@ -1,0 +1,296 @@
+{
+  "about": "R1217-8 (2026-12-17): the most faults of each kind each VBA module may have, counted with tools/check-vba-quality.mjs. Counts only come down (--update); a module not listed must have none.",
+  "counts": {
+    "aeRibbon/src/aeBibleCitationClass.cls": {
+      "columns": 1,
+      "length": 3,
+      "resumeNext": 1,
+      "msgbox": 2,
+      "names": 5
+    },
+    "aeRibbon/src/aeRibbonClass.cls": {
+      "columns": 2,
+      "length": 8,
+      "resumeNext": 1,
+      "msgbox": 19,
+      "names": 12
+    },
+    "aeRibbon/src/basBibleRibbonSetup.bas": {
+      "msgbox": 3
+    },
+    "aeRibbon/src/basImportWordRibbonGitFiles.bas": {
+      "columns": 5,
+      "length": 3,
+      "resumeNext": 1,
+      "msgbox": 13,
+      "paths": 1,
+      "names": 3
+    },
+    "aeRibbon/src/basSBL_VerseCountsGenerator.bas": {
+      "columns": 23,
+      "length": 1,
+      "msgbox": 2,
+      "names": 3
+    },
+    "aeRibbon/src/basUIStrings.bas": {
+      "names": 2
+    },
+    "src/ProbeBuiltInHeaderFooter.bas": {
+      "columns": 1,
+      "length": 1,
+      "paths": 1,
+      "names": 9
+    },
+    "src/ThisDocument.cls": {
+      "length": 1,
+      "msgbox": 1
+    },
+    "src/XbasTESTaeBibleClass_SLOW.bas": {
+      "columns": 13,
+      "length": 5,
+      "resumeNext": 1,
+      "msgbox": 13
+    },
+    "src/XbasTESTaeBibleDOCVARIABLE.bas": {
+      "columns": 10,
+      "length": 5,
+      "resumeNext": 3,
+      "msgbox": 20,
+      "names": 2
+    },
+    "src/aeAssertClass.cls": {
+      "msgbox": 2
+    },
+    "src/aeBibleCitationClass.cls": {
+      "columns": 12,
+      "length": 24,
+      "resumeNext": 6,
+      "msgbox": 16,
+      "names": 65
+    },
+    "src/aeBibleClass.cls": {
+      "columns": 296,
+      "length": 46,
+      "resumeNext": 19,
+      "msgbox": 14,
+      "names": 62
+    },
+    "src/aeLoggerClass.cls": {
+      "paths": 1,
+      "names": 3
+    },
+    "src/aeLongProcessClass.cls": {
+      "length": 1,
+      "msgbox": 4,
+      "names": 2
+    },
+    "src/aeRibbonClass.cls": {
+      "columns": 2,
+      "length": 8,
+      "resumeNext": 1,
+      "msgbox": 21,
+      "names": 14
+    },
+    "src/aeUpdateCharStyleClass.cls": {
+      "columns": 1,
+      "msgbox": 1
+    },
+    "src/aeWordGitClass.cls": {
+      "columns": 1,
+      "length": 3,
+      "msgbox": 13,
+      "paths": 1
+    },
+    "src/basAuditDocument.bas": {
+      "columns": 1,
+      "length": 7,
+      "resumeNext": 2,
+      "msgbox": 23,
+      "names": 14
+    },
+    "src/basAuthorStyles.bas": {
+      "length": 5,
+      "resumeNext": 5,
+      "msgbox": 18,
+      "names": 15
+    },
+    "src/basBibleOnlyExport.bas": {
+      "columns": 7,
+      "length": 14,
+      "resumeNext": 14,
+      "paths": 1,
+      "names": 41
+    },
+    "src/basBiblePalette.bas": {
+      "columns": 6,
+      "length": 3,
+      "resumeNext": 6,
+      "msgbox": 6,
+      "names": 26
+    },
+    "src/basBibleRibbonSetup.bas": {
+      "msgbox": 3
+    },
+    "src/basChangeLog_aeBibleClass.bas": {
+      "columns": 21
+    },
+    "src/basDivineNameStyle.bas": {
+      "columns": 9,
+      "length": 4,
+      "resumeNext": 4,
+      "names": 33
+    },
+    "src/basDivineNames.bas": {
+      "columns": 8,
+      "length": 1,
+      "names": 8
+    },
+    "src/basDocmHygiene.bas": {
+      "columns": 16,
+      "length": 4,
+      "resumeNext": 10,
+      "names": 29
+    },
+    "src/basFixDocxRoutines.bas": {
+      "columns": 9,
+      "length": 15,
+      "resumeNext": 15,
+      "msgbox": 48,
+      "names": 3
+    },
+    "src/basFontRunAudit.bas": {
+      "columns": 3,
+      "length": 2,
+      "resumeNext": 6,
+      "names": 15
+    },
+    "src/basFormalVoice.bas": {
+      "columns": 4,
+      "length": 2
+    },
+    "src/basImportWordGitFiles.bas": {
+      "columns": 11,
+      "length": 4,
+      "msgbox": 12
+    },
+    "src/basLongProcess.bas": {
+      "length": 1,
+      "msgbox": 4,
+      "names": 2
+    },
+    "src/basPageLists.bas": {
+      "length": 1
+    },
+    "src/basRWBTextExport.bas": {
+      "columns": 5,
+      "length": 1,
+      "names": 5
+    },
+    "src/basRwbFrontMatter.bas": {
+      "columns": 60,
+      "length": 8,
+      "resumeNext": 7,
+      "names": 58
+    },
+    "src/basSBL_VerseCountsGenerator.bas": {
+      "columns": 25,
+      "length": 3,
+      "msgbox": 4,
+      "names": 6
+    },
+    "src/basScripturePdfExport.bas": {
+      "columns": 1,
+      "length": 1,
+      "resumeNext": 1
+    },
+    "src/basSectionPageSetup.bas": {
+      "columns": 1
+    },
+    "src/basStyleInspector.bas": {
+      "length": 11,
+      "resumeNext": 15,
+      "msgbox": 2,
+      "names": 41
+    },
+    "src/basTEST_aeBibleCitationBlock.bas": {
+      "columns": 13,
+      "length": 4,
+      "msgbox": 17,
+      "names": 4
+    },
+    "src/basTEST_aeBibleCitationClass.bas": {
+      "columns": 8,
+      "length": 10,
+      "resumeNext": 2,
+      "msgbox": 7,
+      "names": 10
+    },
+    "src/basTEST_aeBibleClass.bas": {
+      "columns": 2,
+      "length": 1,
+      "msgbox": 9,
+      "paths": 1
+    },
+    "src/basTEST_aeBibleConfig.bas": {
+      "columns": 1,
+      "length": 5,
+      "resumeNext": 6,
+      "msgbox": 2,
+      "names": 21
+    },
+    "src/basTEST_aeBibleFonts.bas": {
+      "columns": 10,
+      "length": 5,
+      "resumeNext": 6,
+      "msgbox": 24,
+      "names": 24
+    },
+    "src/basTEST_aeBibleTools.bas": {
+      "columns": 49,
+      "length": 25,
+      "resumeNext": 7,
+      "msgbox": 75,
+      "paths": 5,
+      "names": 72
+    },
+    "src/basTEST_aeWordGitClass.bas": {
+      "columns": 2,
+      "length": 1,
+      "msgbox": 3
+    },
+    "src/basUIStrings.bas": {
+      "names": 2
+    },
+    "src/basUSFM_Export.bas": {
+      "columns": 1,
+      "length": 5,
+      "msgbox": 6,
+      "names": 17
+    },
+    "src/basVerseStructureAudit.bas": {
+      "columns": 2,
+      "length": 12,
+      "resumeNext": 13,
+      "msgbox": 7,
+      "names": 39
+    },
+    "src/basWordRepairRunner.bas": {
+      "columns": 11,
+      "length": 12,
+      "resumeNext": 21,
+      "msgbox": 29,
+      "paths": 2,
+      "names": 30
+    },
+    "src/basWordSettingsDiagnostic.bas": {
+      "columns": 12,
+      "length": 2,
+      "resumeNext": 4,
+      "msgbox": 15,
+      "names": 12
+    },
+    "src/bas_TODO.bas": {
+      "columns": 15
+    }
+  }
+}

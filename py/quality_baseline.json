@@ -1,0 +1,121 @@
+{
+  "about": "R1217-7 (2026-12-17): the most faults of each kind each py/ tool may have; counted with py/quality_ratchet.py. Counts only come down (--update); a file not listed must have none.",
+  "counts": {
+    "Bible.py": {
+      "numbers": 1
+    },
+    "check_case_clash.py": {
+      "names": 11,
+      "numbers": 2
+    },
+    "check_embedded_fonts.py": {
+      "names": 1
+    },
+    "check_i18n.py": {
+      "names": 2,
+      "numbers": 1
+    },
+    "count_explicit_default_paragraph_font.py": {
+      "names": 3
+    },
+    "docm_front_compare.py": {
+      "columns": 4,
+      "names": 15,
+      "numbers": 1
+    },
+    "docm_front_softhyphens.py": {
+      "columns": 4,
+      "names": 10,
+      "numbers": 2
+    },
+    "docm_front_verify.py": {
+      "columns": 10,
+      "names": 20,
+      "numbers": 5
+    },
+    "docm_inuse_rule.py": {
+      "columns": 1,
+      "names": 15,
+      "numbers": 5
+    },
+    "docm_lang_compare.py": {
+      "columns": 1,
+      "names": 16,
+      "numbers": 6
+    },
+    "docm_paragraph_containers.py": {
+      "columns": 2,
+      "names": 9,
+      "numbers": 1
+    },
+    "docm_rpr_signatures.py": {
+      "columns": 2,
+      "names": 13,
+      "numbers": 2
+    },
+    "docm_show_paragraphs.py": {
+      "columns": 1,
+      "names": 6,
+      "numbers": 2
+    },
+    "docm_stray_runs.py": {
+      "columns": 2,
+      "names": 9,
+      "numbers": 4
+    },
+    "docm_style_compare.py": {
+      "columns": 1,
+      "names": 10,
+      "numbers": 6
+    },
+    "docm_text_compare.py": {
+      "columns": 2,
+      "names": 3,
+      "numbers": 1
+    },
+    "docm_text_diff.py": {
+      "columns": 1,
+      "names": 8,
+      "numbers": 5
+    },
+    "fix_abc.py": {
+      "names": 2
+    },
+    "fix_times_font.py": {
+      "length": 1,
+      "names": 2,
+      "numbers": 1
+    },
+    "inject_ribbon.py": {
+      "length": 1
+    },
+    "js_port_parity.py": {
+      "length": 2,
+      "names": 45,
+      "numbers": 4
+    },
+    "normalize_vba.py": {
+      "columns": 8,
+      "names": 8,
+      "numbers": 5
+    },
+    "ribbon_export_trim.py": {
+      "length": 2,
+      "names": 31
+    },
+    "step4_hints.py": {
+      "names": 4
+    },
+    "verify_char_style_change.py": {
+      "columns": 1,
+      "length": 2,
+      "names": 32,
+      "numbers": 1
+    },
+    "verify_divine_name_styling.py": {
+      "length": 1,
+      "names": 26,
+      "numbers": 6
+    }
+  }
+}
