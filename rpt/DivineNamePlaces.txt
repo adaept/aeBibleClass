@@ -1,0 +1,647 @@
+ApplyDivineNameStyle (after: 645 styled now) | 2026-12-06 06:05:53 | C:\adaept\aeBibleClass\Blank Bible Copy.docm
+list C:\adaept\aeRWB\census\divine-name-lord-edits.tsv | places 645 | books 66 | to do 0 | done 645 | problems 0
+Genesis 22:14 | Lord 1 | done | pos 105871
+Genesis 22:14 | Lord 2 | done | pos 105926
+Genesis 27:20 | Lord 1 | done | pos 128982
+Exodus 3:15 | Lord 1 | done | pos 240136
+Exodus 3:16 | Lord 1 | done | pos 240386
+Exodus 4:5 | Lord 1 | done | pos 242156
+Exodus 6:2 | Lord 1 | done | pos 249207
+Exodus 6:3 | Lord 1 | done | pos 249299
+Exodus 6:6 | Lord 1 | done | pos 249659
+Exodus 6:7 | Lord 1 | done | pos 249943
+Exodus 6:8 | Lord 1 | done | pos 250161
+Exodus 6:29 | Lord 1 | done | pos 252659
+Exodus 8:10 | Lord 1 | done | pos 257757
+Exodus 8:26 | Lord 1 | done | pos 260100
+Exodus 8:27 | Lord 1 | done | pos 260292
+Exodus 8:28 | Lord 1 | done | pos 260400
+Exodus 10:8 | Lord 1 | done | pos 267394
+Exodus 10:16 | Lord 1 | done | pos 268822
+Exodus 10:17 | Lord 1 | done | pos 268918
+Exodus 10:25 | Lord 1 | done | pos 269955
+Exodus 10:26 | Lord 1 | done | pos 270080
+Exodus 15:3 | Lord 1 | done | pos 287984
+Exodus 15:3 | Lord 2 | done | pos 288010
+Exodus 15:26 | Lord 1 | done | pos 290966
+Exodus 16:12 | Lord 1 | done | pos 293346
+Exodus 17:15 | Lord 1 | done | pos 298684
+Exodus 20:2 | Lord 1 | done | pos 306196
+Exodus 20:5 | Lord 1 | done | pos 306577
+Exodus 20:7 | Lord 1 | done | pos 306864
+Exodus 20:10 | Lord 1 | done | pos 307082
+Exodus 20:12 | Lord 1 | done | pos 307533
+Exodus 23:19 | Lord 1 | done | pos 320045
+Exodus 23:25 | Lord 1 | done | pos 320871
+Exodus 29:46 | Lord 1 | done | pos 349640
+Exodus 29:46 | Lord 2 | done | pos 349739
+Exodus 32:11 | Lord 1 | done | pos 358698
+Exodus 34:6 | Lord 1 | done | pos 366612
+Exodus 34:6 | Lord 2 | done | pos 366622
+Exodus 34:26 | Lord 1 | done | pos 369713
+Leviticus 4:22 | Lord 1 | done | pos 408607
+Leviticus 11:44 | Lord 1 | done | pos 440745
+Leviticus 18:2 | Lord 1 | done | pos 473857
+Leviticus 18:4 | Lord 1 | done | pos 474144
+Leviticus 18:30 | Lord 1 | done | pos 477496
+Leviticus 19:2 | Lord 1 | done | pos 477665
+Leviticus 19:3 | Lord 1 | done | pos 477789
+Leviticus 19:4 | Lord 1 | done | pos 477878
+Leviticus 19:10 | Lord 1 | done | pos 478706
+Leviticus 19:25 | Lord 1 | done | pos 480855
+Leviticus 19:31 | Lord 1 | done | pos 481520
+Leviticus 19:34 | Lord 1 | done | pos 481941
+Leviticus 19:36 | Lord 1 | done | pos 482146
+Leviticus 20:7 | Lord 1 | done | pos 483393
+Leviticus 20:24 | Lord 1 | done | pos 486156
+Leviticus 23:22 | Lord 1 | done | pos 497591
+Leviticus 23:28 | Lord 1 | done | pos 498274
+Leviticus 23:40 | Lord 1 | done | pos 500074
+Leviticus 23:43 | Lord 1 | done | pos 500544
+Leviticus 24:22 | Lord 1 | done | pos 503176
+Leviticus 25:17 | Lord 1 | done | pos 505716
+Leviticus 25:38 | Lord 1 | done | pos 508610
+Leviticus 25:55 | Lord 1 | done | pos 511255
+Leviticus 26:1 | Lord 1 | done | pos 511470
+Leviticus 26:13 | Lord 1 | done | pos 512727
+Leviticus 26:44 | Lord 1 | done | pos 517452
+Numbers 10:9 | Lord 1 | done | pos 575714
+Numbers 10:10 | Lord 1 | done | pos 576042
+Numbers 15:41 | Lord 1 | done | pos 601893
+Numbers 15:41 | Lord 2 | done | pos 601975
+Numbers 22:18 | Lord 1 | done | pos 630968
+Numbers 23:21 | Lord 1 | done | pos 636901
+Deuteronomy 1:6 | Lord 1 | done | pos 696050
+Deuteronomy 1:10 | Lord 1 | done | pos 696705
+Deuteronomy 1:19 | Lord 1 | done | pos 698045
+Deuteronomy 1:20 | Lord 1 | done | pos 698183
+Deuteronomy 1:21 | Lord 1 | done | pos 698225
+Deuteronomy 1:25 | Lord 1 | done | pos 698940
+Deuteronomy 1:26 | Lord 1 | done | pos 699040
+Deuteronomy 1:30 | Lord 1 | done | pos 699526
+Deuteronomy 1:31 | Lord 1 | done | pos 699708
+Deuteronomy 1:32 | Lord 1 | done | pos 699868
+Deuteronomy 1:41 | Lord 1 | done | pos 701044
+Deuteronomy 2:7 | Lord 1 | done | pos 702532
+Deuteronomy 2:7 | Lord 2 | done | pos 702674
+Deuteronomy 2:29 | Lord 1 | done | pos 705884
+Deuteronomy 2:30 | Lord 1 | done | pos 705976
+Deuteronomy 2:33 | Lord 1 | done | pos 706323
+Deuteronomy 2:36 | Lord 1 | done | pos 706830
+Deuteronomy 2:37 | Lord 1 | done | pos 707028
+Deuteronomy 3:3 | Lord 1 | done | pos 707408
+Deuteronomy 3:18 | Lord 1 | done | pos 709683
+Deuteronomy 3:20 | Lord 1 | done | pos 710074
+Deuteronomy 3:21 | Lord 1 | done | pos 710272
+Deuteronomy 3:22 | Lord 1 | done | pos 710407
+Deuteronomy 4:2 | Lord 1 | done | pos 711654
+Deuteronomy 4:3 | Lord 1 | done | pos 711755
+Deuteronomy 4:4 | Lord 1 | done | pos 711870
+Deuteronomy 4:5 | Lord 1 | done | pos 711971
+Deuteronomy 4:7 | Lord 1 | done | pos 712360
+Deuteronomy 4:10 | Lord 1 | done | pos 712792
+Deuteronomy 4:19 | Lord 1 | done | pos 714231
+Deuteronomy 4:21 | Lord 1 | done | pos 714592
+Deuteronomy 4:23 | Lord 1 | done | pos 714802
+Deuteronomy 4:23 | Lord 2 | done | pos 714911
+Deuteronomy 4:24 | Lord 1 | done | pos 714956
+Deuteronomy 4:25 | Lord 1 | done | pos 715207
+Deuteronomy 4:29 | Lord 1 | done | pos 715760
+Deuteronomy 4:30 | Lord 1 | done | pos 715976
+Deuteronomy 4:31 | Lord 1 | done | pos 716027
+Deuteronomy 4:34 | Lord 1 | done | pos 716740
+Deuteronomy 4:40 | Lord 1 | done | pos 717708
+Deuteronomy 5:2 | Lord 1 | done | pos 719113
+Deuteronomy 5:6 | Lord 1 | done | pos 719522
+Deuteronomy 5:9 | Lord 1 | done | pos 719889
+Deuteronomy 5:11 | Lord 1 | done | pos 720178
+Deuteronomy 5:12 | Lord 1 | done | pos 720305
+Deuteronomy 5:14 | Lord 1 | done | pos 720430
+Deuteronomy 5:15 | Lord 1 | done | pos 720826
+Deuteronomy 5:15 | Lord 2 | done | pos 720924
+Deuteronomy 5:16 | Lord 1 | done | pos 721024
+Deuteronomy 5:16 | Lord 2 | done | pos 721137
+Deuteronomy 5:24 | Lord 1 | done | pos 721967
+Deuteronomy 5:25 | Lord 1 | done | pos 722234
+Deuteronomy 5:27 | Lord 1 | done | pos 722459
+Deuteronomy 5:27 | Lord 2 | done | pos 722508
+Deuteronomy 5:32 | Lord 1 | done | pos 723248
+Deuteronomy 5:33 | Lord 1 | done | pos 723383
+Deuteronomy 6:1 | Lord 1 | done | pos 723629
+Deuteronomy 6:2 | Lord 1 | done | pos 723759
+Deuteronomy 6:4 | Lord 1 | done | pos 724172
+Deuteronomy 6:4 | Lord 2 | done | pos 724190
+Deuteronomy 6:5 | Lord 1 | done | pos 724225
+Deuteronomy 6:10 | Lord 1 | done | pos 724757
+Deuteronomy 6:13 | Lord 1 | done | pos 725247
+Deuteronomy 6:15 | Lord 1 | done | pos 725415
+Deuteronomy 6:15 | Lord 2 | done | pos 725479
+Deuteronomy 6:16 | Lord 1 | done | pos 725596
+Deuteronomy 6:17 | Lord 1 | done | pos 725695
+Deuteronomy 6:20 | Lord 1 | done | pos 726145
+Deuteronomy 6:24 | Lord 1 | done | pos 726592
+Deuteronomy 6:25 | Lord 1 | done | pos 726768
+Deuteronomy 7:1 | Lord 1 | done | pos 726829
+Deuteronomy 7:2 | Lord 1 | done | pos 727097
+Deuteronomy 7:6 | Lord 1 | done | pos 727781
+Deuteronomy 7:6 | Lord 2 | done | pos 727800
+Deuteronomy 7:9 | Lord 1 | done | pos 728320
+Deuteronomy 7:12 | Lord 1 | done | pos 728837
+Deuteronomy 7:16 | Lord 1 | done | pos 729560
+Deuteronomy 7:18 | Lord 1 | done | pos 729859
+Deuteronomy 7:19 | Lord 1 | done | pos 730028
+Deuteronomy 7:19 | Lord 2 | done | pos 730072
+Deuteronomy 7:20 | Lord 1 | done | pos 730149
+Deuteronomy 7:21 | Lord 1 | done | pos 730313
+Deuteronomy 7:22 | Lord 1 | done | pos 730374
+Deuteronomy 7:23 | Lord 1 | done | pos 730539
+Deuteronomy 7:25 | Lord 1 | done | pos 731044
+Deuteronomy 8:2 | Lord 1 | done | pos 731462
+Deuteronomy 8:5 | Lord 1 | done | pos 732064
+Deuteronomy 8:6 | Lord 1 | done | pos 732137
+Deuteronomy 8:7 | Lord 1 | done | pos 732201
+Deuteronomy 8:10 | Lord 1 | done | pos 732655
+Deuteronomy 8:11 | Lord 1 | done | pos 732742
+Deuteronomy 8:14 | Lord 1 | done | pos 733132
+Deuteronomy 8:18 | Lord 1 | done | pos 733710
+Deuteronomy 8:19 | Lord 1 | done | pos 733897
+Deuteronomy 8:20 | Lord 1 | done | pos 734157
+Deuteronomy 9:3 | Lord 1 | done | pos 734522
+Deuteronomy 9:4 | Lord 1 | done | pos 734773
+Deuteronomy 9:5 | Lord 1 | done | pos 735123
+Deuteronomy 9:6 | Lord 1 | done | pos 735305
+Deuteronomy 9:7 | Lord 1 | done | pos 735476
+Deuteronomy 9:16 | Lord 1 | done | pos 736991
+Deuteronomy 9:23 | Lord 1 | done | pos 738123
+Deuteronomy 10:9 | Lord 1 | done | pos 740382
+Deuteronomy 10:12 | Lord 1 | done | pos 740748
+Deuteronomy 10:12 | Lord 2 | done | pos 740794
+Deuteronomy 10:12 | Lord 3 | done | pos 740864
+Deuteronomy 10:14 | Lord 1 | done | pos 741031
+Deuteronomy 10:17 | Lord 1 | done | pos 741366
+Deuteronomy 10:20 | Lord 1 | done | pos 741725
+Deuteronomy 10:22 | Lord 1 | done | pos 742015
+Deuteronomy 11:1 | Lord 1 | done | pos 742125
+Deuteronomy 11:2 | Lord 1 | done | pos 742350
+Deuteronomy 11:12 | Lord 1 | done | pos 743768
+Deuteronomy 11:12 | Lord 2 | done | pos 743797
+Deuteronomy 11:13 | Lord 1 | done | pos 744008
+Deuteronomy 11:22 | Lord 1 | done | pos 745320
+Deuteronomy 11:25 | Lord 1 | done | pos 745754
+Deuteronomy 11:27 | Lord 1 | done | pos 745994
+Deuteronomy 11:28 | Lord 1 | done | pos 746105
+Deuteronomy 11:29 | Lord 1 | done | pos 746256
+Deuteronomy 11:31 | Lord 1 | done | pos 746655
+Deuteronomy 12:4 | Lord 1 | done | pos 747440
+Deuteronomy 12:5 | Lord 1 | done | pos 747486
+Deuteronomy 12:7 | Lord 1 | done | pos 747850
+Deuteronomy 12:7 | Lord 2 | done | pos 747959
+Deuteronomy 12:9 | Lord 1 | done | pos 748170
+Deuteronomy 12:10 | Lord 1 | done | pos 748264
+Deuteronomy 12:11 | Lord 1 | done | pos 748440
+Deuteronomy 12:12 | Lord 1 | done | pos 748713
+Deuteronomy 12:15 | Lord 1 | done | pos 749252
+Deuteronomy 12:18 | Lord 1 | done | pos 749750
+Deuteronomy 12:18 | Lord 2 | done | pos 749787
+Deuteronomy 12:18 | Lord 3 | done | pos 749956
+Deuteronomy 12:20 | Lord 1 | done | pos 750103
+Deuteronomy 12:21 | Lord 1 | done | pos 750319
+Deuteronomy 12:27 | Lord 1 | done | pos 751198
+Deuteronomy 12:27 | Lord 2 | done | pos 751277
+Deuteronomy 12:28 | Lord 1 | done | pos 751507
+Deuteronomy 12:29 | Lord 1 | done | pos 751543
+Deuteronomy 12:31 | Lord 1 | done | pos 751922
+Deuteronomy 13:3 | Lord 1 | done | pos 752564
+Deuteronomy 13:3 | Lord 2 | done | pos 752623
+Deuteronomy 13:4 | Lord 1 | done | pos 752710
+Deuteronomy 13:5 | Lord 1 | done | pos 752929
+Deuteronomy 13:5 | Lord 2 | done | pos 753074
+Deuteronomy 13:10 | Lord 1 | done | pos 753934
+Deuteronomy 13:12 | Lord 1 | done | pos 754169
+Deuteronomy 13:16 | Lord 1 | done | pos 754858
+Deuteronomy 13:18 | Lord 1 | done | pos 755181
+Deuteronomy 13:18 | Lord 2 | done | pos 755285
+Deuteronomy 14:1 | Lord 1 | done | pos 755350
+Deuteronomy 14:2 | Lord 1 | done | pos 755486
+Deuteronomy 14:21 | Lord 1 | done | pos 757272
+Deuteronomy 14:23 | Lord 1 | done | pos 757479
+Deuteronomy 14:23 | Lord 2 | done | pos 757693
+Deuteronomy 14:24 | Lord 1 | done | pos 757817
+Deuteronomy 14:24 | Lord 2 | done | pos 757896
+Deuteronomy 14:25 | Lord 1 | done | pos 758032
+Deuteronomy 14:26 | Lord 1 | done | pos 758254
+Deuteronomy 14:29 | Lord 1 | done | pos 758790
+Deuteronomy 15:4 | Lord 1 | done | pos 759352
+Deuteronomy 15:5 | Lord 1 | done | pos 759461
+Deuteronomy 15:6 | Lord 1 | done | pos 759554
+Deuteronomy 15:7 | Lord 1 | done | pos 759828
+Deuteronomy 15:10 | Lord 1 | done | pos 760413
+Deuteronomy 15:14 | Lord 1 | done | pos 761013
+Deuteronomy 15:15 | Lord 1 | done | pos 761143
+Deuteronomy 15:18 | Lord 1 | done | pos 761661
+Deuteronomy 15:19 | Lord 1 | done | pos 761810
+Deuteronomy 15:20 | Lord 1 | done | pos 761951
+Deuteronomy 15:21 | Lord 1 | done | pos 762145
+Deuteronomy 16:1 | Lord 1 | done | pos 762437
+Deuteronomy 16:1 | Lord 2 | done | pos 762481
+Deuteronomy 16:2 | Lord 1 | done | pos 762574
+Deuteronomy 16:5 | Lord 1 | done | pos 763212
+Deuteronomy 16:6 | Lord 1 | done | pos 763268
+Deuteronomy 16:7 | Lord 1 | done | pos 763504
+Deuteronomy 16:8 | Lord 1 | done | pos 763673
+Deuteronomy 16:10 | Lord 1 | done | pos 763906
+Deuteronomy 16:10 | Lord 2 | done | pos 764015
+Deuteronomy 16:11 | Lord 1 | done | pos 764076
+Deuteronomy 16:11 | Lord 2 | done | pos 764287
+Deuteronomy 16:15 | Lord 1 | done | pos 764804
+Deuteronomy 16:15 | Lord 2 | done | pos 764873
+Deuteronomy 16:16 | Lord 1 | done | pos 765063
+Deuteronomy 16:17 | Lord 1 | done | pos 765293
+Deuteronomy 16:18 | Lord 1 | done | pos 765411
+Deuteronomy 16:20 | Lord 1 | done | pos 765798
+Deuteronomy 16:21 | Lord 1 | done | pos 765905
+Deuteronomy 16:22 | Lord 1 | done | pos 766030
+Deuteronomy 17:1 | Lord 1 | done | pos 766097
+Deuteronomy 17:1 | Lord 2 | done | pos 766201
+Deuteronomy 17:2 | Lord 1 | done | pos 766285
+Deuteronomy 17:2 | Lord 2 | done | pos 766361
+Deuteronomy 17:8 | Lord 1 | done | pos 767459
+Deuteronomy 17:12 | Lord 1 | done | pos 768183
+Deuteronomy 17:14 | Lord 1 | done | pos 768399
+Deuteronomy 17:15 | Lord 1 | done | pos 768574
+Deuteronomy 17:19 | Lord 1 | done | pos 769358
+Deuteronomy 18:5 | Lord 1 | done | pos 770318
+Deuteronomy 18:7 | Lord 1 | done | pos 770636
+Deuteronomy 18:9 | Lord 1 | done | pos 770877
+Deuteronomy 18:12 | Lord 1 | done | pos 771350
+Deuteronomy 18:13 | Lord 1 | done | pos 771434
+Deuteronomy 18:14 | Lord 1 | done | pos 771572
+Deuteronomy 18:15 | Lord 1 | done | pos 771625
+Deuteronomy 18:16 | Lord 1 | done | pos 771793
+Deuteronomy 18:16 | Lord 2 | done | pos 771879
+Deuteronomy 19:1 | Lord 1 | done | pos 772813
+Deuteronomy 19:1 | Lord 2 | done | pos 772863
+Deuteronomy 19:2 | Lord 1 | done | pos 773047
+Deuteronomy 19:3 | Lord 1 | done | pos 773160
+Deuteronomy 19:8 | Lord 1 | done | pos 773969
+Deuteronomy 19:9 | Lord 1 | done | pos 774199
+Deuteronomy 19:10 | Lord 1 | done | pos 774415
+Deuteronomy 19:14 | Lord 1 | done | pos 775051
+Deuteronomy 20:1 | Lord 1 | done | pos 776154
+Deuteronomy 20:4 | Lord 1 | done | pos 776525
+Deuteronomy 20:13 | Lord 1 | done | pos 777914
+Deuteronomy 20:14 | Lord 1 | done | pos 778214
+Deuteronomy 20:16 | Lord 1 | done | pos 778412
+Deuteronomy 20:17 | Lord 1 | done | pos 778634
+Deuteronomy 20:18 | Lord 1 | done | pos 778797
+Deuteronomy 21:1 | Lord 1 | done | pos 779326
+Deuteronomy 21:5 | Lord 1 | done | pos 779967
+Deuteronomy 21:10 | Lord 1 | done | pos 780696
+Deuteronomy 21:23 | Lord 1 | done | pos 782875
+Deuteronomy 22:5 | Lord 1 | done | pos 783778
+Deuteronomy 23:5 | Lord 1 | done | pos 788114
+Deuteronomy 23:5 | Lord 2 | done | pos 788164
+Deuteronomy 23:5 | Lord 3 | done | pos 788231
+Deuteronomy 23:14 | Lord 1 | done | pos 789233
+Deuteronomy 23:18 | Lord 1 | done | pos 789917
+Deuteronomy 23:18 | Lord 2 | done | pos 789989
+Deuteronomy 23:20 | Lord 1 | done | pos 790241
+Deuteronomy 23:21 | Lord 1 | done | pos 790377
+Deuteronomy 23:21 | Lord 2 | done | pos 790434
+Deuteronomy 23:23 | Lord 1 | done | pos 790676
+Deuteronomy 24:4 | Lord 1 | done | pos 791814
+Deuteronomy 24:9 | Lord 1 | done | pos 792545
+Deuteronomy 24:13 | Lord 1 | done | pos 793038
+Deuteronomy 24:18 | Lord 1 | done | pos 793747
+Deuteronomy 24:19 | Lord 1 | done | pos 794024
+Deuteronomy 25:15 | Lord 1 | done | pos 796770
+Deuteronomy 25:16 | Lord 1 | done | pos 796881
+Deuteronomy 25:19 | Lord 1 | done | pos 797160
+Deuteronomy 25:19 | Lord 2 | done | pos 797249
+Deuteronomy 26:1 | Lord 1 | done | pos 797467
+Deuteronomy 26:2 | Lord 1 | done | pos 797663
+Deuteronomy 26:2 | Lord 2 | done | pos 797754
+Deuteronomy 26:3 | Lord 1 | done | pos 797914
+Deuteronomy 26:4 | Lord 1 | done | pos 798084
+Deuteronomy 26:5 | Lord 1 | done | pos 798147
+Deuteronomy 26:10 | Lord 1 | done | pos 798889
+Deuteronomy 26:10 | Lord 2 | done | pos 798928
+Deuteronomy 26:11 | Lord 1 | done | pos 798992
+Deuteronomy 26:13 | Lord 1 | done | pos 799391
+Deuteronomy 26:14 | Lord 1 | done | pos 799847
+Deuteronomy 26:16 | Lord 1 | done | pos 800133
+Deuteronomy 26:17 | Lord 1 | done | pos 800316
+Deuteronomy 26:19 | Lord 1 | done | pos 800736
+Deuteronomy 27:2 | Lord 1 | done | pos 800983
+Deuteronomy 27:3 | Lord 1 | done | pos 801204
+Deuteronomy 27:5 | Lord 1 | done | pos 801530
+Deuteronomy 27:6 | Lord 1 | done | pos 801630
+Deuteronomy 27:6 | Lord 2 | done | pos 801714
+Deuteronomy 27:7 | Lord 1 | done | pos 801820
+Deuteronomy 27:9 | Lord 1 | done | pos 802047
+Deuteronomy 27:10 | Lord 1 | done | pos 802109
+Deuteronomy 28:1 | Lord 1 | done | pos 803989
+Deuteronomy 28:1 | Lord 2 | done | pos 804078
+Deuteronomy 28:2 | Lord 1 | done | pos 804242
+Deuteronomy 28:8 | Lord 1 | done | pos 804941
+Deuteronomy 28:9 | Lord 1 | done | pos 805090
+Deuteronomy 28:13 | Lord 1 | done | pos 805774
+Deuteronomy 28:15 | Lord 1 | done | pos 806062
+Deuteronomy 28:45 | Lord 1 | done | pos 810240
+Deuteronomy 28:47 | Lord 1 | done | pos 810441
+Deuteronomy 28:52 | Lord 1 | done | pos 811460
+Deuteronomy 28:53 | Lord 1 | done | pos 811590
+Deuteronomy 28:58 | Lord 1 | done | pos 812740
+Deuteronomy 28:62 | Lord 1 | done | pos 813320
+Deuteronomy 29:6 | Lord 1 | done | pos 815269
+Deuteronomy 29:10 | Lord 1 | done | pos 815706
+Deuteronomy 29:12 | Lord 1 | done | pos 816011
+Deuteronomy 29:12 | Lord 2 | done | pos 816055
+Deuteronomy 29:15 | Lord 1 | done | pos 816387
+Deuteronomy 29:18 | Lord 1 | done | pos 816802
+Deuteronomy 29:29 | Lord 1 | done | pos 818647
+Deuteronomy 30:1 | Lord 1 | done | pos 818971
+Deuteronomy 30:2 | Lord 1 | done | pos 819023
+Deuteronomy 30:3 | Lord 1 | done | pos 819184
+Deuteronomy 30:3 | Lord 2 | done | pos 819317
+Deuteronomy 30:4 | Lord 1 | done | pos 819429
+Deuteronomy 30:5 | Lord 1 | done | pos 819507
+Deuteronomy 30:6 | Lord 1 | done | pos 819685
+Deuteronomy 30:6 | Lord 2 | done | pos 819772
+Deuteronomy 30:7 | Lord 1 | done | pos 819857
+Deuteronomy 30:9 | Lord 1 | done | pos 820066
+Deuteronomy 30:10 | Lord 1 | done | pos 820356
+Deuteronomy 30:10 | Lord 2 | done | pos 820475
+Deuteronomy 30:16 | Lord 1 | done | pos 821138
+Deuteronomy 30:16 | Lord 2 | done | pos 821283
+Deuteronomy 30:20 | Lord 1 | done | pos 821841
+Deuteronomy 31:3 | Lord 1 | done | pos 822285
+Deuteronomy 31:6 | Lord 1 | done | pos 822787
+Deuteronomy 31:11 | Lord 1 | done | pos 823578
+Deuteronomy 31:12 | Lord 1 | done | pos 823838
+Deuteronomy 31:13 | Lord 1 | done | pos 823979
+Deuteronomy 31:26 | Lord 1 | done | pos 826366
+Joshua 1:9 | Lord 1 | done | pos 841527
+Joshua 1:11 | Lord 1 | done | pos 841819
+Joshua 1:13 | Lord 1 | done | pos 842039
+Joshua 1:15 | Lord 1 | done | pos 842428
+Joshua 1:17 | Lord 1 | done | pos 842805
+Joshua 2:11 | Lord 1 | done | pos 844669
+Joshua 3:3 | Lord 1 | done | pos 847127
+Joshua 3:9 | Lord 1 | done | pos 848109
+Joshua 4:5 | Lord 1 | done | pos 850192
+Joshua 4:23 | Lord 1 | done | pos 852921
+Joshua 4:23 | Lord 2 | done | pos 853020
+Joshua 4:24 | Lord 1 | done | pos 853215
+Joshua 8:7 | Lord 1 | done | pos 866285
+Joshua 9:9 | Lord 1 | done | pos 872232
+Joshua 9:24 | Lord 1 | done | pos 874463
+Joshua 10:19 | Lord 1 | done | pos 878080
+Joshua 14:8 | Lord 1 | done | pos 894245
+Joshua 14:9 | Lord 1 | done | pos 894428
+Joshua 18:6 | Lord 1 | done | pos 906977
+Joshua 22:3 | Lord 1 | done | pos 923352
+Joshua 22:4 | Lord 1 | done | pos 923379
+Joshua 22:5 | Lord 1 | done | pos 923702
+Joshua 22:19 | Lord 1 | done | pos 926709
+Joshua 22:29 | Lord 1 | done | pos 928676
+Joshua 23:3 | Lord 1 | done | pos 930196
+Joshua 23:3 | Lord 2 | done | pos 930270
+Joshua 23:5 | Lord 1 | done | pos 930531
+Joshua 23:5 | Lord 2 | done | pos 930659
+Joshua 23:8 | Lord 1 | done | pos 931084
+Joshua 23:10 | Lord 1 | done | pos 931315
+Joshua 23:11 | Lord 1 | done | pos 931432
+Joshua 23:13 | Lord 1 | done | pos 931664
+Joshua 23:13 | Lord 2 | done | pos 931883
+Joshua 23:14 | Lord 1 | done | pos 932082
+Joshua 23:15 | Lord 1 | done | pos 932255
+Joshua 23:15 | Lord 2 | done | pos 932396
+Joshua 23:16 | Lord 1 | done | pos 932467
+Joshua 24:17 | Lord 1 | done | pos 935382
+Joshua 24:24 | Lord 1 | done | pos 936461
+Judges 3:7 | Lord 1 | done | pos 947924
+Judges 6:10 | Lord 1 | done | pos 960516
+Judges 6:24 | Lord 1 | done | pos 962675
+Judges 6:26 | Lord 1 | done | pos 962973
+Judges 8:34 | Lord 1 | done | pos 975219
+Judges 11:24 | Lord 1 | done | pos 990096
+1 Samuel 7:8 | Lord 1 | done | pos 1071305
+1 Samuel 12:9 | Lord 1 | done | pos 1088366
+1 Samuel 12:12 | Lord 1 | done | pos 1089053
+1 Samuel 12:14 | Lord 1 | done | pos 1089388
+1 Samuel 12:19 | Lord 1 | done | pos 1090052
+1 Samuel 13:13 | Lord 1 | done | pos 1093128
+1 Samuel 15:15 | Lord 1 | done | pos 1105242
+1 Samuel 15:21 | Lord 1 | done | pos 1106115
+1 Samuel 15:30 | Lord 1 | done | pos 1107387
+1 Samuel 25:29 | Lord 1 | done | pos 1152697
+1 Samuel 30:6 | Lord 1 | done | pos 1168831
+2 Samuel 14:11 | Lord 1 | done | pos 1226578
+2 Samuel 18:28 | Lord 1 | done | pos 1249437
+2 Samuel 24:3 | Lord 1 | done | pos 1276026
+2 Samuel 24:23 | Lord 1 | done | pos 1279543
+2 Samuel 24:24 | Lord 1 | done | pos 1279702
+1 Kings 1:17 | Lord 1 | done | pos 1283168
+1 Kings 2:3 | Lord 1 | done | pos 1288773
+1 Kings 3:7 | Lord 1 | done | pos 1296991
+1 Kings 5:3 | Lord 1 | done | pos 1304401
+1 Kings 5:4 | Lord 1 | done | pos 1304541
+1 Kings 5:5 | Lord 1 | done | pos 1304678
+1 Kings 8:28 | Lord 1 | done | pos 1323638
+1 Kings 8:57 | Lord 1 | done | pos 1328784
+1 Kings 8:59 | Lord 1 | done | pos 1329130
+1 Kings 8:61 | Lord 1 | done | pos 1329409
+1 Kings 8:65 | Lord 1 | done | pos 1330275
+1 Kings 9:9 | Lord 1 | done | pos 1332024
+1 Kings 10:9 | Lord 1 | done | pos 1335963
+1 Kings 11:4 | Lord 1 | done | pos 1339816
+1 Kings 13:6 | Lord 1 | done | pos 1352165
+1 Kings 13:21 | Lord 1 | done | pos 1354300
+1 Kings 15:3 | Lord 1 | done | pos 1361749
+1 Kings 15:4 | Lord 1 | done | pos 1361836
+1 Kings 17:12 | Lord 1 | done | pos 1372831
+1 Kings 17:20 | Lord 1 | done | pos 1374094
+1 Kings 17:21 | Lord 1 | done | pos 1374276
+1 Kings 18:10 | Lord 1 | done | pos 1375838
+2 Kings 5:11 | Lord 1 | done | pos 1425050
+2 Kings 16:2 | Lord 1 | done | pos 1475427
+2 Kings 17:7 | Lord 1 | done | pos 1479492
+2 Kings 17:9 | Lord 1 | done | pos 1479850
+2 Kings 17:14 | Lord 1 | done | pos 1480748
+2 Kings 17:16 | Lord 1 | done | pos 1481108
+2 Kings 17:19 | Lord 1 | done | pos 1481640
+2 Kings 17:39 | Lord 1 | done | pos 1484936
+2 Kings 18:12 | Lord 1 | done | pos 1486906
+2 Kings 18:22 | Lord 1 | done | pos 1488727
+2 Kings 19:4 | Lord 1 | done | pos 1491987
+2 Kings 19:4 | Lord 2 | done | pos 1492144
+2 Kings 19:19 | Lord 1 | done | pos 1494209
+2 Kings 23:21 | Lord 1 | done | pos 1512528
+1 Chronicles 11:2 | Lord 1 | done | pos 1565679
+1 Chronicles 13:2 | Lord 1 | done | pos 1576391
+1 Chronicles 15:13 | Lord 1 | done | pos 1581351
+1 Chronicles 16:14 | Lord 1 | done | pos 1585271
+1 Chronicles 21:17 | Lord 1 | done | pos 1601817
+1 Chronicles 22:7 | Lord 1 | done | pos 1604813
+1 Chronicles 22:11 | Lord 1 | done | pos 1605478
+1 Chronicles 22:12 | Lord 1 | done | pos 1605647
+1 Chronicles 22:18 | Lord 1 | done | pos 1606489
+1 Chronicles 22:19 | Lord 1 | done | pos 1606728
+1 Chronicles 28:8 | Lord 1 | done | pos 1626957
+1 Chronicles 29:10 | Lord 1 | done | pos 1631487
+1 Chronicles 29:16 | Lord 1 | done | pos 1632305
+1 Chronicles 29:20 | Lord 1 | done | pos 1633123
+2 Chronicles 1:1 | Lord 1 | done | pos 1635166
+2 Chronicles 2:4 | Lord 1 | done | pos 1638296
+2 Chronicles 2:4 | Lord 2 | done | pos 1638520
+2 Chronicles 6:19 | Lord 1 | done | pos 1651931
+2 Chronicles 9:8 | Lord 1 | done | pos 1664215
+2 Chronicles 9:8 | Lord 2 | done | pos 1664297
+2 Chronicles 13:10 | Lord 1 | done | pos 1677491
+2 Chronicles 13:11 | Lord 1 | done | pos 1677868
+2 Chronicles 14:2 | Lord 1 | done | pos 1679584
+2 Chronicles 14:7 | Lord 1 | done | pos 1680237
+2 Chronicles 14:11 | Lord 1 | done | pos 1680809
+2 Chronicles 14:11 | Lord 2 | done | pos 1680938
+2 Chronicles 15:9 | Lord 1 | done | pos 1683009
+2 Chronicles 16:7 | Lord 1 | done | pos 1685501
+2 Chronicles 19:7 | Lord 1 | done | pos 1695439
+2 Chronicles 20:20 | Lord 1 | done | pos 1699561
+2 Chronicles 26:16 | Lord 1 | done | pos 1724014
+2 Chronicles 27:6 | Lord 1 | done | pos 1726344
+2 Chronicles 28:5 | Lord 1 | done | pos 1727307
+2 Chronicles 28:10 | Lord 1 | done | pos 1728557
+2 Chronicles 29:6 | Lord 1 | done | pos 1732200
+2 Chronicles 30:8 | Lord 1 | done | pos 1739115
+2 Chronicles 30:9 | Lord 1 | done | pos 1739346
+2 Chronicles 31:6 | Lord 1 | done | pos 1743951
+2 Chronicles 31:20 | Lord 1 | done | pos 1746434
+2 Chronicles 32:8 | Lord 1 | done | pos 1747852
+2 Chronicles 32:11 | Lord 1 | done | pos 1748395
+2 Chronicles 33:12 | Lord 1 | done | pos 1754214
+2 Chronicles 33:13 | Lord 1 | done | pos 1754448
+2 Chronicles 33:17 | Lord 1 | done | pos 1755160
+2 Chronicles 34:8 | Lord 1 | done | pos 1757856
+2 Chronicles 34:33 | Lord 1 | done | pos 1762528
+2 Chronicles 35:3 | Lord 1 | done | pos 1763060
+2 Chronicles 36:5 | Lord 1 | done | pos 1768335
+2 Chronicles 36:12 | Lord 1 | done | pos 1769299
+2 Chronicles 36:23 | Lord 1 | done | pos 1771479
+Ezra 7:6 | Lord 1 | done | pos 1794587
+Ezra 7:28 | Lord 1 | done | pos 1798332
+Ezra 9:5 | Lord 1 | done | pos 1804669
+Ezra 9:8 | Lord 1 | done | pos 1805200
+Nehemiah 8:9 | Lord 1 | done | pos 1841597
+Nehemiah 9:3 | Lord 1 | done | pos 1843840
+Nehemiah 9:3 | Lord 2 | done | pos 1843933
+Nehemiah 9:4 | Lord 1 | done | pos 1844102
+Nehemiah 9:5 | Lord 1 | done | pos 1844256
+Nehemiah 10:34 | Lord 1 | done | pos 1853391
+Psalm 18:31 | Lord 1 | done | pos 2018759
+Psalm 20:7 | Lord 1 | done | pos 2022843
+Psalm 30:2 | Lord 1 | done | pos 2035440
+Psalm 30:12 | Lord 1 | done | pos 2036415
+Psalm 35:24 | Lord 1 | done | pos 2046442
+Psalm 76:11 | Lord 1 | done | pos 2113073
+Psalm 83:18 | Lord 1 | done | pos 2128879
+Psalm 99:5 | Lord 1 | done | pos 2151494
+Psalm 99:8 | Lord 1 | done | pos 2151807
+Psalm 122:9 | Lord 1 | done | pos 2201620
+Isaiah 7:11 | Lord 1 | done | pos 2374354
+Isaiah 26:13 | Lord 1 | done | pos 2424556
+Isaiah 36:7 | Lord 1 | done | pos 2453711
+Isaiah 37:4 | Lord 1 | done | pos 2456759
+Isaiah 37:4 | Lord 2 | done | pos 2456912
+Isaiah 37:20 | Lord 1 | done | pos 2459020
+Isaiah 41:13 | Lord 1 | done | pos 2472365
+Isaiah 42:8 | Lord 1 | done | pos 2475762
+Isaiah 43:3 | Lord 1 | done | pos 2478655
+Isaiah 48:17 | Lord 1 | done | pos 2497383
+Isaiah 51:15 | Lord 1 | done | pos 2506900
+Isaiah 55:5 | Lord 1 | done | pos 2515827
+Isaiah 60:9 | Lord 1 | done | pos 2529196
+Jeremiah 2:17 | Lord 1 | done | pos 2553092
+Jeremiah 2:19 | Lord 1 | done | pos 2553457
+Jeremiah 3:13 | Lord 1 | done | pos 2558359
+Jeremiah 3:21 | Lord 1 | done | pos 2559930
+Jeremiah 3:22 | Lord 1 | done | pos 2560064
+Jeremiah 3:23 | Lord 1 | done | pos 2560190
+Jeremiah 3:25 | Lord 1 | done | pos 2560444
+Jeremiah 3:25 | Lord 2 | done | pos 2560534
+Jeremiah 5:19 | Lord 1 | done | pos 2567932
+Jeremiah 5:24 | Lord 1 | done | pos 2568752
+Jeremiah 7:28 | Lord 1 | done | pos 2577973
+Jeremiah 8:14 | Lord 1 | done | pos 2581676
+Jeremiah 13:16 | Lord 1 | done | pos 2599276
+Jeremiah 14:22 | Lord 1 | done | pos 2604634
+Jeremiah 16:10 | Lord 1 | done | pos 2609961
+Jeremiah 16:21 | Lord 1 | done | pos 2611904
+Jeremiah 22:9 | Lord 1 | done | pos 2629147
+Jeremiah 23:6 | Lord 1 | done | pos 2633182
+Jeremiah 26:13 | Lord 1 | done | pos 2647975
+Jeremiah 26:16 | Lord 1 | done | pos 2648542
+Jeremiah 30:9 | Lord 1 | done | pos 2662962
+Jeremiah 31:6 | Lord 1 | done | pos 2666320
+Jeremiah 31:18 | Lord 1 | done | pos 2668409
+Jeremiah 33:2 | Lord 1 | done | pos 2679559
+Jeremiah 33:2 | Lord 2 | done | pos 2679581
+Jeremiah 33:2 | Lord 3 | done | pos 2679619
+Jeremiah 33:16 | Lord 1 | done | pos 2682387
+Jeremiah 37:3 | Lord 1 | done | pos 2697522
+Jeremiah 40:2 | Lord 1 | done | pos 2708524
+Jeremiah 42:2 | Lord 1 | done | pos 2715496
+Jeremiah 42:3 | Lord 1 | done | pos 2715607
+Jeremiah 42:4 | Lord 1 | done | pos 2715791
+Jeremiah 42:5 | Lord 1 | done | pos 2716089
+Jeremiah 42:6 | Lord 1 | done | pos 2716201
+Jeremiah 42:6 | Lord 2 | done | pos 2716295
+Jeremiah 42:13 | Lord 1 | done | pos 2717193
+Jeremiah 42:20 | Lord 1 | done | pos 2718539
+Jeremiah 42:20 | Lord 2 | done | pos 2718582
+Jeremiah 42:20 | Lord 3 | done | pos 2718626
+Jeremiah 42:21 | Lord 1 | done | pos 2718762
+Jeremiah 43:1 | Lord 1 | done | pos 2719060
+Jeremiah 43:1 | Lord 2 | done | pos 2719091
+Jeremiah 43:2 | Lord 1 | done | pos 2719288
+Jeremiah 50:4 | Lord 1 | done | pos 2747191
+Jeremiah 50:28 | Lord 1 | done | pos 2751120
+Jeremiah 51:10 | Lord 1 | done | pos 2755711
+Ezekiel 20:5 | Lord 2 | done | pos 2857123
+Ezekiel 20:7 | Lord 1 | done | pos 2857451
+Ezekiel 20:19 | Lord 1 | done | pos 2859349
+Ezekiel 20:20 | Lord 1 | done | pos 2859519
+Ezekiel 28:26 | Lord 1 | done | pos 2900219
+Ezekiel 39:22 | Lord 1 | done | pos 2946883
+Ezekiel 39:28 | Lord 1 | done | pos 2947804
+Ezekiel 48:35 | Lord 1 | done | pos 2991584
+Daniel 9:4 | Lord 1 | done | pos 3035916
+Daniel 9:10 | Lord 1 | done | pos 3036973
+Daniel 9:13 | Lord 1 | done | pos 3037635
+Daniel 9:14 | Lord 1 | done | pos 3037804
+Daniel 9:20 | Lord 1 | done | pos 3039048
+Hosea 1:7 | Lord 1 | done | pos 3055414
+Hosea 3:5 | Lord 1 | done | pos 3060231
+Hosea 7:10 | Lord 1 | done | pos 3067615
+Hosea 12:5 | Lord 2 | done | pos 3077428
+Hosea 12:9 | Lord 1 | done | pos 3077782
+Hosea 13:4 | Lord 1 | done | pos 3079108
+Hosea 14:1 | Lord 1 | done | pos 3080825
+Amos 5:8 | Lord 1 | done | pos 3103032
+Amos 9:6 | Lord 1 | done | pos 3113031
+Amos 9:15 | Lord 1 | done | pos 3114557
+Jonah 2:6 | Lord 1 | done | pos 3121727
+Micah 4:5 | Lord 1 | done | pos 3132671
+Micah 5:4 | Lord 1 | done | pos 3134707
+Micah 7:10 | Lord 1 | done | pos 3139967
+Micah 7:17 | Lord 1 | done | pos 3140981
+Habakkuk 1:12 | Lord 1 | done | pos 3150071
+Haggai 1:12 | Lord 1 | done | pos 3167101
+Haggai 1:12 | Lord 2 | done | pos 3167170
+Zechariah 6:15 | Lord 2 | done | pos 3183288
+Zechariah 9:16 | Lord 1 | done | pos 3191182
+Zechariah 10:6 | Lord 1 | done | pos 3192511
+Zechariah 11:4 | Lord 1 | done | pos 3193869
+Zechariah 13:9 | Lord 1 | done | pos 3200055
+Zechariah 14:5 | Lord 1 | done | pos 3200987
+Malachi 4:5 | Lord 1 | done | pos 3213274

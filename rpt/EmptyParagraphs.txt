@@ -1,146 +1,146 @@
 page	paragraph_idx	kind	prev_snippet
-6	30	SBNP	First Edition 2026
-7	44	SBNP	I.S.B.N. No: 978–0–692–17571–2
-9	47	SBNP	
-13	68	SBC	
-28	334	PBB	Part I, Chapter 7, Section 4 #33 Jesus’ spiritual resurrecti
-29	358	SBNP	The Hebrew Bible
-30	369	SBNP	
-70	1954	SBNP	5026 So Joseph died, being one hundred ten years old, and th
-71	1965	SBNP	
-103	3220	SBNP	4038 For the cloud of God was on the tabernacle by day, and
-104	3231	SBNP	
-127	4119	SBNP	2734 These are the commandments which God commanded Moses f
-128	4130	SBNP	
-161	5456	SBNP	3613 These are the commandments and the ordinances which Go
-162	5467	SBNP	
-189	6462	SBNP	3412 and in all the mighty hand, and in all the awesome deed
-190	6473	SBNP	
-209	7157	SBNP	2433 Eleazar the son of Aaron died. They buried him in the h
-210	7168	SBNP	
-228	7809	SBNP	2125 In those days there was no king in Israel. Everyone did
-229	7820	SBNP	
-232	7911	SBNP	422 and Obed became the father of Jesse, and Jesse became th
-233	7922	SBNP	
-257	8765	SBNP	3113 They took their bones and buried them under the tamaris
-258	8776	SBNP	
-278	9497	SBNP	2425 David built an altar to God there, and offered burnt of
-279	9508	SBNP	
-303	10348	SBNP	2253 He served Baal and worshiped him, and provoked God, the
-304	10359	SBNP	
-326	11105	SBNP	2530 and for his allowance, there was a continual allowance
-327	11116	SBNP	
-349	12089	SBNP	2930 with all his reign and his might, and the times that we
-350	12100	SBNP	
-376	12960	SBNP	3623 “Cyrus king of Persia says, ‘God, the God of heaven, ha
-377	12971	SBNP	
-385	13263	SBNP	1044 All these had taken foreign wives; and some of them had
-386	13274	SBNP	
-397	13695	SBNP	1331 and for the wood offering, at times appointed, and for
-398	13706	SBNP	
-404	13885	SBNP	103 For Mordecai the Jew was next to King Ahasuerus, and gre
-405	13896	SBNP	
-425	15010	SBNP	4217 So Job died, being old and full of days.
-426	15021	SBNP	
-477	17777	SBNP	1506 Let everything that has breath praise Yah! Praise Yah!
-478	17788	SBNP	
-495	18736	SBNP	3131 Give her of the fruit of her hands! Let her works prais
-496	18747	SBNP	
-502	18983	SBNP	1214 For God will bring every work into judgment, with every
-503	18994	SBNP	
-506	19121	SBNP	814 Beloved Come away, my beloved! Be like a gazelle or a yo
-507	19132	SBNP	
-544	20492	SBNP	6624 “They will go out, and look at the dead bodies of the m
-545	20503	SBNP	
-587	21921	SBNP	5234 For his allowance, there was a continual allowance give
-588	21932	SBNP	
-592	22093	SBNP	522 But you have utterly rejected us. You are very angry ag
-593	22104	SBNP	
-631	23427	SBNP	4835 “It shall be eighteen thousand reeds around: and the na
-632	23438	SBNP	
-644	23809	SBNP	1213 “But go your way until the end; for you will rest, and
-645	23820	SBNP	
-651	24033	SBNP	149 Who is wise, that he may understand these things? Who is
-652	24044	SBNP	
-654	24122	SBNP	321 I will cleanse their blood, that I have not cleansed: fo
-655	24133	SBNP	
-660	24290	SBNP	915 I will plant them on their land, and they will no more b
-661	24301	SBNP	
-662	24325	SBNP	121 Saviors will go up on Mount Zion to judge the mountains
-663	24336	SBNP	
-665	24390	SBNP	411 Should I not be concerned for Nineveh, that great city,
-666	24401	SBNP	
-670	24515	SBNP	720 You will give truth to Jacob, and mercy to Abraham, as
-671	24526	SBNP	
-673	24578	SBNP	319 There is no healing your wound, for your injury is fatal
-674	24589	SBNP	
-676	24650	SBNP	319 God, the Lord, is my strength. He makes my feet like dee
-677	24661	SBNP	
-679	24719	SBNP	320 At that time I will bring you in, and at that time I wil
-680	24730	SBNP	
-682	24772	SBNP	223 In that day, says the Lord God of Hosts, I will take you
-683	24783	SBNP	
-690	25010	SBNP	1421 Yes, every pot in Jerusalem and in Judah will be holy t
-691	25021	SBNP	
-693	25082	SBNP	46 He will turn the hearts of the fathers to the children,
-695	25089	SBNP	The Gospel of Jesus Christ
-696	25100	SBNP	
-724	26201	SBNP	2820 teaching them to observe all things that I commanded yo
-725	26212	SBNP	
-742	26908	SBNP	1620 They went out, and preached everywhere, the Lord workin
-743	26919	SBNP	
-771	28096	SBNP	2453 and were continually in the temple, praising and blessi
-772	28107	SBNP	
-794	29009	SBNP	2125 There are also many other things which Jesus did, which
-795	29020	SBNP	
-821	30057	SBNP	2831 preaching God’s Kingdom, and teaching the things concer
-822	30068	SBNP	
-833	30519	SBNP	1624 The grace of our Lord Jesus Christ be with you all! Ame
-834	30530	SBNP	
-845	30985	SBNP	1624 My love to all of you in Christ Jesus. Amen.
-846	30996	SBNP	
-853	31268	SBNP	1314 The grace of the Lord Jesus Christ, God’s love, and the
-854	31279	SBNP	
-858	31436	SBNP	618 The grace of our Lord Jesus Christ be with your spirit,
-859	31447	SBNP	
-863	31610	SBNP	624 Grace be with all those who love our Lord Jesus Christ w
-864	31621	SBNP	
-867	31731	SBNP	423 The grace of the Lord Jesus Christ be with you all. Amen
-868	31742	SBNP	
-871	31843	SBNP	418 The salutation of me, Paul, with my own hand: remember m
-872	31854	SBNP	
-875	31950	SBNP	528 The grace of our Lord Jesus Christ be with you. Amen.
-876	31961	SBNP	
-878	32013	SBNP	318 The grace of our Lord Jesus Christ be with you all. Amen
-879	32024	SBNP	
-882	32145	SBNP	621 which some profess, and thus have wandered from the fait
-883	32156	SBNP	
-885	32245	SBNP	422 The Lord Jesus Christ be with your spirit. Grace be with
-886	32256	SBNP	
-888	32307	SBNP	315 All who are with me greet you. Greet those who love us i
-889	32318	SBNP	
-890	32346	SBNP	125 The grace of our Lord Jesus Christ be with your spirit.
-891	32357	SBNP	
-900	32675	SBNP	1325 Grace be with you all. Amen.
-901	32686	SBNP	
-904	32801	SBNP	520 let him know that he who turns a sinner from the error o
-905	32812	SBNP	
-908	32924	SBNP	514 Greet one another with a kiss of love. Peace be to all o
-909	32935	SBNP	
-911	33001	SBNP	318 But grow in the grace and knowledge of our Lord and Savi
-912	33012	SBNP	
-915	33124	SBNP	521 Little children, keep yourselves from idols.
-916	33135	SBNP	
-917	33151	SBNP	113 The children of your chosen sister greet you. Amen.
-918	33162	SBNP	
-919	33179	SBNP	114 but I hope to see you soon. Then we will speak face to f
-920	33190	SBNP	
-921	33218	SBNP	125 to God our Savior, who alone is wise, be glory and majes
-922	33229	SBNP	
-935	33657	SBNP	2221 The grace of the Lord Jesus Christ be with all the sain
-936	33661	SBNP	Bible Concordance
-938	33677	SBNP	E-Sword: Free Bible Study for the PC  http://www.e-sword.ne
-939	33690	SBNP	* Biblica Open Bible Maps, © 2023–2026 Biblica, Inc. This w
-941	33693	PBB	
-948	33703	SBNP	An Introduction
-970	33853	SBNP	Find out for yourself how profoundly God is speaking to mank
+6	28	SBNP	First Edition 2026
+7	42	SBNP	I.S.B.N. No: 978–0–692–17571–2
+9	45	SBNP	
+13	67	SBC	
+28	333	PBB	Part I, Chapter 7, Section 4 #33 Jesus’ spiritual resurrecti
+29	357	SBNP	The Hebrew Bible
+30	368	SBNP	
+70	1953	SBNP	5026 So Joseph died, being one hundred ten years old, and th
+71	1964	SBNP	
+103	3219	SBNP	4038 For the cloud of God was on the tabernacle by day, and
+104	3230	SBNP	
+127	4118	SBNP	2734 These are the commandments which God commanded Moses f
+128	4129	SBNP	
+161	5455	SBNP	3613 These are the commandments and the ordinances which Go
+162	5466	SBNP	
+189	6461	SBNP	3412 and in all the mighty hand, and in all the awesome deed
+190	6472	SBNP	
+209	7156	SBNP	2433 Eleazar the son of Aaron died. They buried him in the h
+210	7167	SBNP	
+228	7808	SBNP	2125 In those days there was no king in Israel. Everyone did
+229	7819	SBNP	
+232	7910	SBNP	422 and Obed became the father of Jesse, and Jesse became th
+233	7921	SBNP	
+257	8764	SBNP	3113 They took their bones and buried them under the tamaris
+258	8775	SBNP	
+278	9496	SBNP	2425 David built an altar to God there, and offered burnt of
+279	9507	SBNP	
+303	10347	SBNP	2253 He served Baal and worshiped him, and provoked God, the
+304	10358	SBNP	
+326	11104	SBNP	2530 and for his allowance, there was a continual allowance
+327	11115	SBNP	
+349	12088	SBNP	2930 with all his reign and his might, and the times that we
+350	12099	SBNP	
+376	12959	SBNP	3623 “Cyrus king of Persia says, ‘God, the God of heaven, ha
+377	12970	SBNP	
+385	13262	SBNP	1044 All these had taken foreign wives; and some of them had
+386	13273	SBNP	
+397	13694	SBNP	1331 and for the wood offering, at times appointed, and for
+398	13705	SBNP	
+404	13884	SBNP	103 For Mordecai the Jew was next to King Ahasuerus, and gre
+405	13895	SBNP	
+425	15009	SBNP	4217 So Job died, being old and full of days.
+426	15020	SBNP	
+477	17776	SBNP	1506 Let everything that has breath praise Yah! Praise Yah!
+478	17787	SBNP	
+495	18735	SBNP	3131 Give her of the fruit of her hands! Let her works prais
+496	18746	SBNP	
+502	18982	SBNP	1214 For God will bring every work into judgment, with every
+503	18993	SBNP	
+506	19120	SBNP	814 Beloved Come away, my beloved! Be like a gazelle or a yo
+507	19131	SBNP	
+544	20491	SBNP	6624 “They will go out, and look at the dead bodies of the m
+545	20502	SBNP	
+587	21920	SBNP	5234 For his allowance, there was a continual allowance give
+588	21931	SBNP	
+592	22092	SBNP	522 But you have utterly rejected us. You are very angry ag
+593	22103	SBNP	
+631	23426	SBNP	4835 “It shall be eighteen thousand reeds around: and the na
+632	23437	SBNP	
+644	23808	SBNP	1213 “But go your way until the end; for you will rest, and
+645	23819	SBNP	
+651	24032	SBNP	149 Who is wise, that he may understand these things? Who is
+652	24043	SBNP	
+654	24121	SBNP	321 I will cleanse their blood, that I have not cleansed: fo
+655	24132	SBNP	
+660	24289	SBNP	915 I will plant them on their land, and they will no more b
+661	24300	SBNP	
+662	24324	SBNP	121 Saviors will go up on Mount Zion to judge the mountains
+663	24335	SBNP	
+665	24389	SBNP	411 Should I not be concerned for Nineveh, that great city,
+666	24400	SBNP	
+670	24514	SBNP	720 You will give truth to Jacob, and mercy to Abraham, as
+671	24525	SBNP	
+673	24577	SBNP	319 There is no healing your wound, for your injury is fatal
+674	24588	SBNP	
+676	24649	SBNP	319 God, the Lord, is my strength. He makes my feet like dee
+677	24660	SBNP	
+679	24718	SBNP	320 At that time I will bring you in, and at that time I wil
+680	24729	SBNP	
+682	24771	SBNP	223 In that day, says the Lord God of Hosts, I will take you
+683	24782	SBNP	
+690	25009	SBNP	1421 Yes, every pot in Jerusalem and in Judah will be holy t
+691	25020	SBNP	
+693	25081	SBNP	46 He will turn the hearts of the fathers to the children,
+695	25088	SBNP	The Gospel of Jesus Christ
+696	25099	SBNP	
+724	26200	SBNP	2820 teaching them to observe all things that I commanded yo
+725	26211	SBNP	
+742	26907	SBNP	1620 They went out, and preached everywhere, the Lord workin
+743	26918	SBNP	
+771	28095	SBNP	2453 and were continually in the temple, praising and blessi
+772	28106	SBNP	
+794	29008	SBNP	2125 There are also many other things which Jesus did, which
+795	29019	SBNP	
+821	30056	SBNP	2831 preaching God’s Kingdom, and teaching the things concer
+822	30067	SBNP	
+833	30518	SBNP	1624 The grace of our Lord Jesus Christ be with you all! Ame
+834	30529	SBNP	
+845	30984	SBNP	1624 My love to all of you in Christ Jesus. Amen.
+846	30995	SBNP	
+853	31267	SBNP	1314 The grace of the Lord Jesus Christ, God’s love, and the
+854	31278	SBNP	
+858	31435	SBNP	618 The grace of our Lord Jesus Christ be with your spirit,
+859	31446	SBNP	
+863	31609	SBNP	624 Grace be with all those who love our Lord Jesus Christ w
+864	31620	SBNP	
+867	31730	SBNP	423 The grace of the Lord Jesus Christ be with you all. Amen
+868	31741	SBNP	
+871	31842	SBNP	418 The salutation of me, Paul, with my own hand: remember m
+872	31853	SBNP	
+875	31949	SBNP	528 The grace of our Lord Jesus Christ be with you. Amen.
+876	31960	SBNP	
+878	32012	SBNP	318 The grace of our Lord Jesus Christ be with you all. Amen
+879	32023	SBNP	
+882	32144	SBNP	621 which some profess, and thus have wandered from the fait
+883	32155	SBNP	
+885	32244	SBNP	422 The Lord Jesus Christ be with your spirit. Grace be with
+886	32255	SBNP	
+888	32306	SBNP	315 All who are with me greet you. Greet those who love us i
+889	32317	SBNP	
+890	32345	SBNP	125 The grace of our Lord Jesus Christ be with your spirit.
+891	32356	SBNP	
+900	32674	SBNP	1325 Grace be with you all. Amen.
+901	32685	SBNP	
+904	32800	SBNP	520 let him know that he who turns a sinner from the error o
+905	32811	SBNP	
+908	32923	SBNP	514 Greet one another with a kiss of love. Peace be to all o
+909	32934	SBNP	
+911	33000	SBNP	318 But grow in the grace and knowledge of our Lord and Savi
+912	33011	SBNP	
+915	33123	SBNP	521 Little children, keep yourselves from idols.
+916	33134	SBNP	
+917	33150	SBNP	113 The children of your chosen sister greet you. Amen.
+918	33161	SBNP	
+919	33178	SBNP	114 but I hope to see you soon. Then we will speak face to f
+920	33189	SBNP	
+921	33217	SBNP	125 to God our Savior, who alone is wise, be glory and majes
+922	33228	SBNP	
+935	33656	SBNP	2221 The grace of the Lord Jesus Christ be with all the sain
+938	33681	SBNP	Bible Concordance
+940	33697	SBNP	E-Sword: Free Bible Study for the PC  http://www.e-sword.ne
+941	33710	SBNP	* Biblica Open Bible Maps, © 2023–2026 Biblica, Inc. This w
+943	33713	PBB	
+950	33723	SBNP	An Introduction
+972	33873	SBNP	Find out for yourself how profoundly God is speaking to mank

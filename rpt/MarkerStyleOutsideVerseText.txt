@@ -1,5 +1,5 @@
----- FindMarkerStyleOutsideVerseText: 2026-11-18 21:14:49 ----
+---- FindMarkerStyleOutsideVerseText: 2026-12-14 16:52:17 ----
 
 ---- Summary ----
-Non-VerseText paragraphs scanned: 2753
+Non-VerseText paragraphs scanned: 2773
 Hits (marker char-style found outside VerseText): 0

@@ -1,5 +1,6 @@
 1234567890123412345678901234123456789012341234567890123412345678901234
 Pass/Fail     Copy ()       Test Num      Result        Expected      Function
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12781607 bytes | saved 2026-12-14 16:46:10
 PASS              Copy ()       Test = 1      0             0             CountDoubleSpaces
   Rule: Multiple spaces are not allowed in text - CountDoubleSpaces should return 0
 PASS              Copy ()       Test = 2      0             0             CountDoubleSpacesInShapes
@@ -16,7 +17,7 @@ PASS              Copy ()       Test = 7      0             0             CountS
   Rule: No space-before-digit inside Chapter Verse marker style (catches '1: 1' typos where the verse number is preceded by an extra space) - CountStyleWithSpaceAndNumber should return 0
 PASS              Copy ()       Test = 8      0             0             CountStyleWithNumberAndSpace
   Rule: No digit-followed-by-space inside Verse marker style (catches verse numbers with a trailing space before the verse text) - CountStyleWithNumberAndSpace should return 0
-PASS              Copy ()       Test = 9      8             8             CountPeriodSpaceLeftParenthesis
+PASS              Copy ()       Test = 9      7             7             CountPeriodSpaceLeftParenthesis
   Detects '. (' sequences - a legacy footnote artifact; the expected Count holds tolerated remaining occurrences - CountPeriodSpaceLeftParenthesis should match the expected baseline
 PASS              Copy ()       Test = 10     1             1             CountNonBreakingSpaces
   Rule: Non-breaking spaces (^s) in the document - baseline 1 (intentional usage); growth indicates accidental insertion - CountNonBreakingSpaces should match the expected baseline
@@ -30,7 +31,7 @@ PASS              Copy ()       Test = 14     0             0             CountW
   Rule: No pilcrows colored white (an old hiding-trick anti-pattern that masks empty paragraphs) - CountWhiteParagraphMarks should return 0
 PASS              Copy ()       Test = 15     1             1             CountSectionsWithDifferentFirstPage
   Rule: No section has 'Different First Page' set in PageSetup, except Section 1 - Section 1 intentionally keeps it set as part of the Ctrl-A paste-into-new-Doc recovery mechanism (confirmed by operator 2026-09-14) - CountSectionsWithDifferentFirstPage should return 1
-PASS              Copy ()       Test = 16     33855         33855         CountTotalParagraphs
+PASS              Copy ()       Test = 16     33875         33875         CountTotalParagraphs
   Count of paragraphs in the document - CountTotalParagraphs should return >33000 adjust expected to final release value
 PASS              Copy ()       Test = 17     0             0             CountActiveHyperlinks
   Rule: There should be no active hyperlinks as the current main target is print - CountActiveHyperlinks should return 0
@@ -52,11 +53,11 @@ PASS              Copy ()       Test = 25     1             1             CountF
   Rule: Footnote reference marks share exactly one color across the document (catches accidental color drift on individual refs) - CountFootnoteReferenceColors should return 1
 PASS              Copy ()       Test = 26     0             0             CheckAllHeaders(Empty)
   Rule: No primary header in any section is empty (every section must carry its expected header content) - CheckAllHeaders(Empty) should return 0
-PASS              Copy ()       Test = 27     148           148           CheckAllHeaders(NotEmpty)
+PASS              Copy ()       Test = 27     149           149           CheckAllHeaders(NotEmpty)
   Count of populated primary headers - matches the expected populated-section Count; drift indicates added/removed sections - CheckAllHeaders(NotEmpty) should match the expected baseline
 PASS              Copy ()       Test = 28     82            82            CountTabFollowedByParagraphMarkInHeaders
   Rule: All headers with no text should have a tab - CountTabFollowedByParagraphMarkInHeaders should match the expected baseline
-PASS              Copy ()       Test = 29     66            66            CountParagraphsWithoutTabInHeaders
+PASS              Copy ()       Test = 29     67            67            CountParagraphsWithoutTabInHeaders
   Count of header paragraphs that lack a tab character - tolerated section/title-only headers without the tab-positioned page number - CountParagraphsWithoutTabInHeaders should match the expected baseline
 PASS              Copy ()       Test = 30     0             0             CountHeaderStyleUsage
   Count of primary-header paragraphs whose style is NOT TheHeaders - tolerated exceptions; the source comment claiming expected 0 is stale - CountHeaderStyleUsage should match the expected baseline
@@ -96,9 +97,9 @@ PASS              Copy ()       Test = 47     6             6             CountT
   Count of footer paragraphs containing only a tab character - intentional tab-only spacers for footer alignment - CountTabOnlyParagraphs(Footer) should match the expected baseline
 PASS              Copy ()       Test = 48     0             0             AuditLiberationSansNarrowStyleDetails
   Rule: No style uses the Liberation Sans Narrow font (the font was retired from the project; any style still referencing it is a regression) - AuditLiberationSansNarrowStyleDetails should return 0
-PASS              Copy ()       Test = 49     45            45            CountAuditStyles_ToFile
+PASS              Copy ()       Test = 49     47            47            CountAuditStyles_ToFile
   Writes rpt/Style Usage Distribution.txt and returns the Count of distinct paragraph styles used; drift signals a new style appeared or one fell out of use - CountAuditStyles_ToFile should match the expected baseline
-PASS              Copy ()       Test = 50     148           148           SummarizeHeaderFooterAuditToFile
+PASS              Copy ()       Test = 50     149           149           SummarizeHeaderFooterAuditToFile
   Writes rpt/HeaderFooterAudit.txt and returns totalSections on success (-1 on header/footer style drift); the expected baseline matches the document's section Count - SummarizeHeaderFooterAuditToFile should match the expected baseline
 PASS              Copy ()       Test = 51     1189          1189          CountHeading2
   Count of paragraphs styled Heading 2 - CountHeading2 should match the expected baseline
@@ -197,19 +198,29 @@ PASS              Copy ()       Test = 97     0             0             CountT
 PASS              Copy ()       Test = 98     0             0             CountStrayDirectFormattingRuns
   Rule: no run in a VerseText paragraph carries direct run formatting other than a character style, a language, fonts or the noProof proofing flag (owner decision 2026-11-10: the whole text is marked do-not-check-spelling) - the other tests own language and fonts (found 2026-11-10: bold, complex bold and complex size 9 on spaces, and colour auto overriding the red of Words of Jesus in 2 places; cleaned by basDocmHygiene.FixStrayVerseFormatting). Read from Content.WordOpenXML, about 15 s - CountStrayDirectFormattingRuns should return 0
 PASS              Copy ()       Test = 99     0             0             CountFrontMatterSeparationViolations
-  Rule: the RWB front matter and the Study Bible are kept apart (RT-24, 2026-11-12) - the leading RWBFront sections hold only RWBFront paragraph styles and no footnote, endnote, field, hyperlink, table, shape or comment, and no RWBFront style is used after them - CountFrontMatterSeparationViolations should return 0
+  Rule: the RWB front matter and the Study Bible are kept apart (RT-24, 2026-11-12) - the leading RWBFront sections hold only RWBFront paragraph styles and no footnote, endnote, field, hyperlink, table, shape or comment, and no RWBFront style is used after them (RT-142: the italic RWBFrontItalic is allowed inside the back-matter styles RWBBackHeading and RWBBackBody) - CountFrontMatterSeparationViolations should return 0
 PASS              Copy ()       Test = 100    0             0             CountContractions
   Rule: formal voice (owner decision 2026-11-13, FU-51, RT-84) - no VerseText paragraph holds a contraction: a word ending in an apostrophe (U+2019) plus ll, re, ve, d, m or n't, or the word let's; the possessive 's is not a contraction - CountContractions (basFormalVoice) should return 0; Tests 60 to 65 still test their named forms
 PASS              Copy ()       Test = 101    0             0             CountNoteDoubleSpaces
   Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0.
-PASS              Copy ()       Test = 102    7553          7553          CountSoftHyphens
-  Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7553 (7512 main + 41 footnotes, measured on docm 56b7d1ed); a changed count needs the owner's decision before the baseline moves.
+PASS              Copy ()       Test = 102    7554          7554          CountSoftHyphens
+  Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7556 (7515 main + 41 footnotes; 7553 on docm 56b7d1ed, +3 owner soft hyphens 2026-12-06); a changed count needs the owner's decision before the baseline moves.
 PASS              Copy ()       Test = 103    0             0             CountSpacedEmDashes
   Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0.
 PASS              Copy ()       Test = 104    0             0             CountEncodingDamage
   Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0.
-The Total Runtime: 757.77 seconds
-[2026-11-30 12:48:42] Completed
+PASS              Copy ()       Test = 105    0             0             CountBackMatterMismatches
+  Rule: the back matter equals its approved text file (RT-142, owner 2026-12-01) - the Names of God appendix after Revelation (styles RWBBackHeading and RWBBackBody, italics RWBFrontItalic, the divine name DivineName - K-12 2026-12-06) holds exactly the paragraphs of frontmatter/rwb-back-matter.txt beside the docm, in order, with the same style, text, italic spans and divine-name spans; it is its own section directly after the last verse, with the header of its first heading, not linked (L-2), and no back-matter paragraph stands elsewhere - CountBackMatterMismatches expected 0
+PASS              Copy ()       Test = 106    0             0             CountBibleIndexPageMismatches
+  Rule: the Bible index page numbers are right (FU-143, owner 2026-12-02) - each of the 66 BibleIndexList rows ends with the page on which the Heading 1 of its book starts, as the page shows it (the displayed number in the number style of the book's section); typed numbers, no fields; regenerate with basPageLists.RegeneratePageListsInDocm - CountBibleIndexPageMismatches expected 0
+PASS              Copy ()       Test = 107    0             0             CountContentsPageMismatches
+  Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0
+PASS              Copy ()       Test = 108    0             0             CountDivineNamePlaceMismatches
+  Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0
+The Total Runtime: 804.63 seconds
+Passed 108 of 108 tests, Failed 0
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12781607 bytes | saved 2026-12-14 16:46:10
+[2026-12-14 16:59:47] Completed
 BibleClass VERSION: 0.2.0
 BibleClass VERSION_DATE: September 17, 2026
 == Word Build Info ==

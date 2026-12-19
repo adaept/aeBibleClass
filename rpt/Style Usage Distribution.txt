@@ -4,8 +4,8 @@ RWBFrontEpigraph: 1
 RWBFrontHeading: 2
 RWBFrontBody: 20
 RWBFrontSignature: 1
-RWBFrontCopyright: 4
-BodyText: 502
+RWBFrontCopyright: 2
+BodyText: 503
 FrontPageTopLine: 1
 TitleEyebrow: 2
 Title: 3
@@ -15,7 +15,7 @@ BodyTextTopLineCPBB: 26
 Acknowledgments: 1
 AuthorBodyText: 160
 Contents: 1
-ContentsRef: 13
+ContentsRef: 14
 BibleIndexEyebrow: 1
 BibleIndex: 2
 BibleIndexList: 66
@@ -38,10 +38,12 @@ VerseText: 31102
 Psalms BOOK: 5
 PsalmSuperscription: 116
 PsalmAcrostic: 22
+RWBBackHeading: 1
+RWBBackBody: 19
 AuthorSectionHead: 3
 Footnote Text: 1000
 ParallelText: 12
 ParallelHeader: 24
-TheHeaders: 138
+TheHeaders: 139
 TheFooters: 6
-Total paragraphs (all styles): 35053
+Total paragraphs (all styles): 35074

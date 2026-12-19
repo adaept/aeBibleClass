@@ -1372,3 +1372,13 @@ PROC_ERR:
     Resume PROC_EXIT
 End Sub
 
+Public Sub RT142_InsertBackMatterInDocm()
+    Dim nStyles As Long
+    Dim nParas As Long
+    nStyles = basRwbFrontMatter.CreateBackMatterStyles(ActiveDocument.Name)
+    Debug.Print "CreateBackMatterStyles: " & nStyles & " (-1 = failed: " & basRwbFrontMatter.FrontMatterLastError() & ")"
+    If nStyles < 0 Then Exit Sub
+    nParas = basRwbFrontMatter.InsertBackMatter("C:\adaept\aeBibleClass\frontmatter\rwb-back-matter.txt", ActiveDocument.Name)
+    Debug.Print "InsertBackMatter: " & nParas & " paragraph(s) (-1 = refused or failed: " & basRwbFrontMatter.FrontMatterLastError() & ")"
+End Sub
+
