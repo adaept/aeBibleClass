@@ -3,14 +3,17 @@
 # (RT-166, owner 2026-12-05: tools/check-ascii.mjs, ceiling tools/check-ascii-baseline.json). Refuses the commit on any violation.
 # R1217-8 and R1217-7 (2026-12-17): a staged VBA module is measured by tools/check-vba-quality.mjs and a staged py/ tool by
 # py/quality_ratchet.py (WSL); each count may fall but never rise against its ceiling.
+# S-2b (owner 2026-12-18): this repository is PUBLIC; tools/check-ignored.mjs refuses a staged file that .gitignore ignores (a docm,
+# Bible/, a third-party drop added with git add -f).
 # Install once per clone: git config core.hooksPath .githooks
 # Deliberate bypass: git commit --no-verify. A bypass is not silent later: node tools/check-eol.mjs, node tools/check-ascii.mjs,
-# node tools/check-vba-quality.mjs, py/quality_ratchet.py and their tests (node --test "tools/*.test.mjs",
-# python3 -I py/test_quality_ratchet.py) fail until it is fixed.
+# node tools/check-ignored.mjs --all, node tools/check-vba-quality.mjs, py/quality_ratchet.py and their tests
+# (node --test "tools/*.test.mjs", python3 -I py/test_quality_ratchet.py) fail until it is fixed.
 root=$(git rev-parse --show-toplevel)
 staged=$(git diff --cached --name-only)
 node "$root/tools/check-eol.mjs" || exit 1
 node "$root/tools/check-ascii.mjs" || exit 1
+node "$root/tools/check-ignored.mjs" || exit 1
 if echo "$staged" | grep -Eq '^(src|aeRibbon/src)/[^/]*[.](bas|cls|frm)$'; then
   node "$root/tools/check-vba-quality.mjs" || exit 1
 fi
