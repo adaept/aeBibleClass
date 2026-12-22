@@ -1,6 +1,6 @@
 1234567890123412345678901234123456789012341234567890123412345678901234
 Pass/Fail     Copy ()       Test Num      Result        Expected      Function
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12781607 bytes | saved 2026-12-14 16:46:10
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12777919 bytes | saved 2026-12-22 11:26:46
 PASS              Copy ()       Test = 1      0             0             CountDoubleSpaces
   Rule: Multiple spaces are not allowed in text - CountDoubleSpaces should return 0
 PASS              Copy ()       Test = 2      0             0             CountDoubleSpacesInShapes
@@ -217,10 +217,11 @@ PASS              Copy ()       Test = 107    0             0             CountC
   Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0
 PASS              Copy ()       Test = 108    0             0             CountDivineNamePlaceMismatches
   Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0
-The Total Runtime: 804.63 seconds
+The Total Runtime: 1181.67 seconds
 Passed 108 of 108 tests, Failed 0
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12781607 bytes | saved 2026-12-14 16:46:10
-[2026-12-14 16:59:47] Completed
+Lap logs: 0 problems
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12777919 bytes | saved 2026-12-22 11:26:46
+[2026-12-22 11:47:40] Completed
 BibleClass VERSION: 0.2.0
 BibleClass VERSION_DATE: September 17, 2026
 == Word Build Info ==

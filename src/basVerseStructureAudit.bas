@@ -3,6 +3,10 @@ Option Explicit
 Option Compare Text
 Option Private Module
 
+' R1217-10 D: lap log problems of the current full test run (LapWriteFailed); the run writes LapWriteSummaryLine into rpt\TestReport.txt.
+Private m_lapWriteFailures As Long
+Private m_lapFirstFailure As String
+
 Public Const MODULE_NOT_EMPTY_DUMMY As String = vbNullString
 
 ' Module-level cache for GetMarkerTotals - persists across aeBibleClass
@@ -554,6 +558,7 @@ Private Sub MarkerPrime()
     End With
     QueryPerformanceCounter q1
     MarkerLapLog "      prime Find took " & Format$((q1 - q0) / qpf, "0.0") & " s; canary after: " & StyleReadCanary()
+    If Err.Number <> 0 Then LapWriteFailed "MarkerPrime", Err.Number, Err.Description
 End Sub
 
 Private Function MarkerLapHeader(ByRef paraCount As Long) As String
@@ -571,6 +576,7 @@ Private Function MarkerLapHeader(ByRef paraCount As Long) As String
         " | TrackRevisions " & ActiveDocument.TrackRevisions & " | documents open " & Documents.Count & _
         vbCrLf & "start: " & MemSnapshot()
     MarkerLapHeader = s
+    If Err.Number <> 0 Then LapWriteFailed "MarkerLapHeader", Err.Number, Err.Description
 End Function
 
 Private Sub MarkerLapLog(ByVal sLine As String, Optional ByVal bNewFile As Boolean = False)
@@ -585,6 +591,7 @@ Private Sub MarkerLapLog(ByVal sLine As String, Optional ByVal bNewFile As Boole
     ' Clock time on every line so a stall can be matched to the Windows event log (Modern Standby).
     Print #fileNum, Format$(Now, "hh:nn:ss") & " " & sLine
     Close #fileNum
+    If Err.Number <> 0 Then LapWriteFailed "MarkerLapLog (rpt\MarkerTotalsLaps.txt)", Err.Number, Err.Description
 End Sub
 
 ' ==========================================================================
@@ -850,6 +857,7 @@ Private Sub MarkerOutsideLapsWrite(ByVal sContent As String)
     Set oStream = oFSO.CreateTextFile(ActiveDocument.Path & "\rpt\MarkerOutsideLaps.txt", True, False)
     oStream.Write sContent
     oStream.Close
+    If Err.Number <> 0 Then LapWriteFailed "MarkerOutsideLapsWrite (rpt\MarkerOutsideLaps.txt)", Err.Number, Err.Description
 End Sub
 
 ' --------------------------------------------------------------------------
@@ -2056,4 +2064,26 @@ Private Function LeadingDigits(ByVal s As String) As String
         If ch < "0" Or ch > "9" Then Exit For
     Next i
     LeadingDigits = Left$(s, i - 1)
+End Function
+
+' R1217-10 D (owner 2026-12-22: a Debug.Print line scrolls away in a long run, so it is not actionable). The lap writers
+' (LogTestLap, StartTestLaps, MarkerPrime, MarkerLapHeader, MarkerLapLog, MarkerOutsideLapsWrite) keep On Error Resume Next, so a
+' lap log can never stop a test run; each one counts a failed write here instead. RunBibleClassTests writes the summary line
+' into rpt\TestReport.txt after "Passed N of N tests", so a lost lap log is seen after the run (the gate's parser ignores the line).
+Public Sub LapWriteReset()
+    m_lapWriteFailures = 0
+    m_lapFirstFailure = vbNullString
+End Sub
+
+Public Sub LapWriteFailed(ByVal sWhere As String, ByVal errNumber As Long, ByVal errText As String)
+    m_lapWriteFailures = m_lapWriteFailures + 1
+    If m_lapWriteFailures = 1 Then m_lapFirstFailure = sWhere & " (Err " & errNumber & ": " & errText & ")"
+End Sub
+
+Public Function LapWriteSummaryLine() As String
+    If m_lapWriteFailures = 0 Then
+        LapWriteSummaryLine = "Lap logs: 0 problems"
+    Else
+        LapWriteSummaryLine = "Lap logs: " & m_lapWriteFailures & " problem(s), lap files incomplete; the first: " & m_lapFirstFailure
+    End If
 End Function

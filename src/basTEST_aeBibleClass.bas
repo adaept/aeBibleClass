@@ -92,7 +92,7 @@ Public Sub GitAutoTagRelease()
     Const sTag As String = "v0.1.1"
     Const sMessage As String = "Release version 0.1.1"
     Const sBranch As String = "main" ' adjust if needed
-    Const sRepoPath As String = "C:\adaept\aeBibleClass" ' local repo folder
+    Dim sRepoPath As String: sRepoPath = RepoFolder() ' local repo folder (R1217-13)
     Dim shellCmd As String, cmdOutput As String, errOutput As String
     Dim wsh As Object: Set wsh = CreateObject("WScript.Shell")
     Dim oExec As Object

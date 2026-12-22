@@ -1519,7 +1519,7 @@ Public Function GetExportSettings() As Object
     ' RT-40: after the save and the checks, aeRWB npm run rwb.fontsfinish subsets the embedded fonts to the six faces the Bible uses,
     ' rewrites every Microsoft font name, checks the result independently and replaces the docx. Needs Node on the PATH of this Word.
     d("FinishFontsInNode") = True
-    d("RwbToolsFolder") = "C:\adaept\aeRWB"
+    d("RwbToolsFolder") = SiblingFolder("aeRWB")
     ' RT-146e (PB-2, owner 2026-11-28: no change to src and no docm move): the folder for the docx, the work copy and the Pass 9
     ' snapshot. Empty = the folder of the source docm (the behaviour before RT-146e). Refused: a missing folder, a folder under
     ' OneDrive (backup only), the src folder. A full path, for example C:\adaept\aeTest\export\.
@@ -2433,10 +2433,27 @@ End Function
 ' when it has none.
 Private Function GetLinkedStyle(ByVal oSty As Object) As Object
     Dim oLink As Object
+    Dim nLinkType As Long
+    Dim sLinkName As String
     On Error Resume Next
     Set oLink = oSty.LinkStyle
     If Err.Number <> 0 Then Set oLink = Nothing
     Err.Clear
+    If oLink Is Nothing Then Exit Function
+    ' R1217-10: read the link's type and name first, then test them with errors on. Before, the reads sat inside the If
+    ' conditions under Resume Next: a failed read ran the Then branch (VBA's rule) and dropped the link without a word, so an
+    ' unapplied paragraph style whose linked character style is in use counted as unused (Pass 4e could remove it). A failed
+    ' read now keeps the link (the caller then searches for it: the style is kept) and says so in rpt\RadiantWordBibleExport.txt.
+    nLinkType = oLink.Type
+    If Err.Number = 0 Then sLinkName = oLink.NameLocal
+    If Err.Number <> 0 Then
+        ExportLog "  WARNING GetLinkedStyle: " & oSty.NameLocal & ": the linked style could not be read (Err " & Err.Number & ": " & _
+            Err.Description & "); kept as linked, so the style is not removed"
+        On Error GoTo 0
+        Set GetLinkedStyle = oLink
+        Exit Function
+    End If
+    On Error GoTo 0
     ' Accept only a genuine linked pair: a character style whose name starts
     ' with the paragraph style's name (e.g. "AuthorBodyText Char"). Cause
     ' NOT confirmed: in the 2026-10-09 12:36 run 28 styles, most of them
@@ -2444,12 +2461,10 @@ Private Function GetLinkedStyle(ByVal oSty As Object) As Object
     ' that hands back an unrelated style (Find then matches everything) is
     ' the working hypothesis. The "why" text in the Pass4e log lines shows
     ' which path fired.
-    If Not oLink Is Nothing Then
-        If oLink.Type <> wdStyleTypeCharacter Then
-            Set oLink = Nothing
-        ElseIf InStr(1, oLink.NameLocal, oSty.NameLocal, vbTextCompare) <> 1 Then
-            Set oLink = Nothing
-        End If
+    If nLinkType <> wdStyleTypeCharacter Then
+        Set oLink = Nothing
+    ElseIf InStr(1, sLinkName, oSty.NameLocal, vbTextCompare) <> 1 Then
+        Set oLink = Nothing
     End If
     Set GetLinkedStyle = oLink
 End Function

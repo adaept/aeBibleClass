@@ -64,7 +64,7 @@ Private Sub Class_Initialize()
     End If
     ' Provide a default value for the SourceFolder and ImportFolder properties
     aeWordGitSourceFolder = "default"
-    aeWordGitType.SourceFolder = "C:\adaept\aeWordGit\src\"
+    aeWordGitType.SourceFolder = SiblingFolder("aeWordGit") & "\src\"
     aeWordGitType.UserSourceFolder = ActiveDocument.Path & "\src\"
 
     Debug.Print "Class_Initialize"

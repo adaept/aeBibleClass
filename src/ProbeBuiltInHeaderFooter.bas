@@ -101,7 +101,7 @@ Done:
     Debug.Print sOut
     Dim ff As Integer
     ff = FreeFile
-    Open "C:\adaept\aeTest\probe-builtin-hf.txt" For Output As #ff
+    Open SiblingFolder("aeTest") & "\probe-builtin-hf.txt" For Output As #ff
     Print #ff, sOut
     Close #ff
     Exit Sub

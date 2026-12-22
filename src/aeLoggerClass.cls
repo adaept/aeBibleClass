@@ -134,7 +134,7 @@ Public Sub TestLogging()
     Debug.Print "Log_Init called at "; Now
     Dim s As String
     s = ChrW(&H5D0) & ChrW(&H5B1) & ChrW(&H5DC) & ChrW(&H5D4) & ChrW(&H5D9) & ChrW(&H5DD)
-    Log_Init "C:\Temp\audit.txt"
+    Log_Init Environ$("TEMP") & "\audit.txt"
     Log_UnicodeDetail "<<<Log_Init called at " & Now & ">>>"
     Log_UnicodeDetail s
     s = ChrW(&H5D0) & ChrW(&H5B1) & ChrW(&H5DC) & ChrW(&H5B9) & ChrW(&H5D4) & ChrW(&H5B4) & ChrW(&H5DD)

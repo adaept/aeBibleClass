@@ -81,7 +81,7 @@ Public Sub SaveAsPDF_NoOpen()
     startTime = Timer
     Debug.Print "Expected time ~130 seconds"
 
-    pdfPath = "C:\adaept\aeBibleClass\Peter-USE REFINED English Bible CONTENTS.pdf"
+    pdfPath = RepoFolder() & "\Peter-USE REFINED English Bible CONTENTS.pdf"
     ActiveDocument.ExportAsFixedFormat OutputFileName:=pdfPath, _
         ExportFormat:=wdExportFormatPDF, _
         OpenAfterExport:=False
@@ -108,7 +108,7 @@ Public Sub RunRepairWrappedVerseMarkers_Across_Pages_From(startPage As Long)
     sessionID = Format(Now, "yyyyMMdd_HHmmss")
 
     Dim logPath As String
-    logPath = "C:\adaept\aeBibleClass\rpt\RepairLog.txt"
+    logPath = RepoFolder() & "\rpt\RepairLog.txt"
 
     Dim logFile As Integer
     logFile = FreeFile

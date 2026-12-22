@@ -78,3 +78,17 @@ End Function
 Public Function ClearLog() As String
     ClearLog = m_log
 End Function
+
+' R1217-13 (D-5, S-2 of rvw/Code_review 2026-12-17.md): the repository folder and the folders beside it, so no procedure
+' hard-codes a drive path. The docm sits in the repository root (ImportAllVBAFiles reads the same ThisDocument.Path),
+' so today this is C:\adaept\aeBibleClass.
+Public Function RepoFolder() As String
+    RepoFolder = ThisDocument.Path
+End Function
+
+' A folder beside the repository: SiblingFolder("aeRWB") is C:\adaept\aeRWB today.
+Public Function SiblingFolder(ByVal siblingName As String) As String
+    Dim repo As String
+    repo = RepoFolder()
+    SiblingFolder = Left$(repo, InStrRev(repo, "\")) & siblingName
+End Function

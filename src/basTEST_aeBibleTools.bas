@@ -527,9 +527,11 @@ PROC_ERR:
     Resume PROC_EXIT
 End Sub
 
-Public Sub TestComp()
+' R1217-13: the two documents are arguments; the fixed pair (one of them under OneDrive) no longer exists.
+' Example: TestComp RepoFolder() & "\a.docx", RepoFolder() & "\b.docx"
+Public Sub TestComp(ByVal originalPath As String, ByVal modifiedPath As String)
     On Error GoTo PROC_ERR
-    CompareDocuments "C:\adaept\aeBibleClass\Peter-USE REFINED English Bible CONTENTS.docx", "C:\Users\peter\OneDrive\Documents\Peter-USE REFINED English Bible CONTENTS - Copy (49).docx"
+    CompareDocuments originalPath, modifiedPath
 
 PROC_EXIT:
     Exit Sub
@@ -1779,7 +1781,7 @@ Public Sub ValidateTaskInChangelogModule()
     lineNum = val(Split(permalink, "#L")(1))
 
     Dim changelogModulePath As String
-    changelogModulePath = "C:\adaept\aeBibleClass\src\basChangeLog_aeBibleClass.bas" ' Change as needed
+    changelogModulePath = RepoFolder() & "\src\basChangeLog_aeBibleClass.bas"
 
     Dim fs As Object: Set fs = CreateObject("Scripting.FileSystemObject")
     Dim ts As Object: Set ts = fs.OpenTextFile(changelogModulePath, 1)
@@ -1887,7 +1889,7 @@ Public Sub PrintCompactSectionLayoutInfo()
     Dim outputFile As String
     Dim outputText As String
     Dim fileNum As Integer
-    outputFile = "C:\adaept\aeBibleClass\rpt\DocumentLayoutReport.txt"  ' Change to desired path
+    outputFile = RepoFolder() & "\rpt\DocumentLayoutReport.txt"
 
     ' Open the text file to write
     fileNum = FreeFile
@@ -2163,7 +2165,7 @@ Public Sub BuildHeadingIndexToCSV()
     Dim fileNum As Integer
 
     'csvPath = Environ("USERPROFILE") & "\Desktop\HeadingIndex.csv"
-    csvPath = "C:\adaept\aeBibleClass\rpt\HeadingIndex.txt"
+    csvPath = RepoFolder() & "\rpt\HeadingIndex.txt"
     fileNum = FreeFile
 
     Open csvPath For Output As #fileNum
@@ -2211,7 +2213,7 @@ Public Sub LoadHeadingIndexFromCSV()
 
     Set HeadingBuffer = CreateObject("Scripting.Dictionary")
     'csvPath = Environ("USERPROFILE") & "\Desktop\HeadingIndex.csv"
-    csvPath = "C:\adaept\aeBibleClass\rpt\HeadingIndex.txt"
+    csvPath = RepoFolder() & "\rpt\HeadingIndex.txt"
 
     If Dir(csvPath) = "" Then
         MsgBox "CSV file not found: " & csvPath

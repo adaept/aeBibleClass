@@ -507,6 +507,7 @@ Private Sub LogTestLap(ByVal num As Long, ByVal testSeconds As Double)
     Open ActiveDocument.Path & "\rpt\TestLaps.txt" For Append As #fileNum
     Print #fileNum, sLine
     Close #fileNum
+    If Err.Number <> 0 Then LapWriteFailed "LogTestLap (rpt\TestLaps.txt), Test " & num, Err.Number, Err.Description
 End Sub
 
 ' Window state after a test, for the "style reads got slow" hunt: the view type
@@ -525,6 +526,7 @@ End Function
 ' readable, so the starting memory line is the "fresh vs primed" evidence.
 Private Sub StartTestLaps()
     On Error Resume Next
+    LapWriteReset   ' R1217-10 D: a new full run starts with 0 lap log problems
     Dim fileNum As Integer
 
     m_lapRunStart = Timer
@@ -534,6 +536,7 @@ Private Sub StartTestLaps()
         & " | documents open: " & Documents.Count & " | SkipTestArray Items: " & (UBound(SkipTestArray) - LBound(SkipTestArray) + 1)
     Print #fileNum, "start: " & MemSnapshot() & " | " & StyleReadCanary() & " | " & WindowStateLabel() & " | " & PowerStateLabel()
     Close #fileNum
+    If Err.Number <> 0 Then LapWriteFailed "StartTestLaps (rpt\TestLaps.txt)", Err.Number, Err.Description
 End Sub
 
 Private Function HexToUnicodeLabel(cp As Long) As String
@@ -1095,6 +1098,8 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
     If TestReportFlag And OneTest = 0 Then BufAppend "The Total Runtime: " & TheTotalRuntime & " seconds"
     Debug.Print ResultSummaryLine
     If TestReportFlag And OneTest = 0 Then BufAppend ResultSummaryLine
+    Debug.Print LapWriteSummaryLine
+    If TestReportFlag And OneTest = 0 Then BufAppend LapWriteSummaryLine
     Debug.Print TestedDocumentLine
     If TestReportFlag And OneTest = 0 Then BufAppend TestedDocumentLine
     
