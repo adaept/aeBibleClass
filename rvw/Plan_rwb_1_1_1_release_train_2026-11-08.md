@@ -174,7 +174,7 @@ Status legend: ✅ Done | 🟡 In progress | 🔴 Blocked | ⚪ Not started.
 | RT-41 | Full VBA suite (99 tests), fresh Word, AC power | Owner | 2 | 100 | - | R111-7 | RT-40 | ✅ 2026-11-15 owner: full `RUN_THE_TESTS` 100 of 100 PASS, no SKIP, Completed 15:18 (1,838 s); Test 84 0, Test 94 31,102 of 31,102, Test 99 0, Test 100 0 |
 | RT-42 | `rwb.export` (1.1.1), `rwb.verify --docx`, review in `C:\adaept\aeTest\rwb-export\`, promote | Node | 1 | 100 | - | RX-26 | RT-41, RT-75, RT-78, RT-81, RT-82, RT-83, RT-84, RT-86, RT-90, RT-92 | ✅ 2026-12-18 (D2 step 4): `rwb.release` on the accepted US pilot 8 docx (435aa8f1, fingerprint 21d08ca5) with `--status release --version 1.1.1 --release-tag rwb-text-v1.1.1-en-us --id rwb-1.1.1-en-us`, dry run first, then all 10 stages PASS: set `C:/adaept/aeTest/release-en-us-1.1.1/out/`, ledger entry `rwb-1.1.1-en-us` (release), docm archive `Bible/rwb-text-v1.1.1-en-us-BlankBibleCopy.docm` (88f09679), frozen copy `OneDrive/Backups/adaept/aeBibleAddin-releases/rwb-text-v1.1.1-en-us-2026-12-19/`, promote a no-op (aeRWB already holds pilot 8); `rwb.verify --docx` PASS; the owner signed `SHA256SUMS` (minisign verified with key E485E3306318093C), `rwb.verify` PASS again. Review: the set is pilot 8 accepted by the owner (D2). RT-92 (a dependency) stays deferred by the owner to printing |
 | RT-43 | Full release gate (guards `rwbExports` and the fonts guard) | Add-in | 1 | 100 | RT-32b | RX-11 | RT-42 | ✅ 2026-12-18 (D2 step 5): the full gate `release_gate.py --version v1.2.6 --language en-US` PASSED all 12 guards on the release docx 435aa8f1, the archived docm 88f09679 and the signed set `C:/adaept/aeTest/release-en-us-1.1.1/out/` (smoke and G8 confirmed by the owner in Word with the live v1.2.6 add-in); edition stamp `releases/gate-v1.2.6-en-US.json`; RELEASES.md rows (the release table and the archive index). Earlier: 2026-11-25 the TRAIN EVIDENCE is built (scripts/train_evidence.py release_gate, checks G1 to G8, read-only; the guard's van of D2 is measured, all open); 2026-12-04 G9 added (owner, FU-153): the docx has no ISBN placeholder; the release itself is NOT done |
-| RT-44 | Tags `rwb-v1.1.1` and `rwb-text-v1.1.1`, edition ledger entry, RELEASES rows, baseline re-pin LAST, delete the NOTICE exception | Add-in | 2 | 0 | RT-04a | R111-8, RX-24 | RT-43, RT-85 | ⚪ 2026-11-25 the TRAIN EVIDENCE is built (scripts/train_evidence.py release_gate, checks G1 to G8, read-only; the guard's van of D2 is measured, all open); the release itself is NOT done |
+| RT-44 | Tags `rwb-v1.1.1` and `rwb-text-v1.1.1`, edition ledger entry, RELEASES rows, baseline re-pin LAST, delete the NOTICE exception | Add-in | 2 | 100 | RT-04a | R111-8, RX-24 | RT-43, RT-85 | ✅ S-2 2026-12-24 (verified): done 2026-12-19 (D2 steps 6 and 7): tags `rwb-v1.1.1` (aeBibleClass `f1ae225`) and `rwb-text-v1.1.1-en-us` (`adaept/RadiantWord-app`), ledger entry `rwb-1.1.1-en-us`, RELEASES.md rows, the re-pin `js-port-baseline-2026-12-19` LAST after a clean parity run (RELEASES.md 2026-12-19 update); the NOTICE exception deleted (RT-75); train D2 arrived 8 of 8. Earlier: 2026-11-25 the train evidence was built (G1 to G8) |
 | **Phase 5: original languages in the back matter (the NEXT version after RWB 1.1.1; milestone RT-157; owner 2026-12-01)** | | | | | | | | |
 | RT-143 | **List of New Testament quotations of verses that contain YHWH (print back matter)** (FU-112, owner decision 2026-11-25: print list AND the online toggle; NOT part of Pilot 3): "New Testament verse, quoted verse, as the RWB prints each" (for example Joel 2:32 and Rom 10:13; Isa 40:3 and Matt 3:3; Isa 45:23 and Phil 2:10-11); states only the quotation relation, no interpretation. First count the pairs (estimated 30 to 50) and check each against the Greek and Hebrew source texts: the cross-reference data is not in the repository. Weight 0 until the owner decides WHEN | Owner | 0 | 0 | - | - | RT-127 | ⚪ 2026-12-01 OWNER DECISION, option C: the full list is for the NEXT version (after RWB 1.1.1); 1.1.1 carries a short paragraph with three example pairs in the RT-142 appendix (earlier: 2026-11-25 decided to do; timing open); 2026-12-04 owner: no open decision for 1.1.1, off the open-decision list; choosing the source of the verse pairs is its first step when Phase 5 starts |
 | RT-155 | **Hebrew and Greek letters in the back matter** (owner 2026-12-01, note 1a): measured 2026-12-01 with aeRWB's own font reader on the installed edition fonts: **Liberation Serif covers the Hebrew letters (27 of 27) and vowel points (24 of 24) and polytonic Greek (all 233 assigned)**; Carlito and Noto Sans cover Greek but no Hebrew. So NO new font: two character styles in Liberation Serif (for example `OriginalHebrew`, `OriginalGreek`); Hebrew right to left inside an English line (check the bidi result in Word and the PDF, and decide direction marks against Test 73 and the language-profile group `directionMarks`); the font subset keeps the glyphs the text uses (check the KEEP_FACES rule and `check_embedded_fonts`); an audit that every Hebrew or Greek character carries one of the two styles; then the Names of God table (RT-142) shows the Hebrew beside the transliteration | VBA | 0 | 0 | - | RT-142 | RT-142 | ⚪ 2026-12-01 owner accepted for the next version (review 2026-11-27 section 18); not started |
@@ -209,13 +209,13 @@ Status legend: ✅ Done | 🟡 In progress | 🔴 Blocked | ⚪ Not started.
 ### Progress of this side (generated; the same figures are in the hub plan section 2a)
 
 <!-- PROGRESS:BEGIN -->
-**Overall: 93% complete** (143 of 164 tasks finished; 309.05 of 333 effort points done). Generated from the table above by `npm run release.progress -- --write`; do not edit by hand.
+**Overall: 93% complete** (144 of 164 tasks finished; 311.05 of 333 effort points done). Generated from the table above by `npm run release.progress -- --write`; do not edit by hand.
 
 | By side | Tasks | Finished | Points done / total | % |
 |---|---|---|---|---|
 | VBA (aeBibleClass) | 41 | 36 | 84.10 / 88 | 96% |
 | Node (aeRWB, release, RadiantWordBible) | 71 | 65 | 141.05 / 144 | 98% |
-| Add-in (aeBibleAddin) | 29 | 24 | 52.70 / 61 | 86% |
+| Add-in (aeBibleAddin) | 29 | 25 | 54.70 / 61 | 90% |
 | Owner (decisions, Word sessions, writing) | 23 | 18 | 31.20 / 40 | 78% |
 
 | By phase | Tasks | Finished | Points done / total | % |
@@ -224,11 +224,11 @@ Status legend: ✅ Done | 🟡 In progress | 🔴 Blocked | ⚪ Not started.
 | Phase 1 | 13 | 13 | 29.00 / 29 | 100% |
 | Phase 2 | 6 | 6 | 18.00 / 18 | 100% |
 | Phase 3 | 103 | 87 | 174.30 / 194 | 90% |
-| Phase 4 | 6 | 5 | 11.00 / 13 | 85% |
+| Phase 4 | 6 | 6 | 13.00 / 13 | 100% |
 | Phase 5 | 0 | 0 | 0.00 / 0 | 0% |
 | Cross-cutting (during the process) | 22 | 18 | 44.75 / 47 | 95% |
 
-Open points that wait on the owner: 8.80 of 40; open points of build work (VBA, Node, add-in): 15.15 of 293.
+Open points that wait on the owner: 8.80 of 40; open points of build work (VBA, Node, add-in): 13.15 of 293.
 Tasks with weight 0 are listed but not counted: RT-72, RT-95, RT-144, RT-159, RT-106, RT-109, RT-126, RT-143, RT-155, RT-156, RT-157, RT-53.
 <!-- PROGRESS:END -->
 
