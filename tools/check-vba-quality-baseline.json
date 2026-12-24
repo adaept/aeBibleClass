@@ -38,7 +38,6 @@
     "src/ProbeBuiltInHeaderFooter.bas": {
       "columns": 1,
       "length": 1,
-      "paths": 1,
       "names": 9
     },
     "src/ThisDocument.cls": {
@@ -76,7 +75,6 @@
       "names": 62
     },
     "src/aeLoggerClass.cls": {
-      "paths": 1,
       "names": 3
     },
     "src/aeLongProcessClass.cls": {
@@ -98,8 +96,7 @@
     "src/aeWordGitClass.cls": {
       "columns": 1,
       "length": 3,
-      "msgbox": 13,
-      "paths": 1
+      "msgbox": 13
     },
     "src/basAuditDocument.bas": {
       "columns": 1,
@@ -118,7 +115,6 @@
       "columns": 7,
       "length": 14,
       "resumeNext": 14,
-      "paths": 1,
       "names": 41
     },
     "src/basBiblePalette.bas": {
@@ -228,8 +224,7 @@
     "src/basTEST_aeBibleClass.bas": {
       "columns": 2,
       "length": 1,
-      "msgbox": 9,
-      "paths": 1
+      "msgbox": 9
     },
     "src/basTEST_aeBibleConfig.bas": {
       "columns": 1,
@@ -246,11 +241,10 @@
       "names": 24
     },
     "src/basTEST_aeBibleTools.bas": {
-      "columns": 49,
+      "columns": 48,
       "length": 25,
       "resumeNext": 7,
       "msgbox": 75,
-      "paths": 5,
       "names": 72
     },
     "src/basTEST_aeWordGitClass.bas": {
@@ -279,7 +273,6 @@
       "length": 12,
       "resumeNext": 21,
       "msgbox": 29,
-      "paths": 2,
       "names": 30
     },
     "src/basWordSettingsDiagnostic.bas": {
