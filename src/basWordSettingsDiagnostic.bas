@@ -296,10 +296,10 @@ Private Function StyleIsAppliedAnywhere(sName As String) As Boolean
     Dim p As Word.Paragraph
     Dim sec As Word.Section
 
-    ' Body paragraphs
-    On Error Resume Next
+    ' Body paragraphs. ParagraphHasStyle reads each style under its own handler (2026-12-26): the old On Error Resume Next
+    ' around these loops sent a failed "If p.Style = sName" into its Then branch, so an unreadable style counted as a match.
     For Each p In ActiveDocument.Paragraphs
-        If p.Style = sName Then
+        If ParagraphHasStyle(p, sName) Then
             StyleIsAppliedAnywhere = True
             GoTo PROC_EXIT
         End If
@@ -310,7 +310,7 @@ Private Function StyleIsAppliedAnywhere(sName As String) As Boolean
         Dim hdrFtr As HeaderFooter
         For Each hdrFtr In sec.Headers
             For Each p In hdrFtr.Range.Paragraphs
-                If p.Style = sName Then
+                If ParagraphHasStyle(p, sName) Then
                     StyleIsAppliedAnywhere = True
                     GoTo PROC_EXIT
                 End If
@@ -318,15 +318,13 @@ Private Function StyleIsAppliedAnywhere(sName As String) As Boolean
         Next hdrFtr
         For Each hdrFtr In sec.Footers
             For Each p In hdrFtr.Range.Paragraphs
-                If p.Style = sName Then
+                If ParagraphHasStyle(p, sName) Then
                     StyleIsAppliedAnywhere = True
                     GoTo PROC_EXIT
                 End If
             Next p
         Next hdrFtr
     Next sec
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
 
 PROC_EXIT:
     Exit Function
@@ -336,24 +334,16 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function StyleIsApplied(sName As String) As Boolean
+' True when the paragraph's style is sName. A style that cannot be read is NOT a match and is reported (2026-12-26).
+Private Function ParagraphHasStyle(ByVal oPara As Word.Paragraph, ByVal sName As String) As Boolean
     On Error GoTo PROC_ERR
-    Dim p As Word.Paragraph
-    On Error Resume Next
-    For Each p In ActiveDocument.Paragraphs
-        If p.Style = sName Then
-            StyleIsApplied = True
-            GoTo PROC_EXIT
-        End If
-    Next p
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
+    ParagraphHasStyle = (oPara.Style = sName)
 
 PROC_EXIT:
     Exit Function
 PROC_ERR:
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
-                ") in procedure StyleIsApplied of Module basWordSettingsDiagnostic"
+                ") in procedure ParagraphHasStyle of Module basWordSettingsDiagnostic (style unreadable, counted as no match)"
     Resume PROC_EXIT
 End Function
 

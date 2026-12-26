@@ -108,3 +108,4 @@ start: Word ws 601 MB, peak 1364 MB, private 482 MB | free 5334 MB | pgIn (basel
 13:11:29 | Test 06 |      4.7 s | run   1171.8 s | Word ws 2290 MB, peak 2328 MB, private 2443 MB | free 3961 MB | pgIn 26 | canary style 5.44 ms/read, Count 0.01 ms/read | view 3, Sel story 1 | power AC 100%
 13:11:33 | Test 07 |      3.0 s | run   1175.5 s | Word ws 2290 MB, peak 2328 MB, private 2443 MB | free 3960 MB | pgIn 0 | canary style 5.07 ms/read, Count 0.01 ms/read | view 3, Sel story 1 | power AC 100%
 13:12:22 | Test 08 |     47.8 s | run   1224.0 s | Word ws 2291 MB, peak 2328 MB, private 2444 MB | free 3959 MB | pgIn 3294 | canary style 7.46 ms/read, Count 0.01 ms/read | view 3, Sel story 1 | power AC 100%
+15:30:21 | Test 48 |      1.0 s | run      1.0 s | Word ws 637 MB, peak 1456 MB, private 518 MB | free 4188 MB | pgIn (baseline) | canary style 0.97 ms/read, Count 0.01 ms/read | view 3, Sel story 1 | power AC 100%

@@ -248,8 +248,8 @@
     },
     "src/basWordSettingsDiagnostic.bas": {
       "length": 2,
-      "resumeNext": 4,
-      "names": 12
+      "resumeNext": 2,
+      "names": 10
     },
     "src/bas_TODO.bas": {
       "columns": 15

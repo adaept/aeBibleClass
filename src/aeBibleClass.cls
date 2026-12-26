@@ -2971,9 +2971,14 @@ Private Function AuditLiberationSansNarrowStyleDetails() As Long
     logBuffer = "=== Liberation Sans Narrow Style Definitions ===" & vbCrLf
 
     For Each s In ActiveDocument.Styles
+        ' Cleared for every style and the skip kept to the two reads (2026-12-26): a failed read used to leave the previous
+        ' style's font name in fName, and the old On Error GoTo 0 at the loop end switched PROC_ERR off for the whole function.
+        fName = ""
+        fSize = Empty
         On Error Resume Next
         fName = s.Font.Name
         fSize = s.Font.Size
+        On Error GoTo PROC_ERR
         If fName = "Liberation Sans Narrow" Then
             styleCount = styleCount + 1
             Select Case s.Type
@@ -2987,7 +2992,6 @@ Private Function AuditLiberationSansNarrowStyleDetails() As Long
                 "- Style: '" & s.NameLocal & "' | Type: " & pStyleType & _
                 " | Font Size: " & fSize & vbCrLf
         End If
-        On Error GoTo 0
     Next s
 
     'logBuffer = logBuffer & vbCrLf & "Total styles using Liberation Sans Narrow: " & styleCount
