@@ -91,10 +91,7 @@ Public Sub CreateEmphasisBlackStyle()
     Dim charStyle As Word.Style
 
     ' Check if the style already exists
-    On Error Resume Next
-    Set charStyle = ActiveDocument.Styles("EmphasisBlack")
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
+    Set charStyle = FindStyle(ActiveDocument, "EmphasisBlack")
 
     ' If the style doesn't exist, create it
     If charStyle Is Nothing Then
@@ -243,10 +240,7 @@ Public Sub AuditStyleUsage_PictureCaption()
 
     logBuffer = "=== Audit: Paragraph Style Usage for 'Picture Caption' ===" & vbCrLf
 
-    On Error Resume Next
-    Set s = ActiveDocument.Styles("Picture Caption")
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
+    Set s = FindStyle(ActiveDocument, "Picture Caption")
 
     If s Is Nothing Then
         Debug.Print "Style 'Picture Caption' not found in this document."
@@ -276,10 +270,7 @@ End Sub
 Public Sub RedefinePictureCaptionStyle_NotoSans()
     On Error GoTo PROC_ERR
     Dim s As Word.Style
-    On Error Resume Next
-    Set s = ActiveDocument.Styles("Picture Caption")
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
+    Set s = FindStyle(ActiveDocument, "Picture Caption")
 
     If s Is Nothing Then
         Debug.Print "'Picture Caption' style not found in this document."

@@ -66,7 +66,7 @@
     "src/aeBibleClass.cls": {
       "columns": 296,
       "length": 46,
-      "resumeNext": 19,
+      "resumeNext": 14,
       "msgbox": 3,
       "names": 62
     },
@@ -95,13 +95,13 @@
     },
     "src/basAuthorStyles.bas": {
       "length": 5,
-      "resumeNext": 5,
-      "names": 15
+      "resumeNext": 2,
+      "names": 14
     },
     "src/basBibleOnlyExport.bas": {
       "columns": 7,
       "length": 14,
-      "resumeNext": 14,
+      "resumeNext": 13,
       "names": 41
     },
     "src/basBiblePalette.bas": {
@@ -119,7 +119,7 @@
     "src/basDivineNameStyle.bas": {
       "columns": 9,
       "length": 4,
-      "resumeNext": 4,
+      "resumeNext": 3,
       "names": 33
     },
     "src/basDivineNames.bas": {
@@ -135,7 +135,6 @@
     },
     "src/basFixDocxRoutines.bas": {
       "length": 15,
-      "resumeNext": 15,
       "msgbox": 4,
       "names": 3
     },
@@ -169,7 +168,7 @@
     "src/basRwbFrontMatter.bas": {
       "columns": 60,
       "length": 8,
-      "resumeNext": 7,
+      "resumeNext": 6,
       "names": 58
     },
     "src/basSBL_VerseCountsGenerator.bas": {
@@ -188,7 +187,7 @@
     },
     "src/basStyleInspector.bas": {
       "length": 11,
-      "resumeNext": 15,
+      "resumeNext": 13,
       "msgbox": 1,
       "names": 41
     },
@@ -209,12 +208,12 @@
     "src/basTEST_aeBibleConfig.bas": {
       "columns": 1,
       "length": 5,
-      "resumeNext": 6,
+      "resumeNext": 2,
       "names": 21
     },
     "src/basTEST_aeBibleFonts.bas": {
       "length": 5,
-      "resumeNext": 6,
+      "resumeNext": 3,
       "names": 24
     },
     "src/basTEST_aeBibleTools.bas": {
@@ -236,7 +235,7 @@
     "src/basVerseStructureAudit.bas": {
       "columns": 2,
       "length": 12,
-      "resumeNext": 13,
+      "resumeNext": 12,
       "names": 39
     },
     "src/basWordRepairRunner.bas": {

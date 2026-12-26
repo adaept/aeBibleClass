@@ -1062,9 +1062,7 @@ Public Sub AuditCharStyleUsage(ByVal StyleName As String, _
 
     ' Pre-flight: style exists?
     Dim oStyle As Object
-    On Error Resume Next
-    Set oStyle = oDoc.Styles(StyleName)
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, StyleName)
     If oStyle Is Nothing Then
         Debug.Print "AuditCharStyleUsage: style """ & StyleName & """ not found."; " ["; _
                "AuditCharStyleUsage"; "]"

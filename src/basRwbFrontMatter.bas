@@ -1295,12 +1295,6 @@ Private Function MatchesItalicSpec(ByVal oStyle As Word.Style) As Boolean
     MatchesItalicSpec = CBool(oStyle.Font.Italic) And StrComp(CStr(oStyle.BaseStyle), BASE_CHARACTER_STYLE, vbTextCompare) = 0
 End Function
 
-Private Function FindStyle(ByVal oDoc As Word.Document, ByVal sName As String) As Word.Style
-    On Error Resume Next
-    Set FindStyle = oDoc.Styles(sName)
-    On Error GoTo 0
-End Function
-
 Private Function ResolveDoc(ByVal sDocName As String) As Word.Document
     If Len(sDocName) = 0 Then
         Set ResolveDoc = ActiveDocument

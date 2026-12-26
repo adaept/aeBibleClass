@@ -2257,14 +2257,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function StyleExists(ByVal oDoc As Object, ByVal StyleName As String) As Boolean
-    Dim oSty As Object
-    On Error Resume Next
-    Set oSty = oDoc.Styles(StyleName)
-    StyleExists = (Err.Number = 0 And Not oSty Is Nothing)
-    Err.Clear
-End Function
-
 Private Function StyleInUseAnywhere(ByVal oDoc As Object, ByVal oSty As Object) As Boolean
     Dim oStory As Object
     Dim oRng As Object

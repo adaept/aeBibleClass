@@ -90,9 +90,7 @@ Public Function GetApprovedStylesByType(ByVal wantType As WdStyleType) As Varian
     approved = GetApprovedStyles()
     For i = LBound(approved) To UBound(approved)
         Set s = Nothing
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(approved(i))
-        On Error GoTo 0
+        Set s = FindStyle(ActiveDocument, approved(i))
         If Not s Is Nothing Then
             If s.Type = wantType Then hits.Add approved(i)
         End If
@@ -128,9 +126,7 @@ Private Sub PromoteApprovedStyles()
 
     'Promote approved styles + diagnostic guard
     For i = LBound(approved) To UBound(approved)
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(approved(i))
-        On Error GoTo 0
+        Set s = FindStyle(ActiveDocument, approved(i))
 
         If s Is Nothing Then
             missing.Add approved(i)
@@ -531,9 +527,7 @@ Private Sub AuditOneStyle(ByVal sName As String, _
     Dim bPass   As Boolean
     Dim sDetail As String
 
-    On Error Resume Next
-    Set oStyle = ActiveDocument.Styles(sName)
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(ActiveDocument, sName)
 
     If oStyle Is Nothing Then
         Print #m_TaxFile, "FAIL  " & sName
@@ -685,9 +679,7 @@ Public Sub AuditStyleTabs(ByVal sName As String, ParamArray expected() As Varian
     Dim bPass As Boolean
     Dim sDetail As String
 
-    On Error Resume Next
-    Set oStyle = ActiveDocument.Styles(sName)
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(ActiveDocument, sName)
 
     If oStyle Is Nothing Then
         Print #m_TaxFile, "FAIL  " & sName & " (TabStops)"

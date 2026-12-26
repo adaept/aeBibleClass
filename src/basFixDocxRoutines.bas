@@ -35,9 +35,7 @@ Public Sub DefineBodyTextStyle()
     Set oDoc = ActiveDocument
 
     ' Check if style already exists
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("BodyText")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "BodyText")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineBodyTextStyle: BodyText already exists -- no changes made."
@@ -124,9 +122,7 @@ Public Sub DefineVerseTextStyle()
     Set oDoc = ActiveDocument
 
     ' Check if style already exists
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("VerseText")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "VerseText")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineVerseTextStyle: VerseText already exists -- no changes made."
@@ -735,9 +731,7 @@ Public Sub ReplaceNormalWithBodyText()
 
     ' Verify BodyText exists before proceeding
     Dim oCheck As Word.Style
-    On Error Resume Next
-    Set oCheck = oDoc.Styles("BodyText")
-    On Error GoTo PROC_ERR
+    Set oCheck = FindStyle(oDoc, "BodyText")
     If oCheck Is Nothing Then
         Debug.Print "BodyText style not found. Run DefineBodyTextStyle first."; " ["; _
                "ReplaceNormalWithBodyText"; "]"
@@ -854,9 +848,7 @@ Public Sub DefineAppendixTitleStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AppendixTitle")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AppendixTitle")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineAppendixTitleStyle: AppendixTitle already exists -- no changes made."
@@ -929,9 +921,7 @@ Public Sub DefineAppendixBodyStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AppendixBody")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AppendixBody")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineAppendixBodyStyle: AppendixBody already exists -- no changes made."
@@ -1007,9 +997,7 @@ Public Sub ReplacePlainTextStyles()
 
     ' Verify required styles exist
     Dim oCheck As Word.Style
-    On Error Resume Next
-    Set oCheck = oDoc.Styles("AppendixBody")
-    On Error GoTo PROC_ERR
+    Set oCheck = FindStyle(oDoc, "AppendixBody")
     If oCheck Is Nothing Then
         Debug.Print "AppendixBody style not found. Run DefineAppendixBodyStyle first."; " ["; _
                "ReplacePlainTextStyles"; "]"
@@ -1095,9 +1083,7 @@ Public Sub DefineAuthorStyles()
     ' 12pt space after, Single spacing, Widow/Orphan control.
     ' USFM: \ip
     Dim oStyle As Word.Style
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AuthorBodyText")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AuthorBodyText")
     If oStyle Is Nothing Then
         Set oStyle = oDoc.Styles.Add(name:="AuthorBodyText", Type:=wdStyleTypeParagraph)
         With oStyle
@@ -1130,9 +1116,7 @@ Public Sub DefineAuthorStyles()
     ' as direct formatting).  Space before 12pt, after 6pt.
     ' USFM: \is
     Set oStyle = Nothing
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AuthorSectionHead")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AuthorSectionHead")
     If oStyle Is Nothing Then
         Set oStyle = oDoc.Styles.Add(name:="AuthorSectionHead", Type:=wdStyleTypeParagraph)
         With oStyle
@@ -1165,9 +1149,7 @@ Public Sub DefineAuthorStyles()
     ' Red italic - quotes of Jesus in author text.
     ' USFM: \wj
     Set oStyle = Nothing
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AuthorQuote")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AuthorQuote")
     If oStyle Is Nothing Then
         Set oStyle = oDoc.Styles.Add(name:="AuthorQuote", Type:=wdStyleTypeCharacter)
         With oStyle.Font
@@ -1223,9 +1205,7 @@ Public Sub DefineListItemStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("ListItem")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "ListItem")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineListItemStyle: ListItem already exists -- skipped."
@@ -1233,9 +1213,7 @@ Public Sub DefineListItemStyle()
     End If
 
     ' ListItemBody must exist first (referenced as NextParagraphStyle)
-    On Error Resume Next
-    Set oNext = oDoc.Styles("ListItemBody")
-    On Error GoTo PROC_ERR
+    Set oNext = FindStyle(oDoc, "ListItemBody")
 
     Set oStyle = oDoc.Styles.Add(name:="ListItem", Type:=wdStyleTypeParagraph)
     With oStyle
@@ -1303,9 +1281,7 @@ Public Sub DefineListItemBodyStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("ListItemBody")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "ListItemBody")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineListItemBodyStyle: ListItemBody already exists -- skipped."
@@ -1318,9 +1294,7 @@ Public Sub DefineListItemBodyStyle()
         ' NextParagraphStyle cycles back to ListItem for the next entry.
         ' Wire after DefineListItemStyle runs; here we set it if ListItem exists.
         Dim oNext As Word.Style
-        On Error Resume Next
-        Set oNext = oDoc.Styles("ListItem")
-        On Error GoTo PROC_ERR
+        Set oNext = FindStyle(oDoc, "ListItem")
         If Not oNext Is Nothing Then
             .NextParagraphStyle = oNext
         End If
@@ -1380,9 +1354,7 @@ Public Sub DefineAuthorBookRefStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("AuthorBookRef")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "AuthorBookRef")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineAuthorBookRefStyle: AuthorBookRef already exists -- skipped."
@@ -1462,9 +1434,7 @@ Public Sub DefineBookHyperlinkStyle()
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles("BookHyperlink")
-    On Error GoTo PROC_ERR
+    Set oStyle = FindStyle(oDoc, "BookHyperlink")
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineBookHyperlinkStyle: BookHyperlink already exists -- skipped."

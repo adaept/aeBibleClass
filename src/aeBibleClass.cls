@@ -3475,9 +3475,7 @@ Private Function CountApprovedStylesInGallery() As Long
 
     For i = LBound(approved) To UBound(approved)
         Set s = Nothing
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(CStr(approved(i)))
-        On Error GoTo PROC_ERR
+        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         If Not s Is Nothing Then
             If s.QuickStyle Then
                 violations = violations + 1
@@ -3569,9 +3567,7 @@ Private Function CountApprovedStylesWithListParagraphRisk() As Long
 
     For i = LBound(approved) To UBound(approved)
         Set s = Nothing
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(CStr(approved(i)))
-        On Error GoTo PROC_ERR
+        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         If Not s Is Nothing Then
             If s.Type = wdStyleTypeParagraph Then
                 baseStr = ""
@@ -3645,9 +3641,7 @@ Private Function CountApprovedStylesWithAutoUpdateOn() As Long
 
     For i = LBound(approved) To UBound(approved)
         Set s = Nothing
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(CStr(approved(i)))
-        On Error GoTo PROC_ERR
+        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         If Not s Is Nothing Then
             If s.Type = wdStyleTypeParagraph Then
                 If s.AutomaticallyUpdate Then
@@ -3714,9 +3708,7 @@ Private Function CountApprovedStylesWithUnhideWhenUsedOn() As Long
         Set s = Nothing
         ' Word re-applies its defaults to this style on every load, so it cannot be checked (see IsWordResetOnLoadStyle).
         If Not IsWordResetOnLoadStyle(CStr(approved(i))) Then
-            On Error Resume Next
-            Set s = ActiveDocument.Styles(CStr(approved(i)))
-            On Error GoTo PROC_ERR
+            Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         End If
         If Not s Is Nothing Then
             If s.UnhideWhenUsed Then
@@ -3783,9 +3775,7 @@ Private Function CountApprovedStylesWithWrongPriority() As Long
         Set s = Nothing
         ' Word re-applies its defaults to this style on every load, so it cannot be checked (see IsWordResetOnLoadStyle).
         If Not IsWordResetOnLoadStyle(CStr(approved(i))) Then
-            On Error Resume Next
-            Set s = ActiveDocument.Styles(CStr(approved(i)))
-            On Error GoTo PROC_ERR
+            Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         End If
         If Not s Is Nothing Then
             If s.Priority <> expectedPriority Then

@@ -70,9 +70,7 @@ Public Sub DumpStyleProperties(ByVal sStyleName As String, _
 
     Set oDoc = ActiveDocument
 
-    On Error Resume Next
-    Set oStyle = oDoc.Styles(sStyleName)
-    On Error GoTo 0
+    Set oStyle = FindStyle(oDoc, sStyleName)
     If oStyle Is Nothing Then
         Debug.Print "ERROR: style '" & sStyleName & "' not found."
         Exit Sub
@@ -1514,9 +1512,7 @@ Public Sub HideUnapprovedBuiltInStyles()
 
     For Each nameKey In targetNames.Keys
         Set s = Nothing
-        On Error Resume Next
-        Set s = ActiveDocument.Styles(CStr(nameKey))
-        On Error GoTo PROC_ERR
+        Set s = FindStyle(ActiveDocument, CStr(nameKey))
         If s Is Nothing Then
             ' Name disappeared between snapshot and apply - Count as skipped
             nSkipped = nSkipped + 1

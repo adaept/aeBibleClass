@@ -219,9 +219,7 @@ End Sub
 
 Private Sub DefineAuthorListItem()
     Dim s As Word.Style
-    On Error Resume Next
-    Set s = ActiveDocument.Styles("AuthorListItem")
-    On Error GoTo 0
+    Set s = FindStyle(ActiveDocument, "AuthorListItem")
     If s Is Nothing Then
         Set s = ActiveDocument.Styles.Add("AuthorListItem", wdStyleTypeParagraph)
     End If
@@ -257,9 +255,7 @@ End Sub
 
 Private Sub DefineAuthorBookRefNew()
     Dim s As Word.Style
-    On Error Resume Next
-    Set s = ActiveDocument.Styles("AuthorBookRefNew")
-    On Error GoTo 0
+    Set s = FindStyle(ActiveDocument, "AuthorBookRefNew")
     If s Is Nothing Then
         Set s = ActiveDocument.Styles.Add("AuthorBookRefNew", wdStyleTypeParagraph)
     End If
@@ -364,14 +360,6 @@ PROC_ERR:
            ") in procedure TransportAuthorStyles of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub
-
-Public Function StyleExists(ByVal Doc As Document, ByVal StyleName As String) As Boolean
-    Dim s As Word.Style
-    On Error Resume Next
-    Set s = Doc.Styles(StyleName)
-    On Error GoTo 0
-    StyleExists = Not (s Is Nothing)
-End Function
 
 Private Sub CopyOneStyle(ByVal srcDoc As Document, ByVal dstDoc As Document, _
                          ByVal StyleName As String)

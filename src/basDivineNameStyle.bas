@@ -117,12 +117,6 @@ Private Function ResolveDoc(ByVal sDocName As String) As Word.Document
     End If
 End Function
 
-Private Function FindStyle(ByVal oDoc As Word.Document, ByVal sName As String) As Word.Style
-    On Error Resume Next
-    Set FindStyle = oDoc.Styles(sName)
-    On Error GoTo 0
-End Function
-
 ' The name of a style's base style, or "" when it has none.
 Private Function StyleBaseName(ByVal oStyle As Word.Style) As String
     On Error Resume Next
