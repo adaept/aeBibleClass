@@ -17,7 +17,7 @@ Per md/aeProductionRibbonPlan.md sec 2.3:
 
 Usage:
     python3 py/ribbon_export_trim.py
-    python3 py/ribbon_export_trim.py --check    # exit 1 if output would change
+    python3 py/ribbon_export_trim.py --check    # writes nothing; lists each file that would change, exit 1 if any (FU-180)
 
 Honors [feedback_casing]: no identifier-casing changes, ever. We only
 add or remove whole routine blocks; surviving text is byte-identical to src/.
@@ -270,130 +270,147 @@ def reachable_from(roots: Set[str], edges: Dict[str, Set[str]]) -> Set[str]:
                 stack.append(nxt)
     return seen
 
-# ----- Write trimmed output --------------------------------------------------
+# ----- Build the output (in memory) -----------------------------------------
 
-def write_trimmed(pf: ParsedFile, keep_names_lc: Set[str], out_path: Path) -> Tuple[List[Routine], List[Routine]]:
+# How each output is written to disk, as bytes. The VBA editor on Windows requires CRLF to recognize the .cls header
+# ("VERSION 1.0 CLASS" block), so every module gets CRLF regardless of the in-memory state; RoutineLog.md stays LF.
+CRLF = "\r\n"
+LF = "\n"
+
+
+def module_bytes(text: str) -> bytes:
+    """A VBA module as it is written: CRLF line ends, UTF-8 (the same bytes write_text(newline=CRLF) produced)."""
+    return text.replace(LF, CRLF).encode("utf-8")
+
+
+def render_trimmed(pf: ParsedFile, keep_names_lc: Set[str]) -> Tuple[str, List[Routine], List[Routine]]:
+    """The trimmed module text (header, the kept routines in their original order, trailer) and the kept and dropped routines."""
     kept: List[Routine] = []
     dropped: List[Routine] = []
-    parts: List[str] = []
-    parts.extend(pf.header())
-
-    # Preserve original routine order.
-    for idx, r in enumerate(pf.routines):
-        if r.name.lower() in keep_names_lc:
-            kept.append(r)
-            parts.extend(r.lines)
+    parts: List[str] = list(pf.header())
+    for routine in pf.routines:
+        if routine.name.lower() in keep_names_lc:
+            kept.append(routine)
+            parts.extend(routine.lines)
         else:
-            dropped.append(r)
-
+            dropped.append(routine)
     parts.extend(pf.trailer())
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    # VBA editor on Windows requires CRLF to recognize the .cls header
-    # ("VERSION 1.0 CLASS" block). Force CRLF regardless of in-memory state.
-    out_path.write_text("".join(parts), encoding="utf-8", newline="\r\n")
-    return kept, dropped
+    return "".join(parts), kept, dropped
 
-# ----- Main ------------------------------------------------------------------
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true",
-                    help="Exit 1 if regenerated output differs from on-disk output.")
-    args = ap.parse_args()
-
-    # 1. Roots from ribbon XML + manual.
-    xml_roots = extract_callback_roots(RIBBON_XML)
-    roots = {r.lower() for r in xml_roots | EXTRA_ROOTS}
-
-    # 2. Parse every file we care about (TRIM + AS-IS). We need AS-IS files in
-    #    the graph too so that routines in TRIM files reached only via AS-IS
-    #    callers stay alive.
-    parsed: Dict[str, ParsedFile] = {}
-    for fname in TRIM_FILES + ASIS_FILES:
-        p = SRC_DIR / fname
-        parsed[fname] = ParsedFile(p, p.read_text(encoding="utf-8"))
-
-    # 3. Treat every routine in AS-IS files as an additional root (because
-    #    those files ship whole and could call anything in TRIM files).
-    asis_root_names = {
-        r.name.lower()
-        for fname in ASIS_FILES
-        for r in parsed[fname].routines
-    }
-    all_roots = roots | asis_root_names
-
+def reachable_routines(parsed: Dict[str, ParsedFile], xml_roots: Set[str]) -> Set[str]:
+    """The lower-case names of every routine to keep: reachable from the ribbon roots, the AS-IS files, or a lifecycle hook."""
+    roots = {name.lower() for name in xml_roots | EXTRA_ROOTS}
+    # Every routine in an AS-IS file is a root too: those files ship whole and could call anything in a TRIM file.
+    asis_root_names = {routine.name.lower() for fname in ASIS_FILES for routine in parsed[fname].routines}
     edges, defs = build_graph(parsed)
-    keep = reachable_from(all_roots, edges)
-
-    # Always preserve VBA lifecycle / auto-macro hooks if defined - Word
-    # invokes them without an explicit caller, so they look unreachable to a
-    # static call-graph analysis.
-    lifecycle_kept: Set[str] = set()
+    keep = reachable_from(roots | asis_root_names, edges)
+    # Word invokes VBA lifecycle / auto-macro hooks without an explicit caller, so they look unreachable to a static
+    # call-graph analysis: always keep them, and whatever they call.
     for name_lc in defs:
         if name_lc in LIFECYCLE_NAMES:
             keep.add(name_lc)
-            # Also pull in anything those hooks call.
             keep |= reachable_from({name_lc}, edges)
-            lifecycle_kept.add(name_lc)
+    return keep
 
-    # 4. Write outputs.
-    log_rows: List[Tuple[str, str, str, str]] = []  # (file, routine, decision, reason)
 
-    for fname in TRIM_FILES:
-        pf = parsed[fname]
-        out_path = OUT_DIR / fname
-        kept, dropped = write_trimmed(pf, keep, out_path)
-        for r in kept:
-            reason = ("VBA lifecycle hook (always preserved)"
-                      if r.name.lower() in LIFECYCLE_NAMES
-                      else "reachable from ribbon callbacks")
-            log_rows.append((fname, r.name, "KEPT", reason))
-        for r in dropped:
-            log_rows.append((fname, r.name, "REMOVED", "not reachable from ribbon callbacks"))
-
-    for fname in ASIS_FILES:
-        pf = parsed[fname]
-        out_path = OUT_DIR / fname
-        # Copy whole file byte-for-byte from src/.
-        src_path = SRC_DIR / fname
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(src_path.read_text(encoding="utf-8"),
-                            encoding="utf-8", newline="\r\n")
-        for r in pf.routines:
-            log_rows.append((fname, r.name, "KEPT", "AS-IS file (no trim applied)"))
-
-    # 5. Write RoutineLog.md.
-    log_lines: List[str] = []
-    log_lines.append("# aeRibbon Routine Log\n\n")
-    log_lines.append("Generated by `py/ribbon_export_trim.py`. Re-run to refresh.\n\n")
-    log_lines.append("| File | Routine | Decision | Reason |\n")
-    log_lines.append("|---|---|---|---|\n")
-    for fname, rname, decision, reason in sorted(log_rows, key=lambda x: (x[0], x[1].lower())):
+def routine_log(log_rows: List[Tuple[str, str, str, str]]) -> str:
+    """RoutineLog.md: one row per routine (file, routine, KEPT/REMOVED, reason) and the kept/removed summary per file."""
+    log_lines: List[str] = [
+        "# aeRibbon Routine Log\n\n",
+        "Generated by `py/ribbon_export_trim.py`. Re-run to refresh.\n\n",
+        "| File | Routine | Decision | Reason |\n",
+        "|---|---|---|---|\n",
+    ]
+    for fname, rname, decision, reason in sorted(log_rows, key=lambda row: (row[0], row[1].lower())):
         log_lines.append(f"| {fname} | {rname} | {decision} | {reason} |\n")
-
-    # Summary block.
-    by_file: Dict[str, Tuple[int, int]] = {}
-    for fname, _r, decision, _reason in log_rows:
-        kept_n, drop_n = by_file.get(fname, (0, 0))
-        if decision == "KEPT":
-            by_file[fname] = (kept_n + 1, drop_n)
-        else:
-            by_file[fname] = (kept_n, drop_n + 1)
     log_lines.append("\n## Summary\n\n")
     log_lines.append("| File | Kept | Removed |\n|---|---|---|\n")
+    for fname, (kept_n, drop_n) in summary_counts(log_rows).items():
+        log_lines.append(f"| {fname} | {kept_n} | {drop_n} |\n")
+    return "".join(log_lines)
+
+
+def summary_counts(log_rows: List[Tuple[str, str, str, str]]) -> Dict[str, Tuple[int, int]]:
+    """(kept, removed) per file, in the order TRIM_FILES then ASIS_FILES."""
+    counts: Dict[str, Tuple[int, int]] = {fname: (0, 0) for fname in TRIM_FILES + ASIS_FILES}
+    for fname, _routine, decision, _reason in log_rows:
+        kept_n, drop_n = counts[fname]
+        counts[fname] = (kept_n + 1, drop_n) if decision == "KEPT" else (kept_n, drop_n + 1)
+    return counts
+
+
+def build_outputs(src_dir: Path, out_dir: Path, log_path: Path, ribbon_xml: Path):
+    """Everything the trim writes, built in memory: ({path: bytes}, the XML roots, the summary counts). Writes nothing."""
+    xml_roots = extract_callback_roots(ribbon_xml)
+    # Parse every file we care about (TRIM + AS-IS): the AS-IS files are in the graph too, so that routines in TRIM files
+    # reached only via AS-IS callers stay alive.
+    parsed: Dict[str, ParsedFile] = {}
     for fname in TRIM_FILES + ASIS_FILES:
-        k, d = by_file.get(fname, (0, 0))
-        log_lines.append(f"| {fname} | {k} | {d} |\n")
+        path = src_dir / fname
+        parsed[fname] = ParsedFile(path, path.read_text(encoding="utf-8"))
+    keep = reachable_routines(parsed, xml_roots)
 
-    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    LOG_PATH.write_text("".join(log_lines), encoding="utf-8", newline="")
+    outputs: Dict[Path, bytes] = {}
+    log_rows: List[Tuple[str, str, str, str]] = []  # (file, routine, decision, reason)
+    for fname in TRIM_FILES:
+        text, kept, dropped = render_trimmed(parsed[fname], keep)
+        outputs[out_dir / fname] = module_bytes(text)
+        for routine in kept:
+            reason = ("VBA lifecycle hook (always preserved)" if routine.name.lower() in LIFECYCLE_NAMES
+                      else "reachable from ribbon callbacks")
+            log_rows.append((fname, routine.name, "KEPT", reason))
+        log_rows.extend((fname, routine.name, "REMOVED", "not reachable from ribbon callbacks") for routine in dropped)
+    for fname in ASIS_FILES:
+        # Copied whole from src/ (no trim applied).
+        outputs[out_dir / fname] = module_bytes((src_dir / fname).read_text(encoding="utf-8"))
+        log_rows.extend((fname, routine.name, "KEPT", "AS-IS file (no trim applied)") for routine in parsed[fname].routines)
+    outputs[log_path] = routine_log(log_rows).encode("utf-8")
+    return outputs, xml_roots, summary_counts(log_rows)
 
+
+# ----- Check or write ----------------------------------------------------------
+
+EXIT_OK, EXIT_DRIFT = 0, 1
+
+
+def changed_outputs(outputs: Dict[Path, bytes]) -> List[Path]:
+    """The output paths whose file is missing or holds other bytes than the regenerated output."""
+    return [path for path, data in outputs.items() if not path.is_file() or path.read_bytes() != data]
+
+
+def run(check: bool, src_dir: Path = SRC_DIR, out_dir: Path = OUT_DIR, log_path: Path = LOG_PATH,
+        ribbon_xml: Path = RIBBON_XML) -> int:
+    """Regenerate the trimmed ribbon source. check=True writes nothing: it lists the files that would change and
+    returns EXIT_DRIFT if there is any (FU-180, 2026-12-26: --check used to write and return 0)."""
+    outputs, xml_roots, counts = build_outputs(src_dir, out_dir, log_path, ribbon_xml)
+    if check:
+        changed = changed_outputs(outputs)
+        for path in changed:
+            print(f"WOULD CHANGE  {path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path}")
+        if changed:
+            print(f"CHECK FAILED  {len(changed)} of {len(outputs)} file(s) differ from src/: run py/ribbon_export_trim.py, "
+                  "then import the changed ribbon modules")
+            return EXIT_DRIFT
+        print(f"CHECK OK  {len(outputs)} file(s) match src/ (nothing written)")
+        return EXIT_OK
+    for path, data in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
     print(f"Roots from XML: {sorted(xml_roots)}")
-    print(f"Total routines kept: {sum(k for k, _ in by_file.values())}")
-    print(f"Total routines removed: {sum(d for _, d in by_file.values())}")
-    print(f"Output: {OUT_DIR}")
-    print(f"Log:    {LOG_PATH}")
-    return 0
+    print(f"Total routines kept: {sum(kept_n for kept_n, _ in counts.values())}")
+    print(f"Total routines removed: {sum(drop_n for _, drop_n in counts.values())}")
+    print(f"Output: {out_dir}")
+    print(f"Log:    {log_path}")
+    return EXIT_OK
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true",
+                        help="Write nothing; list each file that regeneration would change and exit 1 if there is any.")
+    return run(parser.parse_args().check)
+
 
 if __name__ == "__main__":
     sys.exit(main())

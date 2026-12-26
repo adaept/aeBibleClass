@@ -24,4 +24,15 @@ if echo "$staged" | grep -Eq '^py/[^/]*[.]py$'; then
     echo "WARNING: wsl.exe not found, the Python quality ratchet did NOT run; run python3 -I py/quality_ratchet.py before pushing"
   fi
 fi
+# FU-180 (owner 2026-12-26: warn only): a staged ribbon input (a TRIM or AS-IS module of py/ribbon_export_trim.py, the trim script,
+# the ribbon XML) or a staged aeRibbon/src module runs ribbon_export_trim.py --check, which writes nothing and lists each
+# aeRibbon file that regeneration would change. It never refuses the commit: aeRibbon/src stays the aeRibbon 1.0.0 record until
+# the next ribbon release regenerates it (aeRibbon/BUILD.md, Prerequisites).
+ribbon_inputs='^(src/(basBibleRibbonSetup[.]bas|aeRibbonClass[.]cls|aeBibleCitationClass[.]cls|basSBL_VerseCountsGenerator[.]bas'
+ribbon_inputs="$ribbon_inputs"'|basRibbonDeferred[.]bas|basUIStrings[.]bas)|aeRibbon/src/[^/]*|py/ribbon_export_trim[.]py|customUI14backupRWB[.]xml)$'
+if echo "$staged" | grep -Eq "$ribbon_inputs" && command -v wsl.exe >/dev/null 2>&1; then
+  if ! (cd "$root" && MSYS_NO_PATHCONV=1 wsl.exe --exec python3 -I py/ribbon_export_trim.py --check); then
+    echo "WARNING (not blocking, FU-180): aeRibbon/src differs from what src/ regenerates; see aeRibbon/BUILD.md before the next ribbon release"
+  fi
+fi
 exit 0

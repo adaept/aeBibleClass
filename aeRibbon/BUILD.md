@@ -13,6 +13,19 @@
 - A fresh dev export: run `wsl python3 py/ribbon_export_trim.py` from the
   repo root. This must complete successfully and produce
   `aeRibbon/src/` + `aeRibbon/RoutineLog.md` with no warnings.
+  Afterwards `wsl python3 -I py/ribbon_export_trim.py --check` must end with
+  `CHECK OK` (it writes nothing and lists each file that would change).
+- **Known drift to carry into the next ribbon release (aeRibbon `1.0.1`, task
+  V-1 of aeBibleAddin `rvw/Code_review 2026-10-20.md`; FU-180, owner
+  2026-12-26: kept until then).** Until 2026-12-26 `--check` did not check (it
+  rewrote `aeRibbon/src` and exited 0). The fixed check finds `aeRibbon/src`
+  (the 1.0.0 record, `8c61334`) behind `src/` in two files, with no change in
+  behaviour: `aeRibbonClass.cls` (`para.style` and `r.Find.style` re-cased to
+  `Style`, which VBA ignores; three comments now ASCII: the arrow written as
+  `->`, the section sign as `section`, `end-of-doc` as `end-of-Doc`) and
+  `basSBL_VerseCountsGenerator.bas` (2 blank lines removed). The trim of the
+  next release regenerates both; import them with the rest of `aeRibbon/src`.
+  The pre-commit hook warns (does not refuse) while the drift is there.
 
 ## Files going into the template
 
