@@ -29,7 +29,8 @@ Public Function RUN_THE_TESTS(Optional ByVal varDebug As Variant) As Boolean
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RUN_THE_TESTS of Module basTEST_aeBibleClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RUN_THE_TESTS of Module basTEST_aeBibleClass"
     Resume PROC_EXIT
 End Function
 
@@ -66,9 +67,10 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     If Err = 6068 Then ' VBA Project Not Trusted - "Programmatic access to the Visual Basic Project is not trusted..."
-        MsgBox "VBA Project Not Trusted", vbCritical, "aeBibleClassTest"
+        Debug.Print "VBA Project Not Trusted"; " ["; "aeBibleClassTest"; "]"
     Else
-        MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure aeBibleClassTest of Module basTEST_aeBibleClass"
+        Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                    ") in procedure aeBibleClassTest of Module basTEST_aeBibleClass"
     End If
     Resume PROC_EXIT
 End Function
@@ -98,7 +100,7 @@ Public Sub GitAutoTagRelease()
     Dim oExec As Object
 
     If GitTagExists(sRepoPath, sTag) Then
-        MsgBox "Tag " & sTag & " already exists. Aborting push.", vbExclamation
+        Debug.Print "Tag " & sTag & " already exists. Aborting push."
         GoTo PROC_EXIT
     End If
 
@@ -109,7 +111,7 @@ Public Sub GitAutoTagRelease()
     errOutput = oExec.StdErr.ReadAll
     If Len(errOutput) > 0 Then
         Debug.Print "[TAG ERROR] " & errOutput
-        MsgBox "Git tag failed:" & vbCrLf & errOutput, vbCritical, "Git Tag"
+        Debug.Print "Git tag failed:" & vbCrLf & errOutput; " ["; "Git Tag"; "]"
         GoTo PROC_EXIT
     End If
     Debug.Print "[TAG] " & cmdOutput
@@ -121,16 +123,17 @@ Public Sub GitAutoTagRelease()
     errOutput = oExec.StdErr.ReadAll
     If Len(errOutput) > 0 Then
         Debug.Print "[PUSH ERROR] " & errOutput
-        MsgBox "Git push failed:" & vbCrLf & errOutput, vbCritical, "Git Push"
+        Debug.Print "Git push failed:" & vbCrLf & errOutput; " ["; "Git Push"; "]"
         GoTo PROC_EXIT
     End If
     Debug.Print "[PUSH] " & cmdOutput
 
-    MsgBox "Git tag " & sTag & " created and pushed successfully.", vbInformation
+    Debug.Print "Git tag " & sTag & " created and pushed successfully."
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GitAutoTagRelease of Module basTEST_aeBibleClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GitAutoTagRelease of Module basTEST_aeBibleClass"
     Resume PROC_EXIT
 End Sub
 
@@ -165,7 +168,8 @@ Private Function GitTagExists(sRepoPath As String, sTag As String) As Boolean
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GitTagExists of Module basTEST_aeBibleClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GitTagExists of Module basTEST_aeBibleClass"
     Resume PROC_EXIT
 End Function
 

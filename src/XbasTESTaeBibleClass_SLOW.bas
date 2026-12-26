@@ -83,7 +83,8 @@ Public Sub FindAnyNumberWithStyleAndPrintNextCharASCII()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindAnyNumberWithStyleAndPrintNextCharASCII of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindAnyNumberWithStyleAndPrintNextCharASCII of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -116,7 +117,8 @@ Public Sub PrintBibleHeading1Info()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure PrintBibleHeading1Info of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure PrintBibleHeading1Info of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -158,13 +160,14 @@ Public Sub PrintBibleBookHeadings()
 
     ' Display a message if no headings are found
     If Not foundHeading1 Then
-        MsgBox "No headings found with the specified label.", vbExclamation
+        Debug.Print "No headings found with the specified label."
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure PrintBibleBookHeadings of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure PrintBibleBookHeadings of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -213,13 +216,14 @@ Sub ListAndReviewAscii12Characters()
 
     ' Display a message if no ASCII 12 characters are found
     If Count = 0 Then
-        MsgBox "No ASCII 12 characters found in the document.", vbInformation, "ASCII 12 Characters"
+        Debug.Print "No ASCII 12 characters found in the document."; " ["; "ASCII 12 Characters"; "]"
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListAndReviewAscii12Characters of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListAndReviewAscii12Characters of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -383,7 +387,8 @@ Sub CountParagraphsTypes()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountParagraphsTypes of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountParagraphsTypes of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -398,7 +403,8 @@ Sub AppendToFile(filePath As String, text As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AppendToFile of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AppendToFile of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 
@@ -469,7 +475,7 @@ Sub FindNextVerseMarkerSequence()
                 If beforeChar.Characters.Count < 1 Or afterChar.Characters.Count < 1 Then
                     Debug.Print "Invalid character Count at " & chapterRng.Start
                     chapterRng.Select
-                    MsgBox "Cannot access one of the surrounding characters. Stopping for inspection.", vbExclamation
+                    Debug.Print "Cannot access one of the surrounding characters. Stopping for inspection."
                     GoTo PROC_EXIT
                 End If
 
@@ -480,7 +486,7 @@ Sub FindNextVerseMarkerSequence()
                         chapterRng.Start = beforeChar.Start
                         nextRng.End = afterChar.End
                         Doc.Range(chapterRng.Start, nextRng.End).Select
-                        MsgBox "Match found at position " & chapterRng.Start, vbInformation
+                        Debug.Print "Match found at position " & chapterRng.Start
                         found = True
                         Stop
                         Exit Do
@@ -503,7 +509,7 @@ ContinueLoop:
     Loop
 
     If Not found Then
-        MsgBox "No more matches found.", vbInformation
+        Debug.Print "No more matches found."
     End If
 
     Debug.Print "Elapsed: " & Format(Timer - tStart, "0.00") & " sec"
@@ -515,7 +521,8 @@ PROC_EXIT:
 PROC_ERR:
     Application.ScreenUpdating = True
     Application.StatusBar = False
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindNextVerseMarkerSequence of Module XbasTESTaeBibleClass_SLOW"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindNextVerseMarkerSequence of Module XbasTESTaeBibleClass_SLOW"
     Resume PROC_EXIT
 End Sub
 

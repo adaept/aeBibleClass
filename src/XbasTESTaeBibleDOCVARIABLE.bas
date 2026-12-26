@@ -97,7 +97,7 @@ Function FindNextHeading1OnVisiblePage(bookPage As Integer, textH1 As String, Op
 
     ' Handle the case where no Heading 1 is found
     If Not textFound Then
-        MsgBox "No Heading 1 found starting from page " & bookPage & ".", vbExclamation, "Search Complete"
+        Debug.Print "No Heading 1 found starting from page " & bookPage & "."; " ["; "Search Complete"; "]"
         Set lastFoundLocation = Nothing ' Reset the tracking if nothing is found
         FindNextHeading1OnVisiblePage = textFound
     End If
@@ -105,7 +105,8 @@ Function FindNextHeading1OnVisiblePage(bookPage As Integer, textH1 As String, Op
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindNextHeading1OnVisiblePage of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindNextHeading1OnVisiblePage of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Function
 
@@ -126,7 +127,7 @@ Sub VerifyBookNameFromDocVariable(docVar As String, theTextOfH1 As String)
 
     ' Check if the DOCVARIABLE is valid
     If bookNum <= 0 Then
-        MsgBox docVar & " DOCVARIABLE is not set or has an invalid value.", vbExclamation, "Error"
+        Debug.Print docVar & " DOCVARIABLE is not set or has an invalid value."; " ["; "Error"; "]"
         bookNum = InputBox("Enter the correct page number for '" & docVar & "':", "Correct Page Number")
         If bookNum > 0 Then
             Doc.Variables(docVar).value = bookNum
@@ -159,14 +160,14 @@ RetrySearch:
 
 ErrorHandler:
     ' Handle the error and prompt for a new page number
-    MsgBox Err.Description, vbExclamation, "Error"
+    Debug.Print Err.Description; " ["; "Error"; "]"
     bookNum = InputBox("The text '" & UCase(theTextOfH1) & "' was not found. Enter the correct page number:", "Correct Page Number")
     If bookNum > 0 Then
         Doc.Variables(docVar).value = bookNum
         Doc.Fields.Update
         Resume RetrySearch  ' retry the search with the new page number
     Else
-        MsgBox "No valid page number entered. Exiting process.", vbCritical, "Process Canceled"
+        Debug.Print "No valid page number entered. Exiting process."; " ["; "Process Canceled"; "]"
     End If
 End Sub
 
@@ -205,7 +206,8 @@ Sub FindDocVariableByName(docVar As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindDocVariableByName of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindDocVariableByName of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub
 
@@ -228,7 +230,7 @@ Sub FindDocVariableEverywhere()
 
     ' Check if the variable name is valid
     If Trim(variableName) = "" Then
-        MsgBox "Invalid variable name. Please enter a valid name.", vbExclamation, "Error"
+        Debug.Print "Invalid variable name. Please enter a valid name."; " ["; "Error"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -248,7 +250,7 @@ Sub FindDocVariableEverywhere()
                 ' Select the field and stop at its location
                 field.Select
                 variableFound = True
-                MsgBox "DOCVARIABLE '" & variableName & "' found in the document body.", vbInformation, "Variable Found"
+                Debug.Print "DOCVARIABLE '" & variableName & "' found in the document body."; " ["; "Variable Found"; "]"
                 GoTo PROC_EXIT
             End If
         End If
@@ -262,7 +264,7 @@ Sub FindDocVariableEverywhere()
                 If InStr(1, field.Code.Text, variableName, vbTextCompare) > 0 Then
                     field.Select
                     variableFound = True
-                    MsgBox "DOCVARIABLE '" & variableName & "' found in a header.", vbInformation, "Variable Found"
+                    Debug.Print "DOCVARIABLE '" & variableName & "' found in a header."; " ["; "Variable Found"; "]"
                     GoTo PROC_EXIT
                 End If
             End If
@@ -274,7 +276,7 @@ Sub FindDocVariableEverywhere()
                 If InStr(1, field.Code.Text, variableName, vbTextCompare) > 0 Then
                     field.Select
                     variableFound = True
-                    MsgBox "DOCVARIABLE '" & variableName & "' found in a footer.", vbInformation, "Variable Found"
+                    Debug.Print "DOCVARIABLE '" & variableName & "' found in a footer."; " ["; "Variable Found"; "]"
                     GoTo PROC_EXIT
                 End If
             End If
@@ -288,7 +290,7 @@ Sub FindDocVariableEverywhere()
                 If InStr(1, field.Code.Text, variableName, vbTextCompare) > 0 Then
                     field.Select
                     variableFound = True
-                    MsgBox "DOCVARIABLE '" & variableName & "' found in a footnote.", vbInformation, "Variable Found"
+                    Debug.Print "DOCVARIABLE '" & variableName & "' found in a footnote."; " ["; "Variable Found"; "]"
                     GoTo PROC_EXIT
                 End If
             End If
@@ -302,7 +304,7 @@ Sub FindDocVariableEverywhere()
                 If InStr(1, field.Code.Text, variableName, vbTextCompare) > 0 Then
                     field.Select
                     variableFound = True
-                    MsgBox "DOCVARIABLE '" & variableName & "' found in an endnote.", vbInformation, "Variable Found"
+                    Debug.Print "DOCVARIABLE '" & variableName & "' found in an endnote."; " ["; "Variable Found"; "]"
                     GoTo PROC_EXIT
                 End If
             End If
@@ -311,13 +313,14 @@ Sub FindDocVariableEverywhere()
 
     ' Handle the case where the DOCVARIABLE is not found
     If Not variableFound Then
-        MsgBox "DOCVARIABLE '" & variableName & "' does not exist in this document.", vbExclamation, "Variable Not Found"
+        Debug.Print "DOCVARIABLE '" & variableName & "' does not exist in this document."; " ["; "Variable Not Found"; "]"
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindDocVariableEverywhere of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindDocVariableEverywhere of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub
 
@@ -338,7 +341,7 @@ Function SearchShapeForVariable(shape As shape, variableName As String) As Boole
                 If InStr(1, field.Code.Text, variableName, vbTextCompare) > 0 Then
                     ' Select the shape and notify the user
                     shape.Select
-                    MsgBox "DOCVARIABLE '" & variableName & "' found in a nested shape.", vbInformation, "Variable Found"
+                    Debug.Print "DOCVARIABLE '" & variableName & "' found in a nested shape."; " ["; "Variable Found"; "]"
                     SearchShapeForVariable = True
                     GoTo PROC_EXIT
                 End If
@@ -357,7 +360,8 @@ Function SearchShapeForVariable(shape As shape, variableName As String) As Boole
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SearchShapeForVariable of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SearchShapeForVariable of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Function
 
@@ -440,7 +444,8 @@ NewTestament:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SetDocVariables of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SetDocVariables of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub
 
@@ -454,7 +459,8 @@ Sub ListMyDocVariables()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListMyDocVariables of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListMyDocVariables of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub
 
@@ -473,7 +479,8 @@ Sub DeleteDocVariable()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DeleteDocVariable of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DeleteDocVariable of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub
 
@@ -628,6 +635,7 @@ NewTestament:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TestPageNumbers of Module XbasTESTaeBibleDOCVARIABLE"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure TestPageNumbers of Module XbasTESTaeBibleDOCVARIABLE"
     Resume PROC_EXIT
 End Sub

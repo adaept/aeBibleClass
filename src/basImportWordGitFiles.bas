@@ -80,7 +80,7 @@ Private Function RunOneImportPass(ByRef intImported As Integer, ByRef intSkipped
 
     ' Verify src folder exists
     If Dir(strSrcPath, vbDirectory) = "" Then
-        MsgBox "Source folder not found:" & vbCrLf & strSrcPath, vbCritical, "Import Aborted"
+        Debug.Print "Source folder not found:" & vbCrLf & strSrcPath; " ["; "Import Aborted"; "]"
         Exit Function
     End If
 
@@ -175,21 +175,22 @@ Private Sub ReportImportResult(ByVal intImported As Integer, ByVal intSkipped As
         Else
             strHeadline = "Import complete."
         End If
-        MsgBox strHeadline & vbCrLf & vbCrLf & _
+        Debug.Print strHeadline & vbCrLf & vbCrLf & _
                "Imported: " & intImported & vbCrLf & _
                "Skipped:  " & intSkipped & strMsgSkipped & vbCrLf & vbCrLf & _
                "Reminder: close and reopen this .docm (or run, in the Immediate window, " & _
                "basBibleRibbonSetup.Instance().CaptureHeading1s bForce:=True) before using " & _
                "ribbon navigation - the book/chapter heading-" & _
                "position cache is per-VBA-project-session state and resets to empty on any " & _
-               "reimport, which otherwise makes Go-To navigation silently stick at Chapter 1.", _
-               vbInformation, "Import Complete"
+               "reimport, which otherwise makes Go-To navigation silently stick at Chapter 1."; " ["; _
+               "Import Complete"; "]"
     Else
-        MsgBox "Import STILL anomalous after " & attemptsUsed & " attempt(s) - Skipped=" & intSkipped & ", expected 1." & vbCrLf & vbCrLf & _
+        Debug.Print "Import STILL anomalous after " & attemptsUsed & " attempt(s) - Skipped=" & intSkipped & ", expected 1." & vbCrLf & _
+                    vbCrLf & _
                "Imported: " & intImported & vbCrLf & _
                "Skipped:  " & intSkipped & strMsgSkipped & vbCrLf & vbCrLf & _
-               "Manual recovery needed - see feedback_importallvbafiles_error17 memory.", _
-               vbExclamation, "Import Incomplete"
+               "Manual recovery needed - see feedback_importallvbafiles_error17 memory."; " ["; _
+               "Import Incomplete"; "]"
     End If
 End Sub
 
@@ -223,11 +224,12 @@ PROC_EXIT:
 PROC_ERR:
     If Err = 6068 Then
         Debug.Print "ERROR in Sub ImportVBAFile", "Erl=" & Erl & " Err=6068 (VBA Project Not Trusted)", "vbCompName=" & vbCompName
-        MsgBox "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center.", vbCritical, "ImportVBAFile"
+        Debug.Print "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center."; _
+                    " ["; "ImportVBAFile"; "]"
         Stop
     Else
         Debug.Print "ERROR in Sub ImportVBAFile", "Erl=" & Erl & " Err=" & Err.Number & " (" & Err.Description & ")", "vbCompName=" & vbCompName
-        MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Sub ImportVBAFile", vbCritical, "ImportVBAFile"
+        Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Sub ImportVBAFile"; " ["; "ImportVBAFile"; "]"
         Resume PROC_EXIT
     End If
 End Sub
@@ -300,11 +302,13 @@ PROC_EXIT:
 PROC_ERR:
     If Err = 6068 Then
         Debug.Print "ERROR in Sub ImportThisDocumentFile", "Erl=" & Erl & " Err=6068 (VBA Project Not Trusted)", "myCodeFile=" & myCodeFile
-        MsgBox "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center.", vbCritical, "ImportThisDocumentFile"
+        Debug.Print "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center."; _
+                    " ["; "ImportThisDocumentFile"; "]"
         Stop
     Else
         Debug.Print "ERROR in Sub ImportThisDocumentFile", "Erl=" & Erl & " Err=" & Err.Number & " (" & Err.Description & ")", "myCodeFile=" & myCodeFile
-        MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Sub ImportThisDocumentFile", vbCritical, "ImportThisDocumentFile"
+        Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Sub ImportThisDocumentFile"; " ["; _
+                    "ImportThisDocumentFile"; "]"
         Resume PROC_EXIT
     End If
 End Sub
@@ -331,7 +335,7 @@ Public Function DeleteAllModulesExceptImporter() As Boolean
     Next vbComp
 
     If strToDelete = "" Then
-        MsgBox "No modules found to delete.", vbInformation, "Delete Modules"
+        Debug.Print "No modules found to delete."; " ["; "Delete Modules"; "]"
         DeleteAllModulesExceptImporter = True
         Exit Function
     End If
@@ -376,11 +380,13 @@ PROC_EXIT:
 PROC_ERR:
     If Err = 6068 Then
         Debug.Print "ERROR in Function DeleteAllModulesExceptImporter", "Erl=" & Erl & " Err=6068 (VBA Project Not Trusted)"
-        MsgBox "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center.", vbCritical, "DeleteAllModulesExceptImporter"
+        Debug.Print "VBA Project Not Trusted" & vbCrLf & "Enable 'Trust access to the VBA project object model' in Word Trust Center."; _
+                    " ["; "DeleteAllModulesExceptImporter"; "]"
         Stop
     Else
         Debug.Print "ERROR in Function DeleteAllModulesExceptImporter", "Erl=" & Erl & " Err=" & Err.Number & " (" & Err.Description & ")", "strName=" & CStr(strName)
-        MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Function DeleteAllModulesExceptImporter", vbCritical, "DeleteAllModulesExceptImporter"
+        Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in Function DeleteAllModulesExceptImporter"; " ["; _
+                    "DeleteAllModulesExceptImporter"; "]"
         Resume PROC_EXIT
     End If
 End Function

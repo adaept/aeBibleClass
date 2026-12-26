@@ -27,7 +27,8 @@ Public Sub ListCustomXMLParts()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListCustomXMLParts of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListCustomXMLParts of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -41,7 +42,8 @@ Public Sub ListCustomXMLSchemas()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListCustomXMLSchemas of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListCustomXMLSchemas of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -57,12 +59,13 @@ Public Sub AddCustomUIXML()
     ' Add XML part to document
     Set xmlPart = ActiveDocument.CustomXMLParts.Add(xmlContent)
 
-    MsgBox "CustomUI XML added successfully!"
+    Debug.Print "CustomUI XML added successfully!"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AddCustomUIXML of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AddCustomUIXML of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -108,7 +111,8 @@ Public Sub RemoveDuplicateCustomXMLParts()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RemoveDuplicateCustomXMLParts of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RemoveDuplicateCustomXMLParts of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -126,7 +130,8 @@ Private Function IsPartInCollection(col As Collection, partName As String) As Bo
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure IsPartInCollection of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure IsPartInCollection of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Function
 
@@ -147,12 +152,13 @@ Public Sub DeleteCustomUIXML()
         End If
     Next i
 
-    MsgBox "CustomUI XML parts deleted successfully!"
+    Debug.Print "CustomUI XML parts deleted successfully!"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DeleteCustomUIXML of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DeleteCustomUIXML of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -258,7 +264,8 @@ Public Sub ListAndCountFontColors()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListAndCountFontColors of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListAndCountFontColors of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -276,12 +283,13 @@ Public Sub GetVerticalPositionOfCursorParagraph()
     paraPos = rng.Information(wdVerticalPositionRelativeToPage)
 
     ' Display the vertical position
-    MsgBox "Vertical Position of the paragraph with the cursor: " & paraPos & " points"
+    Debug.Print "Vertical Position of the paragraph with the cursor: " & paraPos & " points"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetVerticalPositionOfCursorParagraph of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GetVerticalPositionOfCursorParagraph of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -298,17 +306,18 @@ Public Sub FindFirstSectionWithDifferentFirstPage()
             ' Select the header of the first page in this section
             sec.Headers(wdHeaderFooterFirstPage).Range.Select
 
-            MsgBox "Found in Section " & i & ": 'Different First Page' is enabled.", vbInformation
+            Debug.Print "Found in Section " & i & ": 'Different First Page' is enabled."
             GoTo PROC_EXIT
         End If
     Next i
 
-    MsgBox "No sections with 'Different First Page' found.", vbInformation
+    Debug.Print "No sections with 'Different First Page' found."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindFirstSectionWithDifferentFirstPage of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindFirstSectionWithDifferentFirstPage of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -335,19 +344,20 @@ Public Sub FindFirstPageWithEmptyHeader()
 
                 If hdrText = "" Then
                     hdr.Range.Select
-                    MsgBox "Found empty header in Section " & i & " (" & HeaderTypeName(hdrType) & ").", vbInformation
+                    Debug.Print "Found empty header in Section " & i & " (" & HeaderTypeName(hdrType) & ")."
                     GoTo PROC_EXIT
                 End If
             End If
         Next hdrType
     Next i
 
-    MsgBox "No empty headers found.", vbInformation
+    Debug.Print "No empty headers found."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindFirstPageWithEmptyHeader of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindFirstPageWithEmptyHeader of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -394,7 +404,8 @@ Public Sub OptimizedListFontsInDocument()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure OptimizedListFontsInDocument of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure OptimizedListFontsInDocument of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -413,7 +424,7 @@ Public Sub FindGentiumFromParagraph()
 
     totalParas = ActiveDocument.Paragraphs.Count
     If startParaNum > totalParas Then
-        MsgBox "There are only " & totalParas & " paragraphs in the document.", vbExclamation
+        Debug.Print "There are only " & totalParas & " paragraphs in the document."
         GoTo PROC_EXIT
     End If
 
@@ -429,7 +440,7 @@ Public Sub FindGentiumFromParagraph()
             Set charRange = rng.Characters(i)
             If charRange.Font.Name = "Gentium" Then
                 charRange.Select
-                MsgBox "Found Gentium font at paragraph " & p, vbInformation
+                Debug.Print "Found Gentium font at paragraph " & p
                 Application.StatusBar = False
                 GoTo PROC_EXIT
             End If
@@ -443,14 +454,15 @@ Public Sub FindGentiumFromParagraph()
 NextPara:
     Next para
 
-    MsgBox "Gentium font not found starting from paragraph " & startParaNum & ".", vbExclamation
+    Debug.Print "Gentium font not found starting from paragraph " & startParaNum & "."
 
 PROC_EXIT:
     Application.StatusBar = False
     Exit Sub
 PROC_ERR:
     Application.StatusBar = False
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindGentiumFromParagraph of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindGentiumFromParagraph of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -463,7 +475,8 @@ Public Sub GoToParagraph()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GoToParagraph of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GoToParagraph of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -505,7 +518,7 @@ Public Sub ListNonMainFonts_ByParagraph()
     Next storyRange
 
     If fontDict.Count = 0 Then
-        MsgBox "No fonts found outside main text.", vbInformation
+        Debug.Print "No fonts found outside main text."
     Else
         Dim Output As String, key As Variant
         Output = "Fonts outside main document text:" & vbCrLf & vbCrLf
@@ -523,7 +536,8 @@ PROC_EXIT:
 PROC_ERR:
     Application.StatusBar = False
     Application.ScreenUpdating = True
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListNonMainFonts_ByParagraph of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListNonMainFonts_ByParagraph of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -536,7 +550,7 @@ Public Sub TestComp(ByVal originalPath As String, ByVal modifiedPath As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TestComp of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TestComp of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -579,12 +593,13 @@ Private Sub CompareDocuments(original As String, modified As String)
     ' Save comparison Result
     docComparison.SaveAs filePath & "\Comparison.docx"
 
-    MsgBox "Comparison complete! See the document for tracked changes."
+    Debug.Print "Comparison complete! See the document for tracked changes."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CompareDocuments of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CompareDocuments of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -614,12 +629,13 @@ Public Sub CountSearchHits()
         Loop
     End With
 
-    MsgBox "Found " & Count & " instance(s) of '" & searchTerm & "'.", vbInformation
+    Debug.Print "Found " & Count & " instance(s) of '" & searchTerm & "'."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountSearchHits of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountSearchHits of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -659,7 +675,8 @@ Public Sub PrintHeading1sByLogicalPage()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure PrintHeading1sByLogicalPage of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure PrintHeading1sByLogicalPage of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -722,13 +739,14 @@ Public Sub FixAndDiagnoseFootnoteReferences()
         Selection.MoveRight Unit:=wdCharacter, Count:=firstIncorrectPos
         Selection.Select
     Else
-        MsgBox "All footnote reference formatting is correct."
+        Debug.Print "All footnote reference formatting is correct."
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FixAndDiagnoseFootnoteReferences of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FixAndDiagnoseFootnoteReferences of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -766,7 +784,8 @@ Private Function IsCorrectFootnoteFormat(rng As Word.Range, ByRef mismatch As St
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure IsCorrectFootnoteFormat of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure IsCorrectFootnoteFormat of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Function
 
@@ -784,12 +803,13 @@ Public Sub FixFootnoteNumberStyleInText()
         firstRun.Style = ActiveDocument.Styles("Footnote Reference")
     Next fn
 
-    MsgBox "Footnote Reference style reapplied to footnote numbers in footnote text.", vbInformation
+    Debug.Print "Footnote Reference style reapplied to footnote numbers in footnote text."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FixFootnoteNumberStyleInText of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FixFootnoteNumberStyleInText of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -835,12 +855,13 @@ Private Sub ReportPageLayoutMetrics(pageNum As Long)
 
     logBuffer = logBuffer & "=== End of Layout Report ==="
     Debug.Print logBuffer
-    MsgBox "Layout metrics for page " & pageNum & " printed to Immediate window.", vbInformation
+    Debug.Print "Layout metrics for page " & pageNum & " printed to Immediate window."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReportPageLayoutMetrics of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReportPageLayoutMetrics of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -885,7 +906,8 @@ Public Sub ReportDigitAtCursor_Diagnostics()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReportDigitAtCursor_Diagnostics of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReportDigitAtCursor_Diagnostics of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -898,7 +920,7 @@ Public Sub ReportDigitAtCursor_Diagnostics_Expanded()
     Dim rng As Word.Range
     Set rng = Selection.Range
     If rng.Characters.Count = 0 Then
-        MsgBox "No character selected.", vbExclamation
+        Debug.Print "No character selected."
         GoTo PROC_EXIT
     End If
 
@@ -945,12 +967,13 @@ Public Sub ReportDigitAtCursor_Diagnostics_Expanded()
         Debug.Print "(No character before this one.)"
     End If
 
-    MsgBox "Expanded character diagnostics logged.", vbInformation
+    Debug.Print "Expanded character diagnostics logged."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReportDigitAtCursor_Diagnostics_Expanded of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReportDigitAtCursor_Diagnostics_Expanded of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -983,7 +1006,8 @@ Public Sub LogExpandedMarkerContext()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LogExpandedMarkerContext of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure LogExpandedMarkerContext of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1014,7 +1038,8 @@ Public Sub FindInvisibleFormFeeds_InPages(startPage As Long)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindInvisibleFormFeeds_InPages of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindInvisibleFormFeeds_InPages of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1111,12 +1136,13 @@ Public Sub AuditVerseMarkers_VerifyMergedNumberPrefix_WithContext(pageNum As Lon
 
     logBuffer = logBuffer & "=== Audit complete ==="
     Debug.Print logBuffer
-    MsgBox "Visual prefix check with context logged for page " & pageNum & ".", vbInformation
+    Debug.Print "Visual prefix check with context logged for page " & pageNum & "."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditVerseMarkers_VerifyMergedNumberPrefix_WithContext of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditVerseMarkers_VerifyMergedNumberPrefix_WithContext of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1188,13 +1214,14 @@ ContinueLoop:
 
     logBuffer = logBuffer & "=== Summary complete ==="
     Debug.Print logBuffer
-    MsgBox "Condensed diagnostics logged.", vbInformation
+    Debug.Print "Condensed diagnostics logged."
     Selection.GoTo What:=wdGoToPage, name:=CStr(pageNum)
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReportAllMarkers_CondensedDiagnostics of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReportAllMarkers_CondensedDiagnostics of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1320,7 +1347,8 @@ Private Sub RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage(pa
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1427,7 +1455,8 @@ NextPara:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SmartPrefixRepairOnPage of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SmartPrefixRepairOnPage of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1498,7 +1527,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunRepairWrappedVerseMarkers_Across10Pages_From of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RunRepairWrappedVerseMarkers_Across10Pages_From of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1536,7 +1566,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunRepairWrappedVerseMarkers_ForOnePage of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RunRepairWrappedVerseMarkers_ForOnePage of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1551,13 +1582,14 @@ Public Sub UnlinkHeadingNumbering()
         End If
     Next
 
-    MsgBox "Numbering removed from Heading 1 and Heading 2 paragraphs.", vbInformation
+    Debug.Print "Numbering removed from Heading 1 and Heading 2 paragraphs."
 
 PROC_EXIT:
     Exit Sub
 
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure UnlinkHeadingNumbering of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure UnlinkHeadingNumbering of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1611,7 +1643,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure StartRepairTimingSession of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure StartRepairTimingSession of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1659,7 +1692,7 @@ Public Sub ReapplyTheFootersToAllFooters()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReapplyTheFootersToAllFooters of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReapplyTheFootersToAllFooters of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1739,7 +1772,8 @@ Public Sub GetHeadingDefinitionsWithDescriptions()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetHeadingDefinitionsWithDescriptions of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GetHeadingDefinitionsWithDescriptions of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1835,7 +1869,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ValidateTaskInChangelogModule of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ValidateTaskInChangelogModule of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -1990,7 +2025,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If fileNum > 0 Then Close #fileNum
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure PrintCompactSectionLayoutInfo of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure PrintCompactSectionLayoutInfo of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2054,7 +2090,8 @@ Public Sub FlagEarlyBindingRoutines_LateBound()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FlagEarlyBindingRoutines_LateBound of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FlagEarlyBindingRoutines_LateBound of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2188,13 +2225,14 @@ Public Sub BuildHeadingIndexToCSV()
     Next para
 
     Close #fileNum
-    MsgBox "Heading index written to CSV: " & csvPath
+    Debug.Print "Heading index written to CSV: " & csvPath
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If fileNum > 0 Then Close #fileNum
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure BuildHeadingIndexToCSV of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure BuildHeadingIndexToCSV of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2216,7 +2254,7 @@ Public Sub LoadHeadingIndexFromCSV()
     csvPath = RepoFolder() & "\rpt\HeadingIndex.txt"
 
     If Dir(csvPath) = "" Then
-        MsgBox "CSV file not found: " & csvPath
+        Debug.Print "CSV file not found: " & csvPath
         GoTo PROC_EXIT
     End If
 
@@ -2233,13 +2271,14 @@ Public Sub LoadHeadingIndexFromCSV()
     Loop
 
     Close #fileNum
-    MsgBox "Heading index loaded into memory. " & HeadingBuffer.Count & " entries."
+    Debug.Print "Heading index loaded into memory. " & HeadingBuffer.Count & " entries."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If fileNum > 0 Then Close #fileNum
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LoadHeadingIndexFromCSV of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure LoadHeadingIndexFromCSV of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2255,7 +2294,7 @@ Public Sub GoToHeadingByIndex()
     Dim paraIndex As Long
 
     If HeadingBuffer Is Nothing Then
-        MsgBox "Heading buffer not loaded. Run LoadHeadingIndexFromCSV first."
+        Debug.Print "Heading buffer not loaded. Run LoadHeadingIndexFromCSV first."
         GoTo PROC_EXIT
     End If
 
@@ -2265,16 +2304,17 @@ Public Sub GoToHeadingByIndex()
         If paraIndex > 0 And paraIndex <= ActiveDocument.Paragraphs.Count Then
             ActiveDocument.Paragraphs(paraIndex).Range.Select
         Else
-            MsgBox "Invalid index. Must be between 1 and " & ActiveDocument.Paragraphs.Count
+            Debug.Print "Invalid index. Must be between 1 and " & ActiveDocument.Paragraphs.Count
         End If
     Else
-        MsgBox "Please enter a numeric value."
+        Debug.Print "Please enter a numeric value."
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GoToHeadingByIndex of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GoToHeadingByIndex of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2370,7 +2410,8 @@ Public Sub ShowUnicodeOfSingleCharacterSelection()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ShowUnicodeOfSingleCharacterSelection of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ShowUnicodeOfSingleCharacterSelection of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2533,7 +2574,8 @@ Public Sub FindTabsInAllFooters()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindTabsInAllFooters of Module basTEST_aeBibleTools"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FindTabsInAllFooters of Module basTEST_aeBibleTools"
     Resume PROC_EXIT
 End Sub
 
@@ -2551,7 +2593,7 @@ Public Sub CleanDarkRedParagraphMarks()
         End If
     Next p
 
-    MsgBox "DarkRed paragraph mark cleanup complete."
+    Debug.Print "DarkRed paragraph mark cleanup complete."
 End Sub
 
 Public Sub CountPollutedParagraphMarksReport()
@@ -2737,8 +2779,8 @@ Public Sub LockBookHyperlinks(Optional ByVal silent As Boolean = False, Optional
         Debug.Print "LockBookHyperlinks: " & TARGET_STYLE & " style not found. " & _
                "Run DefineBookHyperlinkStyle first."
         If Not silent Then
-            MsgBox "LockBookHyperlinks: " & TARGET_STYLE & " style not found. " & _
-                   "Run DefineBookHyperlinkStyle first.", vbExclamation
+            Debug.Print "LockBookHyperlinks: " & TARGET_STYLE & " style not found. " & _
+                   "Run DefineBookHyperlinkStyle first."
         End If
         Exit Sub
     End If
@@ -2812,11 +2854,10 @@ Public Sub LockBookHyperlinks(Optional ByVal silent As Boolean = False, Optional
            "  Unlinked active Hyperlinks       : " & unlinked & vbCrLf & _
            "  BookHyperlink runs force-locked  : " & forced
     If Not silent Then
-        MsgBox "LockBookHyperlinks complete [" & modeNote & "]:" & vbCrLf & _
+        Debug.Print "LockBookHyperlinks complete [" & modeNote & "]:" & vbCrLf & _
                "  Migrated from built-in Hyperlink : " & migrated & vbCrLf & _
                "  Unlinked active Hyperlinks       : " & unlinked & vbCrLf & _
-               "  BookHyperlink runs force-locked  : " & forced, _
-               vbInformation
+               "  BookHyperlink runs force-locked  : " & forced
     End If
 
 PROC_EXIT:
@@ -2855,7 +2896,7 @@ Public Sub ConvertHyperlinksToPlainURLs()
         
     Next i
 
-    MsgBox "All hyperlinks converted to plain URLs for print.", vbInformation
+    Debug.Print "All hyperlinks converted to plain URLs for print."
 
 End Sub
 

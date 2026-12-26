@@ -120,7 +120,7 @@ Public Sub AuditListStyleRisk(Optional ByVal bWriteFile As Boolean = True)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure AuditListStyleRisk of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub
@@ -212,7 +212,7 @@ Public Sub CreateAuthorStyles()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure CreateAuthorStyles of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub
@@ -324,29 +324,29 @@ Public Sub TransportAuthorStyles(Optional ByVal sourceName As String = "style_ho
     Set srcDoc = Documents(sourceName)
     On Error GoTo PROC_ERR
     If srcDoc Is Nothing Then
-        MsgBox "Source document """ & sourceName & """ is not open. " & _
-               "Open it first, then re-run TransportAuthorStyles.", _
-               vbExclamation, "TransportAuthorStyles"
+        Debug.Print "Source document """ & sourceName & """ is not open. " & _
+               "Open it first, then re-run TransportAuthorStyles."; " ["; _
+               "TransportAuthorStyles"; "]"
         Exit Sub
     End If
 
     ' Pre-flight 2: ActiveDocument is not the source
     If ActiveDocument.Name = srcDoc.Name Then
-        MsgBox "ActiveDocument is the holding file. Activate the live " & _
-               ".docm before running TransportAuthorStyles.", _
-               vbExclamation, "TransportAuthorStyles"
+        Debug.Print "ActiveDocument is the holding file. Activate the live " & _
+               ".docm before running TransportAuthorStyles."; " ["; _
+               "TransportAuthorStyles"; "]"
         Exit Sub
     End If
 
     ' Pre-flight 3: source contains both expected styles
     If Not StyleExists(srcDoc, "AuthorListItem") Then
-        MsgBox "Source missing AuthorListItem. Run CreateAuthorStyles in " & _
-               "the holding Doc first.", vbExclamation, "TransportAuthorStyles"
+        Debug.Print "Source missing AuthorListItem. Run CreateAuthorStyles in " & _
+               "the holding Doc first."; " ["; "TransportAuthorStyles"; "]"
         Exit Sub
     End If
     If Not StyleExists(srcDoc, "AuthorBookRefNew") Then
-        MsgBox "Source missing AuthorBookRefNew. Run CreateAuthorStyles in " & _
-               "the holding Doc first.", vbExclamation, "TransportAuthorStyles"
+        Debug.Print "Source missing AuthorBookRefNew. Run CreateAuthorStyles in " & _
+               "the holding Doc first."; " ["; "TransportAuthorStyles"; "]"
         Exit Sub
     End If
 
@@ -360,7 +360,7 @@ Public Sub TransportAuthorStyles(Optional ByVal sourceName As String = "style_ho
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure TransportAuthorStyles of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub
@@ -464,14 +464,14 @@ Public Sub MigrateParagraphs(ByVal oldName As String, ByVal newName As String)
 
     ' Pre-flight: both styles must exist.
     If Not StyleExists(ActiveDocument, oldName) Then
-        MsgBox "Source style """ & oldName & """ not found in " & _
-               ActiveDocument.Name & ".", vbExclamation, "MigrateParagraphs"
+        Debug.Print "Source style """ & oldName & """ not found in " & _
+               ActiveDocument.Name & "."; " ["; "MigrateParagraphs"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, newName) Then
-        MsgBox "Target style """ & newName & """ not found in " & _
-               ActiveDocument.Name & ". Run TransportAuthorStyles first.", _
-               vbExclamation, "MigrateParagraphs"
+        Debug.Print "Target style """ & newName & """ not found in " & _
+               ActiveDocument.Name & ". Run TransportAuthorStyles first."; " ["; _
+               "MigrateParagraphs"; "]"
         Exit Sub
     End If
 
@@ -499,7 +499,7 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     Application.ScreenUpdating = True
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure MigrateParagraphs of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub
@@ -544,8 +544,8 @@ Public Sub DecommissionAuthorStyles()
        And StyleExists(ActiveDocument, "AuthorListItemBody") _
        And Not StyleExists(ActiveDocument, "AuthorBookRefNew") _
        And StyleExists(ActiveDocument, "AuthorBookRef") Then
-        MsgBox "Decommission already complete. No action taken.", _
-               vbInformation, "DecommissionAuthorStyles"
+        Debug.Print "Decommission already complete. No action taken."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
 
@@ -553,40 +553,40 @@ Public Sub DecommissionAuthorStyles()
     Dim n As Long
     n = CountParagraphsByStyle("ListItem")
     If n > 0 Then
-        MsgBox n & " paragraph(s) still use ""ListItem"". Run " & _
-               "MigrateParagraphs ""ListItem"", ""AuthorListItem"" first.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print n & " paragraph(s) still use ""ListItem"". Run " & _
+               "MigrateParagraphs ""ListItem"", ""AuthorListItem"" first."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
     n = CountParagraphsByStyle("AuthorBookRef")
     If n > 0 Then
-        MsgBox n & " paragraph(s) still use ""AuthorBookRef"". Run " & _
-               "MigrateParagraphs ""AuthorBookRef"", ""AuthorBookRefNew"" first.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print n & " paragraph(s) still use ""AuthorBookRef"". Run " & _
+               "MigrateParagraphs ""AuthorBookRef"", ""AuthorBookRefNew"" first."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
 
     ' Pre-flight 2: target styles present.
     If Not StyleExists(ActiveDocument, "AuthorListItem") Then
-        MsgBox "AuthorListItem missing. Run TransportAuthorStyles first.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print "AuthorListItem missing. Run TransportAuthorStyles first."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "AuthorBookRefNew") Then
-        MsgBox "AuthorBookRefNew missing. Run TransportAuthorStyles first.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print "AuthorBookRefNew missing. Run TransportAuthorStyles first."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "ListItemBody") Then
-        MsgBox "ListItemBody missing. Document state is unexpected; abort.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print "ListItemBody missing. Document state is unexpected; abort."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
 
     ' Pre-flight 3: no rename-target collisions.
     If StyleExists(ActiveDocument, "AuthorListItemBody") Then
-        MsgBox "AuthorListItemBody already exists; rename collision. Abort.", _
-               vbExclamation, "DecommissionAuthorStyles"
+        Debug.Print "AuthorListItemBody already exists; rename collision. Abort."; " ["; _
+               "DecommissionAuthorStyles"; "]"
         Exit Sub
     End If
 
@@ -622,7 +622,7 @@ Public Sub DecommissionAuthorStyles()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DecommissionAuthorStyles of Module basAuthorStyles"
     Resume PROC_EXIT
 End Sub

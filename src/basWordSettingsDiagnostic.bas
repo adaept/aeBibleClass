@@ -27,13 +27,14 @@ Public Sub RunWordSettingsAudit(Optional saveToFile As Boolean = False)
     ' Optional: Export to file
     If saveToFile Then
         SaveReportToFile outputText, "WordSettingsAudit.txt"
-        MsgBox "Audit saved to WordSettingsAudit.txt", vbInformation
+        Debug.Print "Audit saved to WordSettingsAudit.txt"
     End If
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunWordSettingsAudit of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RunWordSettingsAudit of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Sub
 
@@ -74,7 +75,8 @@ Private Function GetCurrentWordSettings() As Object
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetCurrentWordSettings of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GetCurrentWordSettings of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -98,7 +100,8 @@ Private Function GetShowTextBoundaries() As Variant
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetShowTextBoundaries of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GetShowTextBoundaries of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -122,7 +125,8 @@ Private Function LoadTargetBaseline() As Object
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LoadTargetBaseline of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure LoadTargetBaseline of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -150,7 +154,8 @@ Private Function CompareSettings(current As Object, target As Object) As Object
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CompareSettings of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CompareSettings of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -197,7 +202,8 @@ Private Function FormatDiagnostics(current As Object, target As Object, issues A
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FormatDiagnostics of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FormatDiagnostics of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -224,7 +230,8 @@ Private Sub SaveReportToFile(reportText As String, fileName As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SaveReportToFile of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SaveReportToFile of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Sub
 
@@ -242,7 +249,8 @@ Public Sub ShowAllStyles()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ShowAllStyles of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ShowAllStyles of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Sub
 
@@ -273,12 +281,13 @@ Public Sub ShowMyStyles()
         Debug.Print "INFO: No styles matched extended usage criteria."
     End If
 
-    MsgBox msg, vbInformation, "Extended Style Audit"
+    Debug.Print msg; " ["; "Extended Style Audit"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ShowMyStyles of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ShowMyStyles of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Sub
 
@@ -322,7 +331,8 @@ Private Function StyleIsAppliedAnywhere(sName As String) As Boolean
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure StyleIsAppliedAnywhere of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure StyleIsAppliedAnywhere of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -342,7 +352,8 @@ Private Function StyleIsApplied(sName As String) As Boolean
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure StyleIsApplied of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure StyleIsApplied of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Function
 
@@ -359,12 +370,13 @@ Public Sub HideUnusedStyles()
             End If
         End If
     Next s
-    MsgBox "Quick Style Gallery cleaned. Pane visibility cannot be modified via VBA.", vbInformation
+    Debug.Print "Quick Style Gallery cleaned. Pane visibility cannot be modified via VBA."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure HideUnusedStyles of Module basWordSettingsDiagnostic"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure HideUnusedStyles of Module basWordSettingsDiagnostic"
     Resume PROC_EXIT
 End Sub
 

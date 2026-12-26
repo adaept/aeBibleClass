@@ -1860,7 +1860,8 @@ Public Function CompressCanonical(ByVal Refs As Collection) As Collection
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CompressCanonical of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CompressCanonical of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -1938,7 +1939,8 @@ Private Function ParseCanonicalRef( _
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ParseCanonicalRef of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ParseCanonicalRef of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2169,7 +2171,8 @@ Private Function ParseCanonicalRange( _
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ParseCanonicalRange of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ParseCanonicalRange of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2289,7 +2292,8 @@ NextItem:
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ValidateCanonical of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ValidateCanonical of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2395,7 +2399,8 @@ Public Function BuildCanonicalRanges(ByVal Refs As Collection) As Collection
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure BuildCanonicalRanges of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure BuildCanonicalRanges of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2518,7 +2523,8 @@ NextItem:
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FormatCanonicalString of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FormatCanonicalString of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2547,7 +2553,8 @@ Public Function NormalizeRawInput(ByVal raw As String) As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure NormalizeRawInput of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure NormalizeRawInput of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2769,7 +2776,7 @@ Public Function RenderEnDash(ByVal canon As String) As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RenderEnDash of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RenderEnDash of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -2879,7 +2886,8 @@ Public Function SortCitationBlock(ByVal Items As Collection) As Collection
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SortCitationBlock of Class aeSBL_Citation_Class"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SortCitationBlock of Class aeSBL_Citation_Class"
     Resume PROC_EXIT
 End Function
 
@@ -3054,7 +3062,8 @@ NextAlias:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_AllBookAliases_STRICT of Module aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_AllBookAliases_STRICT of Module aeBibleCitationClass"
     Resume PROC_EXIT
 
 AliasFail:
@@ -3110,7 +3119,8 @@ Private Function ParseReferenceStub(ByVal inputText As String) As ParsedReferenc
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ParseReferenceStub of Class aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ParseReferenceStub of Class aeBibleCitationClass"
     Resume PROC_EXIT
 End Function
 
@@ -3230,7 +3240,8 @@ NextTest:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_SemanticFlow_WithParserStub of Class aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_SemanticFlow_WithParserStub of Class aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -3328,7 +3339,8 @@ NextTest:
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_SemanticFlow_WithParserStub_Negative of Class aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_SemanticFlow_WithParserStub_Negative of Class aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -3444,7 +3456,8 @@ Private Sub PrintScriptureList(list As ScriptureList)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure PrintScriptureList of Class aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure PrintScriptureList of Class aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 

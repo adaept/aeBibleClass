@@ -144,7 +144,7 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If logStarted Then log.Log_Close
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Run of Class aeLongProcessClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Run of Class aeLongProcessClass"
     Resume PROC_EXIT
 End Sub
 
@@ -167,7 +167,7 @@ Public Sub ResetTask(task As IaeLongProcessClass)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResetTask of Class aeLongProcessClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResetTask of Class aeLongProcessClass"
     Resume PROC_EXIT
 End Sub
 
@@ -188,7 +188,7 @@ Private Sub SaveProgress(ByVal TaskName As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SaveProgress of Class aeLongProcessClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SaveProgress of Class aeLongProcessClass"
     Resume PROC_EXIT
 End Sub
 
@@ -226,7 +226,7 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If fNum > 0 Then Close #fNum
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LoadProgress of Class aeLongProcessClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LoadProgress of Class aeLongProcessClass"
     Resume PROC_EXIT
 End Sub
 

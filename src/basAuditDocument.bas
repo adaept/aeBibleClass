@@ -109,17 +109,17 @@ Public Sub FindFontUsage()
            "Style definitions: " & lStyleDef & vbCrLf & vbCrLf & _
            IIf(oStyles.Count > 0, "Found in:" & vbCrLf & sList, "Not found anywhere.")
 
-    MsgBox "Font searched: " & sTarget & vbCrLf & vbCrLf & _
+    Debug.Print "Font searched: " & sTarget & vbCrLf & vbCrLf & _
            "Body paragraphs: " & lBody & vbCrLf & _
            "Header/footer paragraphs: " & lHF & vbCrLf & _
            "Style definitions: " & lStyleDef & vbCrLf & vbCrLf & _
-           IIf(oStyles.Count > 0, "Found in:" & vbCrLf & sList, "Not found anywhere."), _
-           vbInformation, "FindFontUsage"
+           IIf(oStyles.Count > 0, "Found in:" & vbCrLf & sList, "Not found anywhere."); " ["; _
+           "FindFontUsage"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindFontUsage of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FindFontUsage of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -179,15 +179,16 @@ Public Sub CountParagraphsAndFonts()
            "Header/footer paragraphs: " & lHF & vbCrLf & vbCrLf & _
            "Fonts used (" & oFonts.Count & "):" & vbCrLf & sFontList
 
-    MsgBox "Body paragraphs: " & lBody & vbCrLf & _
+    Debug.Print "Body paragraphs: " & lBody & vbCrLf & _
            "Header/footer paragraphs: " & lHF & vbCrLf & vbCrLf & _
-           "Fonts used (" & oFonts.Count & "):" & vbCrLf & sFontList, _
-           vbInformation, "CountParagraphsAndFonts"
+           "Fonts used (" & oFonts.Count & "):" & vbCrLf & sFontList; " ["; _
+           "CountParagraphsAndFonts"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountParagraphsAndFonts of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountParagraphsAndFonts of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -209,7 +210,7 @@ Private Function ResolveFont(ByVal oPara As Word.Paragraph) As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResolveFont of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResolveFont of Module basAuditDocument"
     Resume PROC_EXIT
 End Function
 
@@ -226,11 +227,11 @@ Public Sub CountFields()
     Dim lCount As Long
     lCount = ActiveDocument.Fields.Count
     Debug.Print "Total fields in document: " & lCount
-    MsgBox "Total fields in document: " & lCount, vbInformation, "CountFields"
+    Debug.Print "Total fields in document: " & lCount; " ["; "CountFields"; "]"
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountFields of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountFields of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -304,7 +305,7 @@ Public Sub CountCodeLines()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountCodeLines of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountCodeLines of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -352,11 +353,11 @@ Public Sub CountOrphanFooters()
            "Orphaned footers (unlinked and empty): " & lOrphan & vbCrLf & vbCrLf & _
            IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, "")
 
-    MsgBox "Total footer slots: " & lTotal & vbCrLf & _
+    Debug.Print "Total footer slots: " & lTotal & vbCrLf & _
            "Independent footers: " & lIndependent & vbCrLf & _
            "Orphaned footers (unlinked and empty): " & lOrphan & vbCrLf & vbCrLf & _
-           IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, ""), _
-           vbInformation, "CountOrphanFooters"
+           IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, ""); " ["; _
+           "CountOrphanFooters"; "]"
 
     Set oFooter = Nothing
     Set oSection = Nothing
@@ -365,7 +366,8 @@ Public Sub CountOrphanFooters()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountOrphanFooters of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountOrphanFooters of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -403,11 +405,11 @@ Public Sub CountOrphanHeaders()
            "Orphaned headers (unlinked and empty): " & lOrphan & vbCrLf & vbCrLf & _
            IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, "")
 
-    MsgBox "Total header slots: " & lTotal & vbCrLf & _
+    Debug.Print "Total header slots: " & lTotal & vbCrLf & _
            "Independent headers: " & lIndependent & vbCrLf & _
            "Orphaned headers (unlinked and empty): " & lOrphan & vbCrLf & vbCrLf & _
-           IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, ""), _
-           vbInformation, "CountOrphanHeaders"
+           IIf(lOrphan > 0, "Orphaned XML files:" & vbCrLf & sOrphanNames, ""); " ["; _
+           "CountOrphanHeaders"; "]"
 
     Set oHeader = Nothing
     Set oSection = Nothing
@@ -416,7 +418,8 @@ Public Sub CountOrphanHeaders()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountOrphanHeaders of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountOrphanHeaders of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -429,7 +432,8 @@ Public Sub AuditDoc_Original()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditDoc_Original of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditDoc_Original of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -439,7 +443,7 @@ Public Sub AuditDoc_New()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditDoc_New of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditDoc_New of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -463,12 +467,13 @@ Private Sub WriteAuditToFile(ByVal fileName As String, ByVal label As String)
 
     Close #f
 
-    MsgBox "Audit written to:" & vbCrLf & filePath, vbInformation
+    Debug.Print "Audit written to:" & vbCrLf & filePath
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteAuditToFile of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure WriteAuditToFile of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -495,7 +500,7 @@ Private Function GetRptPath() As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetRptPath of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetRptPath of Module basAuditDocument"
     Resume PROC_EXIT
 End Function
 
@@ -513,7 +518,7 @@ Private Sub WriteHeader(ByVal f As Integer, ByVal label As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteHeader of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteHeader of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -532,7 +537,8 @@ Private Sub WriteDocumentStats(ByVal f As Integer)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteDocumentStats of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure WriteDocumentStats of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -579,7 +585,8 @@ Private Sub WriteSectionAudit(ByVal f As Integer)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteSectionAudit of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure WriteSectionAudit of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -612,7 +619,7 @@ Private Sub WriteSignature(ByVal f As Integer, ByVal label As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteSignature of Module basAuditDocument"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure WriteSignature of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub
 
@@ -696,14 +703,14 @@ Public Sub ListBodyTextIndentUsage(Optional ByVal bWriteFile As Boolean = False)
         Debug.Print "Wrote: " & sPath
     End If
 
-    MsgBox "Paragraphs with style '" & TARGET_STYLE & "': " & lHits & NL & _
-           "(of " & lIdx & " total paragraphs)", _
-           vbInformation, "ListBodyTextIndentUsage"
+    Debug.Print "Paragraphs with style '" & TARGET_STYLE & "': " & lHits & NL & _
+           "(of " & lIdx & " total paragraphs)"; " ["; _
+           "ListBodyTextIndentUsage"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure ListBodyTextIndentUsage of Module basAuditDocument"
     Resume PROC_EXIT
 End Sub

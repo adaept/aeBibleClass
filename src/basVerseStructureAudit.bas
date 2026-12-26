@@ -1066,15 +1066,15 @@ Public Sub AuditCharStyleUsage(ByVal StyleName As String, _
     Set oStyle = oDoc.Styles(StyleName)
     On Error GoTo PROC_ERR
     If oStyle Is Nothing Then
-        MsgBox "AuditCharStyleUsage: style """ & StyleName & """ not found.", _
-               vbExclamation, "AuditCharStyleUsage"
+        Debug.Print "AuditCharStyleUsage: style """ & StyleName & """ not found."; " ["; _
+               "AuditCharStyleUsage"; "]"
         Exit Sub
     End If
     ' Pre-flight: must be a character style.
     If oStyle.Type <> wdStyleTypeCharacter Then
-        MsgBox "AuditCharStyleUsage: style """ & StyleName & """ is not a " & _
-               "character style (Type=" & oStyle.Type & "). Aborting.", _
-               vbExclamation, "AuditCharStyleUsage"
+        Debug.Print "AuditCharStyleUsage: style """ & StyleName & """ is not a " & _
+               "character style (Type=" & oStyle.Type & "). Aborting."; " ["; _
+               "AuditCharStyleUsage"; "]"
         Exit Sub
     End If
 
@@ -1221,7 +1221,7 @@ Public Sub AuditCharStyleUsage(ByVal StyleName As String, _
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure AuditCharStyleUsage of Module basVerseStructureAudit"
     Resume PROC_EXIT
 End Sub
@@ -1449,7 +1449,7 @@ Public Sub AuditOrphanBodyTextParagraphs(Optional ByVal bWriteFile As Boolean = 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure AuditOrphanBodyTextParagraphs of Module basVerseStructureAudit"
     Resume PROC_EXIT
 End Sub
@@ -1491,7 +1491,7 @@ Public Sub GoToPos(ByVal pos As Long)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure GoToPos of Module basVerseStructureAudit"
     Resume PROC_EXIT
 End Sub
@@ -1599,7 +1599,7 @@ Public Sub AuditUnconvertedVerseParagraphs(Optional ByVal bWriteFile As Boolean 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure AuditUnconvertedVerseParagraphs of Module basVerseStructureAudit"
     Resume PROC_EXIT
 End Sub
@@ -1699,7 +1699,7 @@ Public Sub AuditHeaderFooterStyles(Optional ByVal bWriteFile As Boolean = True)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure AuditHeaderFooterStyles of Module basVerseStructureAudit"
     Resume PROC_EXIT
 End Sub

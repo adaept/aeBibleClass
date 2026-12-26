@@ -100,7 +100,8 @@ Public Function VerifyCitationBlock(rawBlock As String) As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure VerifyCitationBlock of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure VerifyCitationBlock of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Function
 
@@ -176,7 +177,8 @@ Public Sub Test_RenderEnDash()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_RenderEnDash of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_RenderEnDash of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -221,7 +223,8 @@ Public Sub Test_SortCitationBlock()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_SortCitationBlock of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_SortCitationBlock of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -339,7 +342,8 @@ PROC_ERR:
         failCount = -1
         Resume PROC_EXIT
     End If
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure VerifyCitationBlockReport of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure VerifyCitationBlockReport of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Function
 
@@ -393,18 +397,17 @@ Public Sub RepairCitationBlockInParagraph()
     'Debug.Print "report = " & report
 
     If failCount = -1 Then
-        MsgBox "The selected text contains non-citation content." & vbCrLf & vbCrLf & _
+        Debug.Print "The selected text contains non-citation content." & vbCrLf & vbCrLf & _
                "Select only the citations to validate, or insert the cursor in a " & _
-               "paragraph that contains only citations.", _
-               vbOKOnly + vbExclamation, "Invalid Selection"
+               "paragraph that contains only citations."; " ["; _
+               "Invalid Selection"; "]"
         Exit Sub
     End If
 
     If failCount > 0 Then
-        MsgBox report & vbCrLf & vbCrLf & _
-               "Fix the errors above in the paragraph, then run the command again.", _
-               vbOKOnly + vbExclamation, _
-               "Citation Block Errors (" & failCount & " failed)"
+        Debug.Print report & vbCrLf & vbCrLf & _
+               "Fix the errors above in the paragraph, then run the command again."; " ["; _
+                              "Citation Block Errors (" & failCount & " failed)"; "]"
         Exit Sub
     End If
 
@@ -496,7 +499,8 @@ Public Sub RepairCitationBlockInParagraph()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RepairCitationBlockInParagraph of Module basRepairCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RepairCitationBlockInParagraph of Module basRepairCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -526,7 +530,8 @@ Public Sub Test_ParseCitationBlock_EdgeCases()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_ParseCitationBlock_EdgeCases of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_ParseCitationBlock_EdgeCases of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -553,7 +558,8 @@ Public Sub Test_SingleChapterBooks()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_SingleChapterBooks of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_SingleChapterBooks of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -571,7 +577,8 @@ Public Sub Test_NormalizeRawInput_Chr11()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_NormalizeRawInput_Chr11 of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_NormalizeRawInput_Chr11 of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -587,7 +594,8 @@ Public Sub Test_ctxChapter_Reset()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_ctxChapter_Reset of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_ctxChapter_Reset of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -614,7 +622,8 @@ Public Sub Test_VerifyCitationBlockReport()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_VerifyCitationBlockReport of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_VerifyCitationBlockReport of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -640,7 +649,8 @@ Public Sub Test_ToSBLShortForm()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_ToSBLShortForm of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_ToSBLShortForm of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -698,7 +708,8 @@ Public Sub Test_WholeChapterReference()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_WholeChapterReference of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_WholeChapterReference of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub
 
@@ -722,6 +733,7 @@ Public Sub Run_Extra_Tests()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Run_Extra_Tests of Module basTEST_aeBibleCitationBlock"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Run_Extra_Tests of Module basTEST_aeBibleCitationBlock"
     Resume PROC_EXIT
 End Sub

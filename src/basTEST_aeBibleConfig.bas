@@ -494,16 +494,16 @@ Public Sub RUN_TAXONOMY_STYLES()
     m_TaxFile = 0
 
     Debug.Print "RUN_TAXONOMY_STYLES: " & m_TaxPass & " PASS  " & m_TaxFail & " FAIL  -> " & sPath
-    MsgBox "Style Taxonomy Audit complete." & vbCrLf & _
+    Debug.Print "Style Taxonomy Audit complete." & vbCrLf & _
            m_TaxPass & " PASS   " & m_TaxFail & " FAIL" & vbCrLf & _
-           "Report: rpt\StyleTaxonomyAudit.txt", vbInformation, "RUN_TAXONOMY_STYLES"
+           "Report: rpt\StyleTaxonomyAudit.txt"; " ["; "RUN_TAXONOMY_STYLES"; "]"
 
 PROC_EXIT:
     If m_TaxFile > 0 Then Close #m_TaxFile
     m_TaxFile = 0
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure RUN_TAXONOMY_STYLES of Module basTEST_aeBibleConfig"
     Resume PROC_EXIT
 End Sub

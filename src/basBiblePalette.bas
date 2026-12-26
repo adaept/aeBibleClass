@@ -82,7 +82,7 @@ Public Function GetPalette(Optional ByVal theme As String = "Default") As Object
     End Select
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetPalette of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetPalette of Module basBiblePalette"
 End Function
 
 Private Function BuildDefaultPalette() As Object
@@ -247,7 +247,8 @@ Public Function CountRunsWithColor(ByVal rgbLong As Long) As Long
     CountRunsWithColor = n
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CountRunsWithColor of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CountRunsWithColor of Module basBiblePalette"
 End Function
 
 ' ==========================================================================
@@ -298,7 +299,8 @@ Public Sub ReportRunsWithColor(ByVal rgbLong As Long)
     Debug.Print "  " & Left$("TOTAL" & String(20, " "), 20) & total
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReportRunsWithColor of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReportRunsWithColor of Module basBiblePalette"
 End Sub
 
 ' ==========================================================================
@@ -373,7 +375,8 @@ Public Sub ListRunsOfColorByStyle(ByVal rgbLong As Long)
     Debug.Print "  " & Left$("TOTAL" & String(28, " "), 28) & total
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ListRunsOfColorByStyle of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ListRunsOfColorByStyle of Module basBiblePalette"
 End Sub
 
 ' ==========================================================================
@@ -478,7 +481,8 @@ Public Sub DescribeFirstRunOfColor(ByVal rgbLong As Long)
                 "explicit Font.Color = " & rgbLong & " " & LongToHex(rgbLong)
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DescribeFirstRunOfColor of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DescribeFirstRunOfColor of Module basBiblePalette"
 End Sub
 
 ' ==========================================================================
@@ -546,7 +550,8 @@ Public Sub DescribeStylesCarryingColor(ByVal rgbLong As Long)
     End If
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DescribeStylesCarryingColor of Module basBiblePalette"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DescribeStylesCarryingColor of Module basBiblePalette"
 End Sub
 
 Public Function StoryRangeName(ByVal st As WdStoryType) As String

@@ -42,7 +42,7 @@ Public Sub StartOrResume(task As IaeLongProcessClass)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure StartOrResume of Module basLongProcess"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure StartOrResume of Module basLongProcess"
     Resume PROC_EXIT
 End Sub
 
@@ -63,7 +63,7 @@ Public Sub ResetTask(task As IaeLongProcessClass)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResetTask of Module basLongProcess"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ResetTask of Module basLongProcess"
     Resume PROC_EXIT
 End Sub
 
@@ -87,7 +87,8 @@ PROC_EXIT:
     Set objProcess = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SetWordHighPriority of Module basLongProcess"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SetWordHighPriority of Module basLongProcess"
     Resume PROC_EXIT
 End Sub
 
@@ -148,6 +149,7 @@ Public Sub UpdateCharacterStyle(Optional ByVal pageNumber As Integer = 0)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure UpdateCharacterStyle of Module basLongProcess"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure UpdateCharacterStyle of Module basLongProcess"
     Resume PROC_EXIT
 End Sub

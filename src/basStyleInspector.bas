@@ -1561,7 +1561,7 @@ PROC_EXIT:
     Set targetNames = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure HideUnapprovedBuiltInStyles of Module basStyleInspector"
     Resume PROC_EXIT
 End Sub

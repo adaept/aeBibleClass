@@ -203,7 +203,8 @@ Public Sub GeneratePackedVerseStrings_FromDictionary()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GeneratePackedVerseStrings_FromDictionary of Module basSBL_VerseCountsGenerator"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GeneratePackedVerseStrings_FromDictionary of Module basSBL_VerseCountsGenerator"
     Resume PROC_EXIT
 End Sub
 
@@ -281,7 +282,8 @@ Public Function VerifyPackedVerseMap(Optional ByVal verbose As Boolean = False) 
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure VerifyPackedVerseMap of Module basSBL_VerseCountsGenerator"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure VerifyPackedVerseMap of Module basSBL_VerseCountsGenerator"
     Resume PROC_EXIT
 End Function
 

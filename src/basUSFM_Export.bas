@@ -63,7 +63,7 @@ Private Sub InitPaths()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure InitPaths of Module basUSFM_Export"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure InitPaths of Module basUSFM_Export"
     Resume PROC_EXIT
 End Sub
 
@@ -103,7 +103,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     LogEvent "ERROR: Erl=" & Erl & " Err=" & Err.Number & " (" & Err.Description & ") in ExportUSFM_PageRange"
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ExportUSFM_PageRange of module basUSFM_Export", vbExclamation, "Export Error"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ExportUSFM_PageRange of module basUSFM_Export"; " ["; "Export Error"; "]"
     Resume PROC_EXIT
 End Sub
 
@@ -146,7 +147,8 @@ Private Function ConvertRangeToUSFM(ByVal rng As Word.Range) As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ConvertRangeToUSFM of Module basUSFM_Export"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ConvertRangeToUSFM of Module basUSFM_Export"
     Resume PROC_EXIT
 End Function
 
@@ -292,7 +294,8 @@ LogAndExit:
     LogEvent "Converted (" & StyleName & "): " & Left$(ConvertParagraphToUSFM, 80)
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ConvertParagraphToUSFM of Module basUSFM_Export"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ConvertParagraphToUSFM of Module basUSFM_Export"
     Resume PROC_EXIT
 End Function
 
@@ -358,7 +361,8 @@ Public Function ParagraphHasCharStyle(p As Word.Paragraph, StyleName As String) 
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ParagraphHasCharStyle of Module basUSFM_Export"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ParagraphHasCharStyle of Module basUSFM_Export"
     Resume PROC_EXIT
 End Function
 
@@ -376,7 +380,8 @@ Public Function ExtractCharStyleText(p As Word.Paragraph, StyleName As String) A
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ExtractCharStyleText of Module basUSFM_Export"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ExtractCharStyleText of Module basUSFM_Export"
     Resume PROC_EXIT
 End Function
 

@@ -59,7 +59,8 @@ Public Sub CheckOpenFontsWithDownloads()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CheckOpenFontsWithDownloads of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CheckOpenFontsWithDownloads of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -80,7 +81,8 @@ Private Function IsFontInstalled(fontName As String) As Boolean
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure IsFontInstalled of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure IsFontInstalled of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Function
 
@@ -111,12 +113,13 @@ Public Sub CreateEmphasisBlackStyle()
 
     charStyle.QuickStyle = True
 
-    MsgBox "Character style 'EmphasisBlack' created and added to the Style Gallery.", vbInformation
+    Debug.Print "Character style 'EmphasisBlack' created and added to the Style Gallery."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure CreateEmphasisBlackStyle of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure CreateEmphasisBlackStyle of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -145,12 +148,13 @@ Public Sub AuditStyleUsage_Footnote()
 
     logBuffer = logBuffer & vbCrLf & "Total ->Footnote<- style instances: " & hitCount
     Debug.Print logBuffer
-    MsgBox "Audit complete. See Immediate Window for details.", vbInformation
+    Debug.Print "Audit complete. See Immediate Window for details."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditStyleUsage_Footnote of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditStyleUsage_Footnote of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -168,12 +172,13 @@ Public Sub RedefineFootnoteStyle_NotoSans()
         .Color = wdColorAutomatic
     End With
 
-    MsgBox "->Footnote<- style updated to Noto Sans, 7pt.", vbInformation
+    Debug.Print "->Footnote<- style updated to Noto Sans, 7pt."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RedefineFootnoteStyle_NotoSans of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RedefineFootnoteStyle_NotoSans of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -195,12 +200,13 @@ Public Sub AuditStyleUsage_FootnoteNormal()
 
     logBuffer = logBuffer & vbCrLf & "Total 'Footnote normal' style instances: " & hitCount
     Debug.Print logBuffer
-    MsgBox "Audit complete. See Immediate Window for details.", vbInformation
+    Debug.Print "Audit complete. See Immediate Window for details."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditStyleUsage_FootnoteNormal of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditStyleUsage_FootnoteNormal of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -218,12 +224,13 @@ Public Sub RedefineFootnoteNormalStyle_NotoSans()
         .Color = wdColorAutomatic
     End With
 
-    MsgBox "'Footnote normal' style updated to Noto Sans, 7pt.", vbInformation
+    Debug.Print "'Footnote normal' style updated to Noto Sans, 7pt."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RedefineFootnoteNormalStyle_NotoSans of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RedefineFootnoteNormalStyle_NotoSans of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -242,7 +249,7 @@ Public Sub AuditStyleUsage_PictureCaption()
     On Error GoTo PROC_ERR
 
     If s Is Nothing Then
-        MsgBox "Style 'Picture Caption' not found in this document.", vbExclamation
+        Debug.Print "Style 'Picture Caption' not found in this document."
         GoTo PROC_EXIT
     End If
 
@@ -256,12 +263,13 @@ Public Sub AuditStyleUsage_PictureCaption()
 
     logBuffer = logBuffer & vbCrLf & "Total 'Picture Caption' style instances: " & hitCount
     Debug.Print logBuffer
-    MsgBox "Audit complete. See Immediate Window for details.", vbInformation
+    Debug.Print "Audit complete. See Immediate Window for details."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditStyleUsage_PictureCaption of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditStyleUsage_PictureCaption of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -274,7 +282,7 @@ Public Sub RedefinePictureCaptionStyle_NotoSans()
     On Error GoTo PROC_ERR
 
     If s Is Nothing Then
-        MsgBox "'Picture Caption' style not found in this document.", vbExclamation
+        Debug.Print "'Picture Caption' style not found in this document."
         GoTo PROC_EXIT
     End If
 
@@ -288,12 +296,13 @@ Public Sub RedefinePictureCaptionStyle_NotoSans()
     End With
 
     Debug.Print "'Picture Caption' style updated to Noto Sans, 9pt."
-    MsgBox "'Picture Caption' style redefined to Noto Sans, 9pt.", vbInformation
+    Debug.Print "'Picture Caption' style redefined to Noto Sans, 9pt."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RedefinePictureCaptionStyle_NotoSans of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RedefinePictureCaptionStyle_NotoSans of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -361,12 +370,13 @@ Public Sub Identify_ArialUnicodeMS_Paragraphs()
     Next sec
 
     Debug.Print logBuffer
-    MsgBox "Arial Unicode MS detection complete. See Immediate Window.", vbInformation
+    Debug.Print "Arial Unicode MS detection complete. See Immediate Window."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Identify_ArialUnicodeMS_Paragraphs of Module basTEST_aeBibleFonts"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Identify_ArialUnicodeMS_Paragraphs of Module basTEST_aeBibleFonts"
     Resume PROC_EXIT
 End Sub
 
@@ -457,12 +467,13 @@ Public Sub AuditFontUsage_ParagraphsAndHeadersFooters()
     Next
 
     Debug.Print logBuffer
-    MsgBox "Full font audit complete. See Immediate Window.", vbInformation
+    Debug.Print "Full font audit complete. See Immediate Window."
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AuditFontUsage_ParagraphsAndHeadersFooters of Module Module1"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AuditFontUsage_ParagraphsAndHeadersFooters of Module Module1"
     Resume PROC_EXIT
 End Sub
 
@@ -806,7 +817,7 @@ Public Sub AuditFontsUsage(ByVal sFontsUsage As String, _
     Application.StatusBar = False
     Application.ScreenUpdating = True
     
-    MsgBox "Font audit complete.", vbInformation
+    Debug.Print "Font audit complete."
 
 PROC_EXIT:
     Exit Sub
@@ -815,7 +826,7 @@ PROC_ERR:
     Application.StatusBar = False
     Application.ScreenUpdating = True
 
-    MsgBox Err.Number & " - " & Err.Description
+    Debug.Print Err.Number & " - " & Err.Description
     Resume PROC_EXIT
 End Sub
 

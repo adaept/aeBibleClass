@@ -93,7 +93,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If Not log Is Nothing Then log.Log_Close
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Run_All_SBL_Tests of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Run_All_SBL_Tests of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -323,7 +324,8 @@ Public Sub Test_GetMaxVerse()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_GetMaxVerse of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_GetMaxVerse of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -495,7 +497,8 @@ Public Sub Test_Stage13a_BookContextPropagation()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_Stage13a_BookContextPropagation of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_Stage13a_BookContextPropagation of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -593,7 +596,8 @@ Public Sub Test_Stage14_CanonicalCompression()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_Stage14_CanonicalCompression of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_Stage14_CanonicalCompression of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -698,7 +702,8 @@ Public Sub Test_Stage15_CanonicalValidation()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_Stage15_CanonicalValidation of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_Stage15_CanonicalValidation of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -813,7 +818,8 @@ Public Sub Test_Stage16_CanonicalRangeBuilder()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_Stage16_CanonicalRangeBuilder of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_Stage16_CanonicalRangeBuilder of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 
@@ -910,7 +916,8 @@ Public Sub Test_Stage17_CanonicalStringFormatter()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Test_Stage17_CanonicalStringFormatter of Module basTEST_aeBibleCitationClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure Test_Stage17_CanonicalStringFormatter of Module basTEST_aeBibleCitationClass"
     Resume PROC_EXIT
 End Sub
 

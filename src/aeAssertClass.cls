@@ -129,7 +129,7 @@ Public Sub AssertTrue( _
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & _
+    Debug.Print "Erl=" & Erl & _
            " Error " & Err.Number & _
            " (" & Err.Description & _
            ") in aeAssertClass.AssertTrue"
@@ -163,7 +163,7 @@ Public Sub AssertEqual( _
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & _
+    Debug.Print "Erl=" & Erl & _
            " Error " & Err.Number & _
            " (" & Err.Description & _
            ") in aeAssertClass.AssertEqual"

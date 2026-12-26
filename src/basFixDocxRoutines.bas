@@ -41,8 +41,8 @@ Public Sub DefineBodyTextStyle()
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineBodyTextStyle: BodyText already exists -- no changes made."
-        MsgBox "BodyText style already exists in this document.", _
-               vbInformation, "DefineBodyTextStyle"
+        Debug.Print "BodyText style already exists in this document."; " ["; _
+               "DefineBodyTextStyle"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -72,16 +72,17 @@ Public Sub DefineBodyTextStyle()
     End With
 
     Debug.Print "DefineBodyTextStyle: BodyText created successfully."
-    MsgBox "BodyText style created successfully." & vbCrLf & _
-           "Font: Carlito 9pt | No indent | Justified | Spacing: Single", _
-           vbInformation, "DefineBodyTextStyle"
+    Debug.Print "BodyText style created successfully." & vbCrLf & _
+           "Font: Carlito 9pt | No indent | Justified | Spacing: Single"; " ["; _
+           "DefineBodyTextStyle"; "]"
 
 PROC_EXIT:
     Set oStyle = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DefineBodyTextStyle of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DefineBodyTextStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -129,8 +130,8 @@ Public Sub DefineVerseTextStyle()
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineVerseTextStyle: VerseText already exists -- no changes made."
-        MsgBox "VerseText style already exists in this document.", _
-               vbInformation, "DefineVerseTextStyle"
+        Debug.Print "VerseText style already exists in this document."; " ["; _
+               "DefineVerseTextStyle"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -162,16 +163,17 @@ Public Sub DefineVerseTextStyle()
     End With
 
     Debug.Print "DefineVerseTextStyle: VerseText created successfully."
-    MsgBox "VerseText style created successfully." & vbCrLf & _
-           "Font: Carlito 9pt | No indent | Justified | Exactly 10pt", _
-           vbInformation, "DefineVerseTextStyle"
+    Debug.Print "VerseText style created successfully." & vbCrLf & _
+           "Font: Carlito 9pt | No indent | Justified | Exactly 10pt"; " ["; _
+           "DefineVerseTextStyle"; "]"
 
 PROC_EXIT:
     Set oStyle = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DefineVerseTextStyle of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DefineVerseTextStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -205,18 +207,18 @@ Public Sub ConvertBodyTextVersesToVerseText()
 
     ' Pre-flight: required styles
     If Not StyleExists(ActiveDocument, "BodyText") Then
-        MsgBox "BodyText style not found. Aborting.", _
-               vbExclamation, "ConvertBodyTextVersesToVerseText"
+        Debug.Print "BodyText style not found. Aborting."; " ["; _
+               "ConvertBodyTextVersesToVerseText"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "VerseText") Then
-        MsgBox "VerseText style not found. Run DefineVerseTextStyle first.", _
-               vbExclamation, "ConvertBodyTextVersesToVerseText"
+        Debug.Print "VerseText style not found. Run DefineVerseTextStyle first."; " ["; _
+               "ConvertBodyTextVersesToVerseText"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "Chapter Verse marker") Then
-        MsgBox "Chapter Verse marker character style not found. Aborting.", _
-               vbExclamation, "ConvertBodyTextVersesToVerseText"
+        Debug.Print "Chapter Verse marker character style not found. Aborting."; " ["; _
+               "ConvertBodyTextVersesToVerseText"; "]"
         Exit Sub
     End If
 
@@ -252,7 +254,7 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     Application.ScreenUpdating = True
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure ConvertBodyTextVersesToVerseText of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -297,13 +299,13 @@ Public Sub ConvertParagraphContinuationVersesToVerseText()
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "VerseText") Then
-        MsgBox "VerseText style not found. Run DefineVerseTextStyle first.", _
-               vbExclamation, "ConvertParagraphContinuationVersesToVerseText"
+        Debug.Print "VerseText style not found. Run DefineVerseTextStyle first."; " ["; _
+               "ConvertParagraphContinuationVersesToVerseText"; "]"
         Exit Sub
     End If
     If Not StyleExists(ActiveDocument, "Chapter Verse marker") Then
-        MsgBox "Chapter Verse marker character style not found. Aborting.", _
-               vbExclamation, "ConvertParagraphContinuationVersesToVerseText"
+        Debug.Print "Chapter Verse marker character style not found. Aborting."; " ["; _
+               "ConvertParagraphContinuationVersesToVerseText"; "]"
         Exit Sub
     End If
 
@@ -340,7 +342,7 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     Application.ScreenUpdating = True
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure ConvertParagraphContinuationVersesToVerseText of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -407,9 +409,9 @@ Public Sub AddBookNameHeaders()
     Next lIdx
 
     If lStartSect = 0 Then
-        MsgBox "Could not determine the current section. " & _
-               "Please place the cursor in the document body and try again.", _
-               vbExclamation, "AddBookNameHeaders"
+        Debug.Print "Could not determine the current section. " & _
+               "Please place the cursor in the document body and try again."; " ["; _
+               "AddBookNameHeaders"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -473,9 +475,9 @@ Public Sub AddBookNameHeaders()
 
     Debug.Print "Done. Book name headers applied from section " & _
            lStartSect & " through section " & oSections.Count & "."
-    MsgBox "Done. Book name headers applied from section " & _
-           lStartSect & " through section " & oSections.Count & ".", _
-           vbInformation, "AddBookNameHeaders"
+    Debug.Print "Done. Book name headers applied from section " & _
+           lStartSect & " through section " & oSections.Count & "."; " ["; _
+           "AddBookNameHeaders"; "]"
 
 PROC_EXIT:
     Set oClassPara = Nothing
@@ -485,7 +487,8 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AddBookNameHeaders of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AddBookNameHeaders of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -505,7 +508,7 @@ Public Sub FixTheFooters()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FixTheFooters of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FixTheFooters of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -536,9 +539,9 @@ Private Sub AddConsecutiveFootersFromCursor()
     Next lIdx
 
     If lStartSect = 0 Then
-        MsgBox "Could not determine the current section. " & _
-               "Please place the cursor in the document body and try again.", _
-               vbExclamation, "AddConsecutiveFootersFromCursor"
+        Debug.Print "Could not determine the current section. " & _
+               "Please place the cursor in the document body and try again."; " ["; _
+               "AddConsecutiveFootersFromCursor"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -584,10 +587,10 @@ Private Sub AddConsecutiveFootersFromCursor()
 
     Next lIdx
 
-    MsgBox "Done. Footers with consecutive page numbers (starting at 1) " & _
+    Debug.Print "Done. Footers with consecutive page numbers (starting at 1) " & _
            "have been added from section " & lStartSect & _
-           " through section " & oSections.Count & ".", _
-           vbInformation, "AddConsecutiveFootersFromCursor"
+           " through section " & oSections.Count & "."; " ["; _
+           "AddConsecutiveFootersFromCursor"; "]"
 
 PROC_EXIT:
     ' Clean up
@@ -599,7 +602,8 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure AddConsecutiveFootersFromCursor of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure AddConsecutiveFootersFromCursor of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -623,8 +627,8 @@ Private Sub LinkFootersToPrevious()
     Next lIdx
 
     If lStartSect = 0 Then
-        MsgBox "Could not determine the current section.", _
-               vbExclamation, "LinkFootersToPrevious"
+        Debug.Print "Could not determine the current section."; " ["; _
+               "LinkFootersToPrevious"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -633,16 +637,17 @@ Private Sub LinkFootersToPrevious()
         oSections(lIdx).Footers(WdHeaderFooterIndex.wdHeaderFooterPrimary).LinkToPrevious = True
     Next lIdx
 
-    MsgBox "Done. Sections " & lStartSect + 1 & " through " & oSections.Count & _
-           " footers are now linked to previous.", _
-           vbInformation, "LinkFootersToPrevious"
+    Debug.Print "Done. Sections " & lStartSect + 1 & " through " & oSections.Count & _
+           " footers are now linked to previous."; " ["; _
+           "LinkFootersToPrevious"; "]"
 
 PROC_EXIT:
     Set oSections = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure LinkFootersToPrevious of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure LinkFootersToPrevious of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -687,7 +692,8 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure FixFrontMatterHeaders of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure FixFrontMatterHeaders of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -733,8 +739,8 @@ Public Sub ReplaceNormalWithBodyText()
     Set oCheck = oDoc.Styles("BodyText")
     On Error GoTo PROC_ERR
     If oCheck Is Nothing Then
-        MsgBox "BodyText style not found. Run DefineBodyTextStyle first.", _
-               vbExclamation, "ReplaceNormalWithBodyText"
+        Debug.Print "BodyText style not found. Run DefineBodyTextStyle first."; " ["; _
+               "ReplaceNormalWithBodyText"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -762,8 +768,8 @@ Public Sub ReplaceNormalWithBodyText()
 
     If lBefore = 0 Then
         Debug.Print "ReplaceNormalWithBodyText: No Normal paragraphs found -- nothing to do."
-        MsgBox "No Normal paragraphs found in document body. Nothing replaced.", _
-               vbInformation, "ReplaceNormalWithBodyText"
+        Debug.Print "No Normal paragraphs found in document body. Nothing replaced."; " ["; _
+               "ReplaceNormalWithBodyText"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -808,10 +814,10 @@ Public Sub ReplaceNormalWithBodyText()
 
     Debug.Print "ReplaceNormalWithBodyText: " & lReplaced & " replaced; " & _
         lStillNormal & " still ""Normal"" after verification (expected 0)."
-    MsgBox "Done. " & lReplaced & " paragraphs changed from Normal to BodyText." & vbCrLf & _
+    Debug.Print "Done. " & lReplaced & " paragraphs changed from Normal to BodyText." & vbCrLf & _
            IIf(lStillNormal = 0, "Verified: 0 remain ""Normal"".", _
-               "VERIFY FAILED: " & lStillNormal & " still ""Normal"" - see Immediate window."), _
-           vbInformation, "ReplaceNormalWithBodyText"
+               "VERIFY FAILED: " & lStillNormal & " still ""Normal"" - see Immediate window."); " ["; _
+           "ReplaceNormalWithBodyText"; "]"
 
 PROC_EXIT:
     Set oPara = Nothing
@@ -819,7 +825,8 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReplaceNormalWithBodyText of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReplaceNormalWithBodyText of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -853,8 +860,8 @@ Public Sub DefineAppendixTitleStyle()
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineAppendixTitleStyle: AppendixTitle already exists -- no changes made."
-        MsgBox "AppendixTitle style already exists in this document.", _
-               vbInformation, "DefineAppendixTitleStyle"
+        Debug.Print "AppendixTitle style already exists in this document."; " ["; _
+               "DefineAppendixTitleStyle"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -882,16 +889,17 @@ Public Sub DefineAppendixTitleStyle()
     End With
 
     Debug.Print "DefineAppendixTitleStyle: AppendixTitle created successfully."
-    MsgBox "AppendixTitle style created successfully." & vbCrLf & _
-           "Font: Carlito 10pt Bold | Left | 6pt before", _
-           vbInformation, "DefineAppendixTitleStyle"
+    Debug.Print "AppendixTitle style created successfully." & vbCrLf & _
+           "Font: Carlito 10pt Bold | Left | 6pt before"; " ["; _
+           "DefineAppendixTitleStyle"; "]"
 
 PROC_EXIT:
     Set oStyle = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DefineAppendixTitleStyle of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DefineAppendixTitleStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -927,8 +935,8 @@ Public Sub DefineAppendixBodyStyle()
 
     If Not oStyle Is Nothing Then
         Debug.Print "DefineAppendixBodyStyle: AppendixBody already exists -- no changes made."
-        MsgBox "AppendixBody style already exists in this document.", _
-               vbInformation, "DefineAppendixBodyStyle"
+        Debug.Print "AppendixBody style already exists in this document."; " ["; _
+               "DefineAppendixBodyStyle"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -957,16 +965,17 @@ Public Sub DefineAppendixBodyStyle()
     End With
 
     Debug.Print "DefineAppendixBodyStyle: AppendixBody created successfully."
-    MsgBox "AppendixBody style created successfully." & vbCrLf & _
-           "Font: Carlito 9pt | Justified | No indent", _
-           vbInformation, "DefineAppendixBodyStyle"
+    Debug.Print "AppendixBody style created successfully." & vbCrLf & _
+           "Font: Carlito 9pt | Justified | No indent"; " ["; _
+           "DefineAppendixBodyStyle"; "]"
 
 PROC_EXIT:
     Set oStyle = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DefineAppendixBodyStyle of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DefineAppendixBodyStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -1002,8 +1011,8 @@ Public Sub ReplacePlainTextStyles()
     Set oCheck = oDoc.Styles("AppendixBody")
     On Error GoTo PROC_ERR
     If oCheck Is Nothing Then
-        MsgBox "AppendixBody style not found. Run DefineAppendixBodyStyle first.", _
-               vbExclamation, "ReplacePlainTextStyles"
+        Debug.Print "AppendixBody style not found. Run DefineAppendixBodyStyle first."; " ["; _
+               "ReplacePlainTextStyles"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -1015,8 +1024,8 @@ Public Sub ReplacePlainTextStyles()
 
     If lCount = 0 Then
         Debug.Print "ReplacePlainTextStyles: No Plain Text paragraphs found -- nothing to do."
-        MsgBox "No Plain Text paragraphs found. Nothing replaced.", _
-               vbInformation, "ReplacePlainTextStyles"
+        Debug.Print "No Plain Text paragraphs found. Nothing replaced."; " ["; _
+               "ReplacePlainTextStyles"; "]"
         GoTo PROC_EXIT
     End If
 
@@ -1046,11 +1055,11 @@ Public Sub ReplacePlainTextStyles()
 
     Debug.Print "ReplacePlainTextStyles: " & lBody & " -> BodyText, " & _
                 lAppendix & " -> AppendixBody."
-    MsgBox "Done." & vbCrLf & _
+    Debug.Print "Done." & vbCrLf & _
            lBody & " paragraphs -> BodyText" & vbCrLf & _
            lAppendix & " paragraphs -> AppendixBody" & vbCrLf & _
-           "Review Immediate Window for concordance entries that may need AppendixTitle.", _
-           vbInformation, "ReplacePlainTextStyles"
+           "Review Immediate Window for concordance entries that may need AppendixTitle."; " ["; _
+           "ReplacePlainTextStyles"; "]"
 
 PROC_EXIT:
     Set oCheck = Nothing
@@ -1058,7 +1067,8 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ReplacePlainTextStyles of Module basFixDocxRoutines"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure ReplacePlainTextStyles of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
 
@@ -1172,15 +1182,15 @@ Public Sub DefineAuthorStyles()
     ' Note: AuthorRef (character style) removed - replaced by AuthorBookRef (paragraph style).
     '       See DefineAuthorBookRefStyle.
 
-    MsgBox "AuthorBodyText, AuthorSectionHead, AuthorQuote - done." & vbCrLf & _
-           "Check Immediate Window for details.", vbInformation, "DefineAuthorStyles"
+    Debug.Print "AuthorBodyText, AuthorSectionHead, AuthorQuote - done." & vbCrLf & _
+           "Check Immediate Window for details."; " ["; "DefineAuthorStyles"; "]"
 
 PROC_EXIT:
     Set oStyle = Nothing
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DefineAuthorStyles of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -1257,7 +1267,7 @@ Public Sub DefineListItemStyle()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DefineListItemStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -1337,7 +1347,7 @@ Public Sub DefineListItemBodyStyle()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DefineListItemBodyStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -1412,7 +1422,7 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DefineAuthorBookRefStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub
@@ -1481,7 +1491,7 @@ PROC_EXIT:
     Set oDoc = Nothing
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
            ") in procedure DefineBookHyperlinkStyle of Module basFixDocxRoutines"
     Resume PROC_EXIT
 End Sub

@@ -142,7 +142,7 @@ Public Property Get TheBibleClassTests(Optional ByVal varDebug As Variant) As Lo
     
     If Not CheckShowHideStatus Then
         ' Make sure all hidden characters are visible
-        MsgBox "Show/Hide is NOT set!", vbCritical, "HALT!"
+        Debug.Print "Show/Hide is NOT set!"; " ["; "HALT!"; "]"
         Stop
     End If
 
@@ -162,20 +162,20 @@ Public Property Get TheBibleClassTests(Optional ByVal varDebug As Variant) As Lo
         ' runs are still allowed (they print the warning above).
         If InStr(PowerStateLabel, "BATTERY") > 0 Then
             Debug.Print "HALT - full suite refused: running on BATTERY (" & PowerStateLabel & "). Plug in AC and run again."
-            MsgBox "Running on battery (" & PowerStateLabel & ")." & vbCrLf & vbCrLf & _
+            Debug.Print "Running on battery (" & PowerStateLabel & ")." & vbCrLf & vbCrLf & _
                    "A full run takes up to an hour: on battery Windows enters Modern Standby despite keep-awake " & _
                    "and the CPU is throttled, so the run stalls or crawls and its timings are meaningless." & vbCrLf & vbCrLf & _
-                   "Plug in AC power and run again.", vbCritical, "HALT - full suite refused (battery)"
+                   "Plug in AC power and run again."; " ["; "HALT - full suite refused (battery)"; "]"
             TheBibleClassTests = -1
             GoTo PROC_EXIT
         End If
         If Not CheckApprovedStylesReady Then
             Debug.Print "HALT - full suite skipped: approved-style Priority/UnhideWhenUsed drift detected (would fail Tests 77/78):"
             Debug.Print "  " & m_lastHint
-            MsgBox "Approved-style Priority/UnhideWhenUsed drift detected - " & _
+            Debug.Print "Approved-style Priority/UnhideWhenUsed drift detected - " & _
                    "this would fail Tests 77/78." & vbCrLf & vbCrLf & _
                    m_lastHint & vbCrLf & vbCrLf & _
-                   "(Full suite skipped)", vbCritical, "HALT - full suite skipped"
+                   "(Full suite skipped)"; " ["; "HALT - full suite skipped"; "]"
             TheBibleClassTests = -1
             GoTo PROC_EXIT
         End If
@@ -206,7 +206,7 @@ PROC_EXIT:
     StopKeepAwake
     Exit Property
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TheBibleClassTests of Class BibleClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TheBibleClassTests of Class BibleClass"
     m_lastFuncError = True
     Resume PROC_EXIT
 End Property
@@ -318,7 +318,7 @@ Private Sub Expected1BasedArray()
 
     Set Doc = ActiveDocument
     If Len(Doc.Path) = 0 Then
-        MsgBox "ActiveDocument has not been saved. Cannot set TestReportFileName.", vbCritical
+        Debug.Print "ActiveDocument has not been saved. Cannot set TestReportFileName."
         Stop
         Exit Sub
     End If
@@ -3018,7 +3018,7 @@ Private Function CountTabOnlyParagraphs(areaType As String) As Long
         Case "header": targetType = wdHeaderFooterPrimary
         Case "footer": targetType = wdHeaderFooterPrimary
         Case Else
-            MsgBox "Invalid parameter. Use 'Header' or 'Footer'.", vbCritical
+            Debug.Print "Invalid parameter. Use 'Header' or 'Footer'."
             Exit Function
     End Select
 
@@ -3882,7 +3882,7 @@ Private Function CountBoldFootnotesWordLevel()
     Next ft
 
     If boldCount > 0 Then
-        MsgBox boldCount & " footnotes contain bold words in 'Footnote Text' style.", vbInformation
+        Debug.Print boldCount & " footnotes contain bold words in 'Footnote Text' style."
         Stop
     Else
         'MsgBox "No bold words found in 'Footnote Text' footnotes.", vbInformation
@@ -3937,7 +3937,7 @@ Private Function Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed()
     End With
 
     If foundFirst Then
-        MsgBox "First match selected. Total matches (excluding EmphasisRed): " & totalCount, vbInformation
+        Debug.Print "First match selected. Total matches (excluding EmphasisRed): " & totalCount
         Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed = totalCount
     Else
         'MsgBox "No matching text found (excluding EmphasisRed or wrong color).", vbExclamation
@@ -4651,7 +4651,7 @@ Private Function CountManualLineBreaksAndWithSpace(Optional space As Variant) As
         'Debug.Print "No Argument"
         CountManualLineBreaksAndWithSpace = totalBreaks
     Else
-        MsgBox "Invalid Argument", vbCritical
+        Debug.Print "Invalid Argument"
         Stop
     End If
 
@@ -4777,7 +4777,7 @@ Private Function CountParagraphMarksPerHeaderSection() As Long
         
         ' Check if the paragraph Count is more than one
         If paraCount > 1 Then
-            MsgBox "Section " & sectionIndex & " header has more than one paragraph mark. Stopping at this section."
+            Debug.Print "Section " & sectionIndex & " header has more than one paragraph mark. Stopping at this section."
             Exit Function
         End If
     Next sectionIndex
@@ -5044,7 +5044,7 @@ Private Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
         CheckAllHeaders = notEmptyCount
         GoTo PROC_EXIT
     Else
-        MsgBox "Parameter not valid", vbCritical, "CheckAllHeaders"
+        Debug.Print "Parameter not valid"; " ["; "CheckAllHeaders"; "]"
         Stop
     End If
 

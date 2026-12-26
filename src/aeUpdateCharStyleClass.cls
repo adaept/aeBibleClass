@@ -94,6 +94,7 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     IaeLongProcessClass_ExecuteItem = False  ' stop task on error
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ExecuteItem (item " & itemIndex & ") of Class aeUpdateCharStyleClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure ExecuteItem (item " & itemIndex & _
+                ") of Class aeUpdateCharStyleClass"
     Resume PROC_EXIT
 End Function

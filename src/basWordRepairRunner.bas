@@ -95,7 +95,8 @@ Public Sub SaveAsPDF_NoOpen()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SaveAsPDF_NoOpen of Module basWordRepairRunner"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure SaveAsPDF_NoOpen of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
 
@@ -145,7 +146,8 @@ PROC_EXIT:
     Exit Sub
 PROC_ERR:
     If logFile > 0 Then Close #logFile
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunRepairWrappedVerseMarkers_Across_Pages_From of Module basWordRepairRunner"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RunRepairWrappedVerseMarkers_Across_Pages_From of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
 
@@ -344,7 +346,8 @@ Public Sub RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage(pag
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage of Module basWordRepairRunner"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure RepairWrappedVerseMarkers_MergedPrefix_ByColumnContext_SinglePage of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
 
@@ -377,7 +380,8 @@ Private Function GetPageHeaderText(pgNum As Long) As String
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetPageHeaderText of Module basWordRepairRunner"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure GetPageHeaderText of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Function
 
@@ -436,7 +440,7 @@ Private Function GetVerseText(pageEnd As Long, verseContentStart As Long) As Str
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetVerseText of Module basWordRepairRunner"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure GetVerseText of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Function
 
@@ -663,15 +667,15 @@ Public Sub SoftHyphen_DiagnoseLayout()
     Debug.Print "SoftHyphen_DiagnoseLayout: " & secCount & " section(s) - " & _
                 oneColCount & " single-col, " & twoColCount & " two-col, " & _
                 mirroredCount & " mirrored, " & anomalyCount & " anomal(ies) -> " & sPath
-    MsgBox "Layout diagnostic written:" & NL & _
+    Debug.Print "Layout diagnostic written:" & NL & _
            "  rpt\SoftHyphen_Layout.log" & NL & NL & _
            "Total sections : " & secCount & NL & _
            "  1-column     : " & oneColCount & NL & _
            "  2-column     : " & twoColCount & NL & _
            "  Other        : " & otherColCount & NL & _
            "  Mirrored     : " & mirroredCount & " of " & secCount & NL & _
-           "  Anomalies    : " & anomalyCount, _
-           vbInformation, "SoftHyphen_DiagnoseLayout"
+           "  Anomalies    : " & anomalyCount; " ["; _
+           "SoftHyphen_DiagnoseLayout"; "]"
 
 PROC_EXIT:
     If f > 0 Then
@@ -686,7 +690,7 @@ PROC_ERR:
         Close #f
         On Error GoTo 0
     End If
-    MsgBox "Section " & secIdx & ": Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Section " & secIdx & ": Error " & Err.Number & " (" & Err.Description & _
            ") in procedure SoftHyphen_DiagnoseLayout of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
@@ -904,14 +908,14 @@ Public Sub SoftHyphen_CalibrateColumns(ByVal pageNum As Long)
     Debug.Print "SoftHyphen_CalibrateColumns p" & pageNum & " (" & pageSide & "): " & _
                 findCount & " find(s) - " & activeCount & " Active, " & _
                 strayCount & " Stray, " & outsideCount & " OutsideBody"
-    MsgBox "Soft Hyphen Calibration on page " & pageNum & " (" & pageSide & "):" & NL & _
+    Debug.Print "Soft Hyphen Calibration on page " & pageNum & " (" & pageSide & "):" & NL & _
            findCount & " total find(s)" & NL & _
            activeCount & " Active (line-breaking, would be KEPT)" & NL & _
            strayCount & " Stray (in-line, removal candidate)" & NL & _
            outsideCount & " OutsideBody (Gutter/Margin, skipped)" & NL & NL & _
            "rpt\SoftHyphenCalibration.csv  (per-find rows, append)" & NL & _
-           "rpt\SoftHyphenCalibration.log  (per-page detail, append)", _
-           vbInformation, "SoftHyphen_CalibrateColumns"
+           "rpt\SoftHyphenCalibration.log  (per-page detail, append)"; " ["; _
+           "SoftHyphen_CalibrateColumns"; "]"
 
 PROC_EXIT:
     If logF > 0 Then
@@ -938,7 +942,7 @@ PROC_ERR:
         Close #f
         On Error GoTo 0
     End If
-    MsgBox "Step: [" & currentStep & "]" & vbCrLf & _
+    Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure SoftHyphen_CalibrateColumns of Module basWordRepairRunner"
     Resume PROC_EXIT
@@ -1266,7 +1270,7 @@ PROC_ERR:
         Close #csvF
         On Error GoTo 0
     End If
-    MsgBox "Step: [" & currentStep & "]" & vbCrLf & _
+    Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure SoftHyphenSweep_ByColumnContext_SinglePage of Module basWordRepairRunner"
     Resume PROC_EXIT
@@ -1290,7 +1294,7 @@ Public Sub RunSoftHyphenSweep_Across_Pages_From( _
     On Error GoTo PROC_ERR
 
     If pageCount < 1 Then
-        MsgBox "pageCount must be >= 1.", vbExclamation, "RunSoftHyphenSweep"
+        Debug.Print "pageCount must be >= 1."; " ["; "RunSoftHyphenSweep"; "]"
         Exit Sub
     End If
 
@@ -1324,20 +1328,20 @@ Public Sub RunSoftHyphenSweep_Across_Pages_From( _
     Debug.Print "RunSoftHyphenSweep: done - " & totalStray & " stray total, " & _
                 totalRemoved & " removed" & trailer
 
-    MsgBox "Sweep complete." & NL & _
+    Debug.Print "Sweep complete." & NL & _
            "Pages       : " & startPage & " .. " & endPage & NL & _
            "Mode        : " & IIf(dryRun, "DryRun (no removals)", "PromptEach (live)") & NL & _
            "Stray total : " & totalStray & NL & _
            "Removed     : " & totalRemoved & NL & _
            IIf(cancelled, "Status      : CANCELLED at page " & p, "Status      : Completed") & NL & NL & _
            "rpt\SoftHyphenSweep.csv  (per-find rows)" & NL & _
-           "rpt\SoftHyphenSweep.log  (per-page summary)", _
-           vbInformation, "RunSoftHyphenSweep"
+           "rpt\SoftHyphenSweep.log  (per-page summary)"; " ["; _
+           "RunSoftHyphenSweep"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Error " & Err.Number & " (" & Err.Description & _
            ") in procedure RunSoftHyphenSweep_Across_Pages_From of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
@@ -1634,7 +1638,7 @@ PROC_ERR:
         Close #csvF
         On Error GoTo 0
     End If
-    MsgBox "Step: [" & currentStep & "]" & vbCrLf & _
+    Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure RowCharCountSurvey_SinglePage of Module basWordRepairRunner"
     Resume PROC_EXIT
@@ -1718,7 +1722,7 @@ Public Sub RunRowCharCountSurvey_Across_Pages_From( _
     On Error GoTo PROC_ERR
 
     If pageCount < 1 Then
-        MsgBox "pageCount must be >= 1.", vbExclamation, "RunRowCharCountSurvey"
+        Debug.Print "pageCount must be >= 1."; " ["; "RunRowCharCountSurvey"; "]"
         Exit Sub
     End If
 
@@ -1746,18 +1750,18 @@ Public Sub RunRowCharCountSurvey_Across_Pages_From( _
 
     Debug.Print "RunRowCharCountSurvey: done - " & totalRows & " row(s) total" & trailer
 
-    MsgBox "Survey complete." & NL & _
+    Debug.Print "Survey complete." & NL & _
            "Pages       : " & startPage & " .. " & endPage & NL & _
            "Rows total  : " & totalRows & NL & _
            IIf(cancelled, "Status      : CANCELLED at page " & p, "Status      : Completed") & NL & NL & _
            "rpt\RowCharCount.csv  (per-row records)" & NL & _
-           "rpt\RowCharCount.log  (per-page summary)", _
-           vbInformation, "RunRowCharCountSurvey"
+           "rpt\RowCharCount.log  (per-page summary)"; " ["; _
+           "RunRowCharCountSurvey"; "]"
 
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Error " & Err.Number & " (" & Err.Description & _
+    Debug.Print "Error " & Err.Number & " (" & Err.Description & _
            ") in procedure RunRowCharCountSurvey_Across_Pages_From of Module basWordRepairRunner"
     Resume PROC_EXIT
 End Sub
@@ -1804,9 +1808,9 @@ Public Sub BuildRowCharCountHistogram(Optional ByVal thresholdPt As Single = 1#)
     logPath = docDir & "\rpt\RowCharCount.log"
 
     If Len(Dir(inPath)) = 0 Then
-        MsgBox "Input not found:" & NL & inPath & NL & NL & _
-               "Run RunRowCharCountSurvey_Across_Pages_From first.", _
-               vbExclamation, "BuildRowCharCountHistogram"
+        Debug.Print "Input not found:" & NL & inPath & NL & NL & _
+               "Run RunRowCharCountSurvey_Across_Pages_From first."; " ["; _
+               "BuildRowCharCountHistogram"; "]"
         Exit Sub
     End If
 
@@ -2007,7 +2011,7 @@ NextLine:
                 " medianL=" & Format(medianLeft, "0.000") & _
                 " medianR=" & Format(medianRight, "0.000")
 
-    MsgBox "Histogram built." & NL & _
+    Debug.Print "Histogram built." & NL & _
            "Scanned     : " & totalScanned & NL & _
            "Excluded    : paraEnd=" & skipParaEnd & "  endShy=" & skipShy & _
                           "  outside=" & skipOutside & NL & _
@@ -2019,8 +2023,8 @@ NextLine:
            "Suspects    : " & suspectCount & NL & NL & _
            "rpt\RowCharCountHistogram.csv" & NL & _
            "rpt\RowCharCountSuspects.csv" & NL & _
-           "rpt\RowCharCount.log  (summary appended)", _
-           vbInformation, "BuildRowCharCountHistogram"
+           "rpt\RowCharCount.log  (summary appended)"; " ["; _
+           "BuildRowCharCountHistogram"; "]"
 
 PROC_EXIT:
     If inF > 0 Then On Error Resume Next: Close #inF: On Error GoTo 0
@@ -2029,7 +2033,7 @@ PROC_EXIT:
     If logF > 0 Then On Error Resume Next: Close #logF: On Error GoTo 0
     Exit Sub
 PROC_ERR:
-    MsgBox "Step: [" & currentStep & "]" & vbCrLf & _
+    Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure BuildRowCharCountHistogram of Module basWordRepairRunner"
     Resume PROC_EXIT
@@ -2078,9 +2082,9 @@ Public Sub ReviewRowCharCountSuspects()
     If Not mRevLoaded Then
         currentStep = "Load suspects CSV"
         If Len(Dir(suspPath)) = 0 Then
-            MsgBox "Suspects CSV not found:" & NL & suspPath & NL & NL & _
-                   "Run BuildRowCharCountHistogram first.", _
-                   vbExclamation, "ReviewRowCharCountSuspects"
+            Debug.Print "Suspects CSV not found:" & NL & suspPath & NL & NL & _
+                   "Run BuildRowCharCountHistogram first."; " ["; _
+                   "ReviewRowCharCountSuspects"; "]"
             Exit Sub
         End If
 
@@ -2106,28 +2110,28 @@ Public Sub ReviewRowCharCountSuspects()
         Close #f
 
         If mRevTotal = 0 Then
-            MsgBox "No suspects in:" & NL & suspPath & NL & NL & _
+            Debug.Print "No suspects in:" & NL & suspPath & NL & NL & _
                    "Build was clean (suspects=0). Lower the threshold" & NL & _
-                   "or expand the survey range to find candidates.", _
-                   vbInformation, "ReviewRowCharCountSuspects"
+                   "or expand the survey range to find candidates."; " ["; _
+                   "ReviewRowCharCountSuspects"; "]"
             Exit Sub
         End If
 
         mRevIdx = 0
         mRevLoaded = True
-        MsgBox "Loaded " & mRevTotal & " suspect(s) from:" & NL & suspPath & NL & NL & _
+        Debug.Print "Loaded " & mRevTotal & " suspect(s) from:" & NL & suspPath & NL & NL & _
                "Each invocation selects the next suspect's row" & NL & _
                "and scrolls it into view. Dismiss the prompt and" & NL & _
-               "edit the row directly; re-run for the next suspect.", _
-               vbInformation, "ReviewRowCharCountSuspects"
+               "edit the row directly; re-run for the next suspect."; " ["; _
+               "ReviewRowCharCountSuspects"; "]"
     End If
 
     If mRevIdx >= mRevTotal Then
-        MsgBox "Review complete: " & mRevTotal & " suspect(s) traversed." & NL & NL & _
+        Debug.Print "Review complete: " & mRevTotal & " suspect(s) traversed." & NL & NL & _
                "Run ReviewRowCharCountSuspects_Reset to restart at suspect 1," & NL & _
                "or re-run RunRowCharCountSurvey + BuildRowCharCountHistogram" & NL & _
-               "to refresh the suspects list against the current document.", _
-               vbInformation, "ReviewRowCharCountSuspects"
+               "to refresh the suspects list against the current document."; " ["; _
+               "ReviewRowCharCountSuspects"; "]"
         Exit Sub
     End If
 
@@ -2143,9 +2147,9 @@ Public Sub ReviewRowCharCountSuspects()
     parts = Split(mRevSuspects(mRevIdx), ",")
     If UBound(parts) < 14 Then
         mRevIdx = mRevIdx + 1
-        MsgBox "Skipped malformed suspect at line " & mRevIdx & "." & NL & _
-               "Re-run for the next suspect.", _
-               vbExclamation, "ReviewRowCharCountSuspects"
+        Debug.Print "Skipped malformed suspect at line " & mRevIdx & "." & NL & _
+               "Re-run for the next suspect."; " ["; _
+               "ReviewRowCharCountSuspects"; "]"
         Exit Sub
     End If
 
@@ -2169,7 +2173,7 @@ Public Sub ReviewRowCharCountSuspects()
     ActiveWindow.ScrollIntoView Selection.Range, True
     On Error GoTo PROC_ERR
 
-    MsgBox "Suspect " & (mRevIdx + 1) & " of " & mRevTotal & NL & _
+    Debug.Print "Suspect " & (mRevIdx + 1) & " of " & mRevTotal & NL & _
            "Page " & pageNum & " (" & pageSideStr & "), " & sideStr & " column" & NL & _
            "CharCount = " & charCount & "    Pitch = " & Format(pitch, "0.000") & " pt/char" & NL & _
            "Median(side) = " & medianPitch & "    Excess = +" & pitchExcess & " pt" & NL & NL & _
@@ -2177,15 +2181,14 @@ Public Sub ReviewRowCharCountSuspects()
            "Dismiss this dialog, then add a soft hyphen" & NL & _
            "(Ctrl+Hyphen) where you want the line to break," & NL & _
            "or leave the row as-is if no break works." & NL & NL & _
-           "Re-run ReviewRowCharCountSuspects for next.", _
-           vbInformation, _
-           "Suspect " & (mRevIdx + 1) & "/" & mRevTotal & "  p" & pageNum
+           "Re-run ReviewRowCharCountSuspects for next."; " ["; _
+                      "Suspect " & (mRevIdx + 1) & "/" & mRevTotal & "  p" & pageNum; "]"
 
     mRevIdx = mRevIdx + 1
     Exit Sub
 
 PROC_ERR:
-    MsgBox "Step: [" & currentStep & "]" & vbCrLf & _
+    Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure ReviewRowCharCountSuspects of Module basWordRepairRunner"
 End Sub
@@ -2200,10 +2203,10 @@ Public Sub ReviewRowCharCountSuspects_Reset()
     mRevIdx = 0
     mRevTotal = 0
     Erase mRevSuspects
-    MsgBox "Review state cleared." & vbCrLf & _
+    Debug.Print "Review state cleared." & vbCrLf & _
            "Next ReviewRowCharCountSuspects will reload" & vbCrLf & _
-           "rpt\RowCharCountSuspects.csv from disk.", _
-           vbInformation, "ReviewRowCharCountSuspects_Reset"
+           "rpt\RowCharCountSuspects.csv from disk."; " ["; _
+           "ReviewRowCharCountSuspects_Reset"; "]"
 End Sub
 
 '------------------------------------------------------------------------------

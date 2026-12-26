@@ -74,7 +74,7 @@ Private Sub Class_Initialize()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Class_Initialize of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Class_Initialize of Class aeWordGitClass"
     Resume PROC_EXIT
 End Sub
 
@@ -87,7 +87,7 @@ Private Sub Class_Terminate()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Class_Terminate of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure Class_Terminate of Class aeWordGitClass"
     Resume PROC_EXIT
 End Sub
 
@@ -97,7 +97,7 @@ Public Property Get SourceFolder() As String
 PROC_EXIT:
     Exit Property
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SourceFolder of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SourceFolder of Class aeWordGitClass"
     Resume PROC_EXIT
 End Property
 
@@ -109,7 +109,7 @@ Public Property Let SourceFolder(ByVal strSourceFolder As String)
 PROC_EXIT:
     Exit Property
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SourceFolder of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure SourceFolder of Class aeWordGitClass"
     Resume PROC_EXIT
 End Property
 
@@ -131,7 +131,8 @@ Public Property Get DocumentTheWordCode(Optional ByVal varDebug As Variant) As B
 PROC_EXIT:
     Exit Property
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure DocumentTheWordCode of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure DocumentTheWordCode of Class aeWordGitClass"
     Resume PROC_EXIT
 End Property
 
@@ -170,8 +171,8 @@ Private Function aeDocumentTheWordCode(Optional ByVal varDebug As Variant) As Bo
             strClearError = basSafeFolder.ClearVbaExportFiles(FolderWithVBAProjectFiles)
             Debug.Print "Deleted before the export:" & vbLf & basSafeFolder.ClearLog()
             If Len(strClearError) > 0 Then
-                MsgBox "Could not clear folder: " & strClearError & vbCrLf & _
-                       FolderWithVBAProjectFiles, vbCritical, "aeDocumentTheWordCode"
+                Debug.Print "Could not clear folder: " & strClearError & vbCrLf & _
+                       FolderWithVBAProjectFiles; " ["; "aeDocumentTheWordCode"; "]"
                 Exit Function
             End If
         Case vbNo
@@ -187,7 +188,8 @@ Private Function aeDocumentTheWordCode(Optional ByVal varDebug As Variant) As Bo
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure aeDocumentTheWordCode of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                ") in procedure aeDocumentTheWordCode of Class aeWordGitClass"
     Resume PROC_EXIT
 End Function
 
@@ -210,7 +212,7 @@ Private Sub RunExportCode(ByVal strExportPath As String)
     Set objComponent = ThisDocument.VBProject.VBComponents
 
     If docSource.VBProject.Protection = vbext_pp_locked Then
-        MsgBox "The VBA in this workbook is protected!" & vbCrLf & _
+        Debug.Print "The VBA in this workbook is protected!" & vbCrLf & _
             "It is not possible to export the code."
         Exit Sub
     End If
@@ -231,7 +233,7 @@ Private Sub RunExportCode(ByVal strExportPath As String)
             Case vbext_ct_Document
                 strFileName = strFileName & ".cls"
             Case Else
-                MsgBox "Type not known: " & objComponent.Type
+                Debug.Print "Type not known: " & objComponent.Type
         End Select
 
         ' Export the component to a text file.
@@ -247,7 +249,7 @@ Private Sub RunExportCode(ByVal strExportPath As String)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunExportCode of Class aeWordGitClass"
+    Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure RunExportCode of Class aeWordGitClass"
     Resume PROC_EXIT
 End Sub
 
@@ -279,9 +281,9 @@ Private Function FolderWithVBAProjectFiles() As String
     
     'MsgBox "FolderWithVBAProjectFiles=" & FolderWithVBAProjectFiles
     If Not fso.FolderExists(FolderWithVBAProjectFiles) Then
-        MsgBox "FolderWithVBAProjectFiles Error" & vbCrLf & _
+        Debug.Print "FolderWithVBAProjectFiles Error" & vbCrLf & _
             "FolderWithVBAProjectFiles = " & FolderWithVBAProjectFiles & vbCrLf & _
-            "Does NOT exist!", vbCritical, "FolderWithVBAProjectFiles"
+            "Does NOT exist!"; " ["; "FolderWithVBAProjectFiles"; "]"
         FolderWithVBAProjectFiles = "Error"
     End If
     
@@ -295,7 +297,8 @@ PROC_ERR:
         Debug.Print "FolderWithVBAProjectFiles E_FAIL at Erl=" & Erl & " - " & Err.Description
         Resume Next
     Else
-        MsgBox "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in function FolderWithVBAProjectFiles of Class aeWordGitClass"
+        Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
+                    ") in function FolderWithVBAProjectFiles of Class aeWordGitClass"
         Resume PROC_EXIT
     End If
 End Function
