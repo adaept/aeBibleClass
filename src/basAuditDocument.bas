@@ -79,11 +79,8 @@ Public Sub FindFontUsage()
     Dim lStyleDef As Long
     lStyleDef = 0
     For Each oStyle In oDoc.Styles
-        On Error Resume Next
         Dim sStyleFont As String
-        sStyleFont = Trim(oStyle.Font.Name)
-        On Error GoTo 0
-        On Error GoTo PROC_ERR
+        sStyleFont = Trim(FontNameOf(oStyle))   ' "" on a failed read (it used to keep the previous style's font)
         If InStr(1, sStyleFont, sTarget, vbTextCompare) > 0 Then
             lStyleDef = lStyleDef + 1
             bFound = False

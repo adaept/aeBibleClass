@@ -902,9 +902,7 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
     Select Case response
         Case vbYes
             'MsgBox "You chose Yes.", vbInformation, "Response"
-            On Error Resume Next
             Debug.Print ">>>RunBibleClassTests = YES"
-            On Error GoTo PROC_ERR
                         
             ' Set up arrays for actual and expected results
             Call InitializeGlobalResultArrayToMinusOne

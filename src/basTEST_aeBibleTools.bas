@@ -2768,10 +2768,8 @@ Public Sub LockBookHyperlinks(Optional ByVal silent As Boolean = False, Optional
 
     ' Confirm BookHyperlink exists; create the lock-target style on
     ' demand the first time the routine runs.
-    On Error Resume Next
     Dim oTarget As Word.Style
-    Set oTarget = Doc.Styles(TARGET_STYLE)
-    On Error GoTo PROC_ERR
+    Set oTarget = FindStyle(Doc, TARGET_STYLE)
     If oTarget Is Nothing Then
         Debug.Print "LockBookHyperlinks: " & TARGET_STYLE & " style not found. " & _
                "Run DefineBookHyperlinkStyle first."

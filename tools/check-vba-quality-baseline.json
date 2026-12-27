@@ -66,7 +66,7 @@
     "src/aeBibleClass.cls": {
       "columns": 296,
       "length": 46,
-      "resumeNext": 10,
+      "resumeNext": 9,
       "msgbox": 3,
       "names": 62
     },
@@ -90,7 +90,7 @@
     },
     "src/basAuditDocument.bas": {
       "length": 7,
-      "resumeNext": 2,
+      "resumeNext": 1,
       "names": 14
     },
     "src/basAuthorStyles.bas": {
@@ -218,7 +218,7 @@
     "src/basTEST_aeBibleTools.bas": {
       "columns": 10,
       "length": 25,
-      "resumeNext": 2,
+      "resumeNext": 1,
       "names": 72
     },
     "src/basTEST_aeWordGitClass.bas": {
