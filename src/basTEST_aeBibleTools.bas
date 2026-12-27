@@ -1523,9 +1523,9 @@ Public Sub RunRepairWrappedVerseMarkers_Across10Pages_From(StartPageNum As Long)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
                 ") in procedure RunRepairWrappedVerseMarkers_Across10Pages_From of Module basTEST_aeBibleTools"
+    CloseStreamQuietly ts   ' after the report: closing resets Err and Erl
     Resume PROC_EXIT
 End Sub
 
@@ -1562,9 +1562,9 @@ Public Sub RunRepairWrappedVerseMarkers_ForOnePage(pgNum As Long)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
                 ") in procedure RunRepairWrappedVerseMarkers_ForOnePage of Module basTEST_aeBibleTools"
+    CloseStreamQuietly ts   ' after the report: closing resets Err and Erl
     Resume PROC_EXIT
 End Sub
 
@@ -1639,9 +1639,9 @@ Public Sub StartRepairTimingSession(StartPageNum As Long)
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
                 ") in procedure StartRepairTimingSession of Module basTEST_aeBibleTools"
+    CloseStreamQuietly ts   ' after the report: closing resets Err and Erl
     Resume PROC_EXIT
 End Sub
 
@@ -1865,9 +1865,9 @@ Public Sub ValidateTaskInChangelogModule()
 PROC_EXIT:
     Exit Sub
 PROC_ERR:
-    If Not ts Is Nothing Then On Error Resume Next: ts.Close: On Error GoTo 0
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & _
                 ") in procedure ValidateTaskInChangelogModule of Module basTEST_aeBibleTools"
+    CloseStreamQuietly ts   ' after the report: closing resets Err and Erl
     Resume PROC_EXIT
 End Sub
 

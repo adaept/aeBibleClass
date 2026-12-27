@@ -65,3 +65,31 @@ Public Function StyleNameOf(ByVal oItem As Object) As String
     StyleNameOf = CStr(oItem.Style.NameLocal)
 NOT_READ:
 End Function
+
+' Batch 3 (family C): closing files in exit and error paths. Every On Error statement resets Err, here and in the caller, so an
+' error handler reports Err (Debug.Print, the text given to PrintLineQuietly) BEFORE it calls these. The old written-out form
+' put On Error Resume Next before the report, so the report showed error 0 whenever a file was open (fixed 2026-12-26).
+
+' Closes a file number of Open ... As #n; nothing when it is 0 or the close fails (already closed).
+Public Sub CloseFileQuietly(ByVal nFile As Long)
+    If nFile <= 0 Then Exit Sub
+    On Error GoTo NOT_CLOSED
+    Close #nFile
+NOT_CLOSED:
+End Sub
+
+' Writes one line to an open file number; nothing when it is 0 or the write fails. sText is built by the caller, before Err is reset.
+Public Sub PrintLineQuietly(ByVal nFile As Long, ByVal sText As String)
+    If nFile <= 0 Then Exit Sub
+    On Error GoTo NOT_WRITTEN
+    Print #nFile, sText
+NOT_WRITTEN:
+End Sub
+
+' Closes a text stream (Scripting.TextStream or ADODB.Stream); nothing when it is Nothing or already closed.
+Public Sub CloseStreamQuietly(ByVal oStream As Object)
+    If oStream Is Nothing Then Exit Sub
+    On Error GoTo NOT_CLOSED
+    oStream.Close
+NOT_CLOSED:
+End Sub

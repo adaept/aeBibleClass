@@ -4180,11 +4180,8 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    ' Close the FSO stream defensively. Safe if oStream is Nothing or
-    ' already closed; wrapped in Resume Next to avoid recursive errors.
-    On Error Resume Next
-    If Not oStream Is Nothing Then oStream.Close
-    On Error GoTo 0
+    ' Close the FSO stream defensively, after the report (closing resets Err). Safe if oStream is Nothing or already closed.
+    CloseStreamQuietly oStream
     m_lastFuncError = True
     Resume PROC_EXIT
 End Function

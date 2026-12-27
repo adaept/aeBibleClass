@@ -678,20 +678,13 @@ Public Sub SoftHyphen_DiagnoseLayout()
            "SoftHyphen_DiagnoseLayout"; "]"
 
 PROC_EXIT:
-    If f > 0 Then
-        On Error Resume Next
-        Close #f
-        On Error GoTo 0
-    End If
+    CloseFileQuietly f
     Exit Sub
 PROC_ERR:
-    If f > 0 Then
-        On Error Resume Next
-        Close #f
-        On Error GoTo 0
-    End If
+    ' Report first: closing the file resets Err (see basTryHelpers).
     Debug.Print "Section " & secIdx & ": Error " & Err.Number & " (" & Err.Description & _
            ") in procedure SoftHyphen_DiagnoseLayout of Module basWordRepairRunner"
+    CloseFileQuietly f
     Resume PROC_EXIT
 End Sub
 
@@ -918,33 +911,17 @@ Public Sub SoftHyphen_CalibrateColumns(ByVal pageNum As Long)
            "SoftHyphen_CalibrateColumns"; "]"
 
 PROC_EXIT:
-    If logF > 0 Then
-        On Error Resume Next
-        Close #logF
-        On Error GoTo 0
-    End If
-    If f > 0 Then
-        On Error Resume Next
-        Close #f
-        On Error GoTo 0
-    End If
+    CloseFileQuietly logF
+    CloseFileQuietly f
     Exit Sub
 PROC_ERR:
-    If logF > 0 Then
-        On Error Resume Next
-        Print #logF, "ABORTED at step [" & currentStep & "] - Err " & _
-                     Err.Number & ": " & Err.Description
-        Close #logF
-        On Error GoTo 0
-    End If
-    If f > 0 Then
-        On Error Resume Next
-        Close #f
-        On Error GoTo 0
-    End If
+    ' Report first: writing and closing the files resets Err (see basTryHelpers).
     Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure SoftHyphen_CalibrateColumns of Module basWordRepairRunner"
+    PrintLineQuietly logF, "ABORTED at step [" & currentStep & "] - Err " & Err.Number & ": " & Err.Description
+    CloseFileQuietly logF
+    CloseFileQuietly f
     Resume PROC_EXIT
 End Sub
 
@@ -1246,33 +1223,17 @@ Public Sub SoftHyphenSweep_ByColumnContext_SinglePage( _
                 IIf(userCancelled, "  [CANCELLED]", "")
 
 PROC_EXIT:
-    If logF > 0 Then
-        On Error Resume Next
-        Close #logF
-        On Error GoTo 0
-    End If
-    If csvF > 0 Then
-        On Error Resume Next
-        Close #csvF
-        On Error GoTo 0
-    End If
+    CloseFileQuietly logF
+    CloseFileQuietly csvF
     Exit Sub
 PROC_ERR:
-    If logF > 0 Then
-        On Error Resume Next
-        Print #logF, "ABORTED at step [" & currentStep & "] - Err " & _
-                     Err.Number & ": " & Err.Description
-        Close #logF
-        On Error GoTo 0
-    End If
-    If csvF > 0 Then
-        On Error Resume Next
-        Close #csvF
-        On Error GoTo 0
-    End If
+    ' Report first: writing and closing the files resets Err (see basTryHelpers).
     Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure SoftHyphenSweep_ByColumnContext_SinglePage of Module basWordRepairRunner"
+    PrintLineQuietly logF, "ABORTED at step [" & currentStep & "] - Err " & Err.Number & ": " & Err.Description
+    CloseFileQuietly logF
+    CloseFileQuietly csvF
     Resume PROC_EXIT
 End Sub
 
@@ -1614,33 +1575,17 @@ NextPara:
 
 PROC_EXIT:
     Application.StatusBar = False
-    If logF > 0 Then
-        On Error Resume Next
-        Close #logF
-        On Error GoTo 0
-    End If
-    If csvF > 0 Then
-        On Error Resume Next
-        Close #csvF
-        On Error GoTo 0
-    End If
+    CloseFileQuietly logF
+    CloseFileQuietly csvF
     Exit Sub
 PROC_ERR:
-    If logF > 0 Then
-        On Error Resume Next
-        Print #logF, "ABORTED at step [" & currentStep & "] - Err " & _
-                     Err.Number & ": " & Err.Description
-        Close #logF
-        On Error GoTo 0
-    End If
-    If csvF > 0 Then
-        On Error Resume Next
-        Close #csvF
-        On Error GoTo 0
-    End If
+    ' Report first: writing and closing the files resets Err (see basTryHelpers).
     Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
            "Error " & Err.Number & " (" & Err.Description & ")" & vbCrLf & _
            "in procedure RowCharCountSurvey_SinglePage of Module basWordRepairRunner"
+    PrintLineQuietly logF, "ABORTED at step [" & currentStep & "] - Err " & Err.Number & ": " & Err.Description
+    CloseFileQuietly logF
+    CloseFileQuietly csvF
     Resume PROC_EXIT
 End Sub
 
@@ -2027,10 +1972,10 @@ NextLine:
            "BuildRowCharCountHistogram"; "]"
 
 PROC_EXIT:
-    If inF > 0 Then On Error Resume Next: Close #inF: On Error GoTo 0
-    If histF > 0 Then On Error Resume Next: Close #histF: On Error GoTo 0
-    If suspF > 0 Then On Error Resume Next: Close #suspF: On Error GoTo 0
-    If logF > 0 Then On Error Resume Next: Close #logF: On Error GoTo 0
+    CloseFileQuietly inF
+    CloseFileQuietly histF
+    CloseFileQuietly suspF
+    CloseFileQuietly logF
     Exit Sub
 PROC_ERR:
     Debug.Print "Step: [" & currentStep & "]" & vbCrLf & _
