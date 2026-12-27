@@ -744,11 +744,7 @@ Public Sub AuditFontsUsage(ByVal sFontsUsage As String, _
                     If sKey = "ARIAL" _
                     Or sKey = "TIMES NEW ROMAN" Then
 
-                        sStyle = ""
-
-                        On Error Resume Next
-                        sStyle = CStr(oPara.Range.Style)
-                        On Error GoTo PROC_ERR
+                        sStyle = StyleNameOf(oPara.Range)
 
                         sText = CleanSnippetShort(oPara.Range.Text)
                         If Not dictHits.Exists(sKey) Then

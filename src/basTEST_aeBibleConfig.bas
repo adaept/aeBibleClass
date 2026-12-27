@@ -629,9 +629,7 @@ Private Sub AuditOneStyle(ByVal sName As String, _
 
     If sExpBaseStyle <> "<skip>" Then
         Dim sActualBase As String
-        On Error Resume Next
-        sActualBase = oStyle.BaseStyle
-        On Error GoTo PROC_ERR
+        sActualBase = StyleBaseName(oStyle)
         If sActualBase <> sExpBaseStyle Then
             bPass = False
             sDetail = sDetail & "      BaseStyle: expected """ & sExpBaseStyle & _

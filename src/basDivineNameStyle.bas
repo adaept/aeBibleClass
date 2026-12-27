@@ -117,13 +117,6 @@ Private Function ResolveDoc(ByVal sDocName As String) As Word.Document
     End If
 End Function
 
-' The name of a style's base style, or "" when it has none.
-Private Function StyleBaseName(ByVal oStyle As Word.Style) As String
-    On Error Resume Next
-    StyleBaseName = CStr(oStyle.BaseStyle)
-    On Error GoTo 0
-End Function
-
 ' One line per difference of ONE style from its specification ("" = matches). A missing style is one difference. Both styles: a
 ' character style with small caps and not all caps, not italic; bExpectBold is what the base gives (DivineName none, DivineNameEmphasis
 ' the bold of EmphasisBlack).
@@ -389,12 +382,6 @@ Private Sub LoadBooks(ByVal oDoc As Word.Document)
         Loop
     End With
 End Sub
-
-Private Function CharStyleName(ByVal r As Word.Range) As String
-    On Error Resume Next
-    CharStyleName = r.CharacterStyle.NameLocal      ' error or Nothing when the range mixes character styles
-    On Error GoTo 0
-End Function
 
 ' True when the nCh characters at nStart are in the chapter marker style and the nVs after them in the verse marker style.
 Private Function MarkersMatch(ByVal oDoc As Word.Document, ByVal nStart As Long, ByVal nCh As Long, ByVal nVs As Long) As Boolean

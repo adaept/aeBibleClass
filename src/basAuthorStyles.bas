@@ -73,9 +73,7 @@ Public Sub AuditListStyleRisk(Optional ByVal bWriteFile As Boolean = True)
 
     For Each s In ActiveDocument.Styles
         If s.Type = wdStyleTypeParagraph Then
-            On Error Resume Next
-            base = s.BaseStyle
-            On Error GoTo PROC_ERR
+            base = StyleBaseName(s)   ' "" on a failed read (2026-12-26: before, base kept the previous style's value)
 
             If Len(Trim$(base)) > 0 Then
                 allBaseCount = allBaseCount + 1

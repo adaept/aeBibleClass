@@ -366,11 +366,8 @@ Private Sub FindRunsInFont(ByVal oDoc As Word.Document, ByVal sFont As String, B
                       nFound = nFound + 1
                       If nListed < MAX_LISTED_HITS Then
                         nListed = nListed + 1
-                        sParaStyle = "": sCharStyle = ""
-                        On Error Resume Next
-                        sParaStyle = r.Paragraphs(1).Style.NameLocal
-                        sCharStyle = r.CharacterStyle.NameLocal
-                        On Error GoTo 0
+                        sParaStyle = ParagraphStyleName(r)
+                        sCharStyle = CharStyleName(r)
                         sLoc = ""
                         If oRng.StoryType = wdMainTextStory Then sLoc = VerseRefOf(r.Paragraphs(1), nBooks, bookStarts, bookNames)
                         If Len(sLoc) = 0 Then sLoc = "pos " & r.Start
@@ -409,10 +406,7 @@ Private Function VerseRefOf(ByVal oPara As Word.Paragraph, ByVal nBooks As Long,
     If n > 14 Then n = 14
     For j = 1 To n
         Set rc = oPara.Range.Document.Range(ps + j - 1, ps + j)
-        sCs = ""
-        On Error Resume Next
-        sCs = rc.CharacterStyle.NameLocal
-        On Error GoTo 0
+        sCs = CharStyleName(rc)
         If sCs = "Chapter Verse marker" Then
             sCh = sCh & DigitsOnly(rc.Text)
         ElseIf sCs = "Verse marker" Then

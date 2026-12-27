@@ -3570,10 +3570,7 @@ Private Function CountApprovedStylesWithListParagraphRisk() As Long
         Set s = FindStyle(ActiveDocument, CStr(approved(i)))
         If Not s Is Nothing Then
             If s.Type = wdStyleTypeParagraph Then
-                baseStr = ""
-                On Error Resume Next
-                baseStr = s.BaseStyle
-                On Error GoTo PROC_ERR
+                baseStr = StyleBaseName(s)
                 If Len(baseStr) > 0 Then
                     violations = violations + 1
                     violationList = violationList & "  - " & s.NameLocal & " : BaseStyle='" & baseStr & "'" & vbCrLf

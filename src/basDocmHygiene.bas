@@ -209,10 +209,8 @@ Private Sub ResetKeepingCharacterStyles(ByVal r As Word.Range, ByVal oDoc As Wor
     If nChars < 1 Then Exit Sub
     ReDim aStyleNames(1 To nChars)
     For k = 1 To nChars
-        aStyleNames(k) = sDefault
-        On Error Resume Next
-        aStyleNames(k) = oDoc.Range(r.Start + k - 1, r.Start + k).CharacterStyle.NameLocal
-        On Error GoTo 0
+        aStyleNames(k) = CharStyleNameAt(oDoc, r.Start + k - 1, r.Start + k)
+        If Len(aStyleNames(k)) = 0 Then aStyleNames(k) = sDefault
     Next k
 
     r.Font.Reset
@@ -739,11 +737,8 @@ Private Sub ResetStrayByProperty(ByVal oDoc As Word.Document, ByVal sProp As Str
             guard = guard + 1
             If guard > FIND_SAFETY_LIMIT Or r.Start <= lastStart Then Exit Do
             lastStart = r.Start
-            sCharStyle = "": sParaStyle = ""
-            On Error Resume Next
-            sCharStyle = r.CharacterStyle.NameLocal
-            sParaStyle = r.Paragraphs(1).Style.NameLocal
-            On Error GoTo 0
+            sCharStyle = CharStyleName(r)
+            sParaStyle = ParagraphStyleName(r)
             If StrComp(sParaStyle, VERSE_STYLE, vbTextCompare) = 0 And _
                StrComp(sCharStyle, oDoc.Styles(wdStyleDefaultParagraphFont).NameLocal, vbTextCompare) = 0 Then
                 ResetKeepingCharacterStyles r.Duplicate, oDoc

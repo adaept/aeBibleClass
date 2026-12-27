@@ -711,10 +711,7 @@ Public Function AuditCharStyleBases() As Long
                     ' Root character style - cannot be based on itself; skip.
                 Else
                     nChecked = nChecked + 1
-                    On Error Resume Next
-                    sBase = ""
-                    sBase = CStr(oStyle.BaseStyle)
-                    On Error GoTo 0
+                    sBase = StyleBaseName(oStyle)
                     If sBase <> DEFAULT_BASE Then
                         Debug.Print oStyle.NameLocal & "  ->  " & _
                                     IIf(Len(sBase) = 0, "(none)", sBase)

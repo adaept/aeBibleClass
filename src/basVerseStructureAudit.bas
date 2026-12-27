@@ -1361,11 +1361,8 @@ Public Sub AuditOrphanBodyTextParagraphs(Optional ByVal bWriteFile As Boolean = 
                 If Len(paraText) = 0 Then
                     firstCharStyle = "(empty)"
                 Else
-                    On Error Resume Next
-                    firstCharStyle = oPara.Range.Characters(1).Style.NameLocal
-                    If Err.Number <> 0 Then firstCharStyle = "(error)"
-                    Err.Clear
-                    On Error GoTo PROC_ERR
+                    firstCharStyle = StyleNameOf(oPara.Range.Characters(1))   ' the paragraph is not empty here
+                    If Len(firstCharStyle) = 0 Then firstCharStyle = "(error)"
                 End If
 
                 If firstCharStyle = "Chapter Verse marker" Then

@@ -935,10 +935,7 @@ Public Sub ReportDigitAtCursor_Diagnostics_Expanded()
     Dim fontColor As Long: fontColor = ch.Font.Color
     Dim StyleName As String: StyleName = ch.Style.NameLocal
     Dim baseStyle As String
-    On Error Resume Next
-    baseStyle = ch.Style.BaseStyle
-    On Error GoTo 0
-    On Error GoTo PROC_ERR
+    baseStyle = StyleBaseName(ch.Style)   ' ch.Style itself is read without error on the line above
 
     Debug.Print "=== Character at Cursor ==="
     Debug.Print "Value: '" & txt & "' | ASCII: " & ascCode

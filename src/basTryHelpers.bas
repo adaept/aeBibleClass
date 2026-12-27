@@ -26,3 +26,42 @@ End Function
 Public Function StyleExists(ByVal oDoc As Word.Document, ByVal sName As String) As Boolean
     StyleExists = Not FindStyle(oDoc, sName) Is Nothing
 End Function
+
+' Batch 2 (family B): style names. Each returns "" when the name cannot be read; a caller with another fallback maps "" to it.
+' Every property access happens inside the helper, so nothing the old Resume Next protected is evaluated by the caller.
+
+' The name of a style's base style, or "" when it has none. Replaces the copy that was in basDivineNameStyle.
+Public Function StyleBaseName(ByVal oStyle As Object) As String
+    On Error GoTo NOT_READ
+    StyleBaseName = CStr(oStyle.BaseStyle)
+NOT_READ:
+End Function
+
+' The character style of a range, or "" when the range mixes character styles (Word then returns Nothing). Replaces the copy
+' that was in basDivineNameStyle.
+Public Function CharStyleName(ByVal oRng As Object) As String
+    On Error GoTo NOT_READ
+    CharStyleName = oRng.CharacterStyle.NameLocal
+NOT_READ:
+End Function
+
+' The character style of the document range lStart to lEnd, or "".
+Public Function CharStyleNameAt(ByVal oDoc As Word.Document, ByVal lStart As Long, ByVal lEnd As Long) As String
+    On Error GoTo NOT_READ
+    CharStyleNameAt = oDoc.Range(lStart, lEnd).CharacterStyle.NameLocal
+NOT_READ:
+End Function
+
+' The paragraph style of the first paragraph of a range, or "".
+Public Function ParagraphStyleName(ByVal oRng As Object) As String
+    On Error GoTo NOT_READ
+    ParagraphStyleName = oRng.Paragraphs(1).Style.NameLocal
+NOT_READ:
+End Function
+
+' The style of anything with a Style property (a range, a paragraph range, a table), or "".
+Public Function StyleNameOf(ByVal oItem As Object) As String
+    On Error GoTo NOT_READ
+    StyleNameOf = CStr(oItem.Style.NameLocal)
+NOT_READ:
+End Function

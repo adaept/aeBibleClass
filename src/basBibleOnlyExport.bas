@@ -2003,11 +2003,10 @@ Public Sub InspectStyleUsage(Optional ByVal docPath As String)
 
     ' Table styles applied to a table.
     Dim oTbl As Object
+    Dim sTblStyle As String
     For Each oTbl In oDoc.Tables
-        On Error Resume Next
-        dUsed(oTbl.Style.NameLocal) = True
-        Err.Clear
-        On Error GoTo PROC_ERR
+        sTblStyle = StyleNameOf(oTbl)
+        If Len(sTblStyle) > 0 Then dUsed(sTblStyle) = True
     Next oTbl
 
     ' Pass B - base and linked styles of used styles.

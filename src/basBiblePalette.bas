@@ -353,10 +353,7 @@ Public Sub ListRunsOfColorByStyle(ByVal rgbLong As Long)
             .MatchWildcards = False
         End With
         Do While probe.Find.Execute
-            StyleName = ""
-            On Error Resume Next
-            StyleName = CStr(probe.Style.NameLocal)
-            On Error GoTo PROC_ERR
+            StyleName = StyleNameOf(probe)
             If Len(StyleName) = 0 Then StyleName = "(no style)"
 
             If styleDict.Exists(StyleName) Then
@@ -527,10 +524,7 @@ Public Sub DescribeStylesCarryingColor(ByVal rgbLong As Long)
                 Case Else:                      typeName = "Type=" & s.Type
             End Select
 
-            baseName = ""
-            On Error Resume Next
-            baseName = CStr(s.BaseStyle)
-            On Error GoTo PROC_ERR
+            baseName = StyleBaseName(s)
             If Len(baseName) = 0 Then baseName = "(none)"
 
             Debug.Print "  MATCH: " & s.NameLocal & _
