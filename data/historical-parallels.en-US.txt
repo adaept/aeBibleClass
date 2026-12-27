@@ -1,0 +1,22 @@
+# Historical Parallels timelines, en-US (R1224-18, owner decisions 2026-12-27: aeBibleAddin rvw/Historical Parallels Timeline Plan
+# R1224-18 2026-12-27.md). The six small timelines in the author's back matter (docm pages 959 and 960) are built from this file by one
+# routine; each timeline shows the same text, with the blue bars under its own segment (1 to 6, set where the timeline is placed, not here).
+# Written 2026-12-27 from the six drawings of docm c91ba66a (text checked against their XML). A translation is a copy of this file
+# named historical-parallels.<tag>.txt with the values translated; the keys stay.
+#
+# Format: one "key = value" per line, UTF-8, LF; "#" starts a comment line; spaces around "=" are ignored.
+#   direction   ltr or rtl (rtl mirrors the table: the titles and the first segment on the right).
+#   rowN.title  the title of history N, left of its arrow.
+#   rowN.end    the label at the end of history N (right in ltr).
+#   rowN.years  the six segment lengths, in order, separated by commas.
+#   label       the segment label; {n} is replaced by the number of years.
+#   arrow       the arrow after each title, as a Unicode code point (U+2192 RIGHTWARDS ARROW; rtl would use U+2190).
+direction = ltr
+row1.title = JEWISH HISTORY
+row1.end = JESUS
+row1.years = 400, 400, 120, 400, 210, 400
+row2.title = CHRISTIAN HISTORY
+row2.end = TODAY
+row2.years = 392, 408, 119, 390, 209, 400
+label = {n} years
+arrow = U+2192
