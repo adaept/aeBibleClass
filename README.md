@@ -108,6 +108,12 @@ Commit messages follow: `FIXED - #NNN - Description [category]`
 
 - All modules use `Option Explicit` and `Option Compare Text`
 - Error handling: `On Error GoTo PROC_ERR` with `PROC_EXIT` label pattern
+- A call whose failure is an expected answer (a style lookup, a style or font read, closing a file or document) uses a helper of
+  `src/basTryHelpers.bas`, not a written-out `On Error Resume Next` (aeBibleAddin review 2026-12-24, R1224-17, section 4.3 lists the
+  ones that stay and why). Pass a variable, or a property already read or that cannot fail. Not from the modules copied into `aeRibbon/src`.
+- Every `On Error` statement, also one inside a called helper, resets `Err` and `Erl`: a handler reports `Err` first, then closes files.
+- After `Resume PROC_EXIT` the `On Error` mode set in the handler still applies: a `PROC_EXIT` that does work that can fail, under a
+  handler without `Resume Next`, loops back to `PROC_ERR`.
 - ASCII-only output to Immediate Window
 - No content modification may bypass audit review — all repairs must be reversible and logged
 - **Dual-licensed:** `LGPL-3.0-or-later OR LicenseRef-adaept-Commercial` (see `LICENSING.md`); all Class modules and the production ribbon `.bas` modules carry the SPDX dual-license header
