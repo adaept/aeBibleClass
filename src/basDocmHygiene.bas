@@ -125,10 +125,7 @@ Private Sub CollectOutsideFonts(ByVal oDoc As Word.Document, ByVal dict As Objec
     dict.Add BODY_TOKEN, True
     dict.Add HEADINGS_TOKEN, True
     For Each oStyle In oDoc.Styles
-        sName = ""
-        On Error Resume Next
-        sName = oStyle.Font.Name
-        On Error GoTo 0
+        sName = FontNameOf(oStyle)
         AddOutsideFont dict, sName
     Next oStyle
     For Each v In Array("Aptos", "Aptos Display", "Calibri", "Calibri Light", "Cambria", "Cambria Math", "Times New Roman", "Arial", _
@@ -174,12 +171,8 @@ Private Sub ResetRunsInFont(ByVal oDoc As Word.Document, ByVal sFont As String, 
                     If guard > FIND_SAFETY_LIMIT Then Exit Do
                     If r.Start <= lastStart Then Exit Do
                     lastStart = r.Start
-                    sResolved = ""
-                    sParaStyle = ""
-                    On Error Resume Next
-                    sResolved = r.Font.Name
-                    sParaStyle = r.Paragraphs(1).Style.NameLocal
-                    On Error GoTo 0
+                    sResolved = FontNameOf(r)
+                    sParaStyle = ParagraphStyleName(r)
                     If Not IsAllowedRunFont(sResolved) Then
                         If StrComp(sParaStyle, BODY_STYLE, vbTextCompare) = 0 And Not bIncludeBodyText Then
                             nSkipped = nSkipped + 1

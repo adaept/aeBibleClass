@@ -440,14 +440,9 @@ Public Sub DescribeFirstRunOfColor(ByVal rgbLong As Long)
             runText = probe.Text
             If Len(runText) > MAX_RUN Then runText = Left$(runText, MAX_RUN) & " ..."
 
-            On Error Resume Next
-            parStyle = ""
-            parStyle = CStr(probe.Paragraphs(1).Style.NameLocal)
-            runStyle = ""
-            runStyle = CStr(probe.Style.NameLocal)
-            pageNum = -1
-            pageNum = probe.Information(wdActiveEndPageNumber)
-            On Error GoTo PROC_ERR
+            parStyle = ParagraphStyleName(probe)
+            runStyle = StyleNameOf(probe)
+            pageNum = PageNumberOf(probe)
 
             ' Surrounding context: pad on both sides up to CTX_PAD chars,
             ' clamped to story bounds.
@@ -509,10 +504,7 @@ Public Sub DescribeStylesCarryingColor(ByVal rgbLong As Long)
                 LongToRgbString(rgbLong) & " " & LongToHex(rgbLong)
 
     For Each s In ActiveDocument.Styles
-        On Error Resume Next
-        sColor = 0
-        sColor = s.Font.Color
-        On Error GoTo PROC_ERR
+        sColor = FontColorOf(s)
 
         If sColor = rgbLong Then
             Select Case s.Type
@@ -682,6 +674,5 @@ Private Function LiveCheckAutomaticColorReadback() As String
     Exit Function
 PROC_ERR:
     LiveCheckAutomaticColorReadback = "ERROR: " & Err.Number & " " & Err.Description
-    On Error Resume Next
-    If Not tempDoc Is Nothing Then tempDoc.Close SaveChanges:=False
+    CloseDocumentUnsaved tempDoc
 End Function

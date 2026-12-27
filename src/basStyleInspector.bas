@@ -1174,10 +1174,7 @@ Public Sub ListInertHyperlinkStyledRuns()
             If Not isActive Then
                 inertN = inertN + 1
                 If inertN <= MAX_PRINT Then
-                    On Error Resume Next
-                    pageNum = -1
-                    pageNum = probe.Information(wdActiveEndPageNumber)
-                    On Error GoTo 0
+                    pageNum = PageNumberOf(probe)
                     snip = probe.Text
                     If Len(snip) > MAX_SNIP Then snip = Left$(snip, MAX_SNIP) & " ..."
                     snip = Replace(Replace(snip, vbCr, " | "), vbLf, " | ")

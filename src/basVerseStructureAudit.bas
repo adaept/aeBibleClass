@@ -835,9 +835,8 @@ Public Function ControlMarkerOutsideVerseText() As Long
     ControlMarkerOutsideVerseText = bad
 
 PROC_EXIT:
-    On Error Resume Next
-    d.Close 0                                      ' wdDoNotSaveChanges
-    prevDoc.Activate
+    CloseDocumentUnsaved d
+    RestorePreviousDocument prevDoc, Nothing
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in ControlMarkerOutsideVerseText | Err: " & Err.Number & " | " & Err.Description

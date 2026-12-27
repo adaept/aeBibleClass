@@ -652,10 +652,7 @@ Public Sub Inspect_Aptos_Sources()
             Debug.Print "Font.Name: " & fontName
             Debug.Print "Style: " & StyleName
             Debug.Print "Style Font: " & p.Style.Font.Name
-
-            On Error Resume Next
-            Debug.Print "Style Font Size: " & p.Style.Font.Size
-            On Error GoTo 0
+            Debug.Print "Style Font Size: " & FontSizeOf(p.Style)   ' blank when it cannot be read (before: the line was skipped)
         End If
     Next p
 

@@ -2971,14 +2971,10 @@ Private Function AuditLiberationSansNarrowStyleDetails() As Long
     logBuffer = "=== Liberation Sans Narrow Style Definitions ===" & vbCrLf
 
     For Each s In ActiveDocument.Styles
-        ' Cleared for every style and the skip kept to the two reads (2026-12-26): a failed read used to leave the previous
-        ' style's font name in fName, and the old On Error GoTo 0 at the loop end switched PROC_ERR off for the whole function.
-        fName = ""
-        fSize = Empty
-        On Error Resume Next
-        fName = s.Font.Name
-        fSize = s.Font.Size
-        On Error GoTo PROC_ERR
+        ' Read fresh for every style (2026-12-26): a failed read used to leave the previous style's font name in fName, and the
+        ' old On Error GoTo 0 at the loop end switched PROC_ERR off for the whole function. "" or Empty when a read fails.
+        fName = FontNameOf(s)
+        fSize = FontSizeOf(s)
         If fName = "Liberation Sans Narrow" Then
             styleCount = styleCount + 1
             Select Case s.Type
@@ -3283,10 +3279,7 @@ Public Function AuditBookHyperlinkStyling() As Long
 
             If Len(mismatch) > 0 Then
                 anomalies = anomalies + 1
-                pageNum = -1
-                On Error Resume Next
-                pageNum = probe.Information(wdActiveEndPageNumber)
-                On Error GoTo 0
+                pageNum = PageNumberOf(probe)
                 snip = probe.Text
                 If Len(snip) > MAX_SNIP Then snip = Left$(snip, MAX_SNIP) & " ..."
                 snip = Replace(Replace(snip, vbCr, " | "), vbLf, " | ")

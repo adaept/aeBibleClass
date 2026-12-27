@@ -275,9 +275,7 @@ Public Function CreateDivineNameStyle(Optional ByVal sDocName As String = "") As
     Exit Function
 PROC_ERR:
     m_LastError = "CreateDivineNameStyle: " & Err.Number & " " & Err.Description
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     CreateDivineNameStyle = -1
 End Function

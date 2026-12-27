@@ -1341,11 +1341,7 @@ PROC_EXIT:
 PROC_ERR:
     ExportLog "ERROR in basBibleOnlyExport.VerifyBibleIndexPageNumbers | Erl: " & Erl & _
         " | Err: " & Err.Number & " | " & Err.Description
-    If Not oDoc Is Nothing Then
-        On Error Resume Next
-        oDoc.Close SaveChanges:=False
-        On Error GoTo 0
-    End If
+    CloseDocumentUnsaved oDoc
     Resume PROC_EXIT
 End Function
 
@@ -2076,8 +2072,7 @@ Public Sub InspectStyleUsage(Optional ByVal docPath As String)
         " unused custom=" & nUC & " -> " & sFolder & "\rpt\RadiantWordBibleStyleInventory.txt"
 
 PROC_EXIT:
-    On Error Resume Next
-    If Not oDoc Is Nothing Then oDoc.Close SaveChanges:=wdDoNotSaveChanges
+    CloseDocumentUnsaved oDoc
     Exit Sub
 PROC_ERR:
     Debug.Print "InspectStyleUsage: Err " & Err.Number & " - " & Err.Description

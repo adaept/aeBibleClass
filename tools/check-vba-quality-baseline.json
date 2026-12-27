@@ -66,7 +66,7 @@
     "src/aeBibleClass.cls": {
       "columns": 296,
       "length": 46,
-      "resumeNext": 12,
+      "resumeNext": 10,
       "msgbox": 3,
       "names": 62
     },
@@ -101,13 +101,13 @@
     "src/basBibleOnlyExport.bas": {
       "columns": 7,
       "length": 14,
-      "resumeNext": 12,
+      "resumeNext": 10,
       "names": 41
     },
     "src/basBiblePalette.bas": {
       "columns": 3,
       "length": 3,
-      "resumeNext": 4,
+      "resumeNext": 1,
       "names": 26
     },
     "src/basBibleRibbonSetup.bas": {
@@ -119,7 +119,6 @@
     "src/basDivineNameStyle.bas": {
       "columns": 9,
       "length": 4,
-      "resumeNext": 1,
       "names": 33
     },
     "src/basDivineNames.bas": {
@@ -130,7 +129,7 @@
     "src/basDocmHygiene.bas": {
       "columns": 16,
       "length": 4,
-      "resumeNext": 8,
+      "resumeNext": 6,
       "names": 29
     },
     "src/basFixDocxRoutines.bas": {
@@ -141,7 +140,7 @@
     "src/basFontRunAudit.bas": {
       "columns": 3,
       "length": 2,
-      "resumeNext": 4,
+      "resumeNext": 2,
       "names": 15
     },
     "src/basFormalVoice.bas": {
@@ -168,7 +167,7 @@
     "src/basRwbFrontMatter.bas": {
       "columns": 60,
       "length": 8,
-      "resumeNext": 6,
+      "resumeNext": 1,
       "names": 58
     },
     "src/basSBL_VerseCountsGenerator.bas": {
@@ -187,7 +186,7 @@
     },
     "src/basStyleInspector.bas": {
       "length": 11,
-      "resumeNext": 12,
+      "resumeNext": 11,
       "msgbox": 1,
       "names": 41
     },
@@ -213,7 +212,7 @@
     },
     "src/basTEST_aeBibleFonts.bas": {
       "length": 5,
-      "resumeNext": 2,
+      "resumeNext": 1,
       "names": 24
     },
     "src/basTEST_aeBibleTools.bas": {
@@ -235,7 +234,7 @@
     "src/basVerseStructureAudit.bas": {
       "columns": 2,
       "length": 12,
-      "resumeNext": 11,
+      "resumeNext": 10,
       "names": 39
     },
     "src/basWordRepairRunner.bas": {

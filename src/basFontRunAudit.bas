@@ -228,10 +228,7 @@ Private Sub CollectCandidateFonts(ByVal oDoc As Word.Document, ByVal dict As Obj
     AddCandidate dict, HEADINGS_TOKEN
 
     For Each oStyle In oDoc.Styles
-        sName = ""
-        On Error Resume Next
-        sName = oStyle.Font.Name
-        On Error GoTo 0
+        sName = FontNameOf(oStyle)
         AddCandidate dict, sName
     Next oStyle
 
@@ -356,10 +353,7 @@ Private Sub FindRunsInFont(ByVal oDoc As Word.Document, ByVal sFont As String, B
                     If guard > FIND_SAFETY_LIMIT Then Exit Do
                     If r.Start <= lastStart Then Exit Do
                     lastStart = r.Start
-                    sResolved = ""
-                    On Error Resume Next
-                    sResolved = r.Font.Name
-                    On Error GoTo 0
+                    sResolved = FontNameOf(r)
                     If IsAllowedRunFont(sResolved) Then
                         nResolvedOk = nResolvedOk + 1
                     Else

@@ -213,9 +213,7 @@ Public Function CreateFrontMatterStyles(Optional ByVal sDocName As String = "") 
     Exit Function
 PROC_ERR:
     m_LastError = "CreateFrontMatterStyles: " & Err.Number & " " & Err.Description
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     CreateFrontMatterStyles = -1
 End Function
@@ -446,9 +444,7 @@ Public Function InsertFrontMatter(ByVal sTextFile As String, Optional ByVal sDoc
 PROC_ERR:
     m_LastError = "InsertFrontMatter: " & Err.Number & " " & Err.Description
 PROC_FAIL:
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     InsertFrontMatter = -1
 End Function
@@ -611,9 +607,7 @@ Public Function CreateBackMatterStyles(Optional ByVal sDocName As String = "") A
     Exit Function
 PROC_ERR:
     m_LastError = "CreateBackMatterStyles: " & Err.Number & " " & Err.Description
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     CreateBackMatterStyles = -1
 End Function
@@ -809,9 +803,7 @@ Public Function InsertBackMatter(ByVal sTextFile As String, Optional ByVal sDocN
 PROC_ERR:
     m_LastError = "InsertBackMatter: " & Err.Number & " " & Err.Description
 PROC_FAIL:
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     InsertBackMatter = -1
 End Function
@@ -969,9 +961,7 @@ Public Function InsertForeword(ByVal sTextFile As String, Optional ByVal sDocNam
 PROC_ERR:
     m_LastError = "InsertForeword: " & Err.Number & " " & Err.Description
 PROC_FAIL:
-    On Error Resume Next
-    If Not oPrevious Is Nothing Then If Not oDoc Is oPrevious Then oPrevious.Activate
-    On Error GoTo 0
+    RestorePreviousDocument oPrevious, oDoc
     Debug.Print m_LastError
     InsertForeword = -1
 End Function

@@ -1,4 +1,4 @@
----- FindMarkerStyleOutsideVerseText: 2026-12-26 18:17:16 ----
+---- FindMarkerStyleOutsideVerseText: 2026-12-26 21:24:25 ----
 
 ---- Summary ----
 Non-VerseText paragraphs scanned: 2773
