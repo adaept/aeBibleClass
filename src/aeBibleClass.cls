@@ -52,7 +52,7 @@ Private Const bTimeAllTests As Boolean = True
 ' Used to store Expected results
 Private oneBasedExpectedArray As Variant
 Private SkippedTestNum As Long
-Private Const MaxTests = 108
+Private Const MaxTests = 109
 Private ResultArray(1 To MaxTests) As Long
 Private GetPassFailArray(1 To MaxTests) As String
 Private TestTimingArray(0 To MaxTests) As Variant
@@ -84,6 +84,8 @@ Private m_verseScanDone As Boolean     ' True after EnsureVerseMarkerCounts has 
 Private m_verseMarkerCount As Long     ' Count of "Verse marker"-styled runs found in VerseText paragraphs
 Private m_chapterVerseMarkerCount As Long  ' Count of "Chapter Verse marker"-styled runs found in VerseText paragraphs
 Private m_HintArray(1 To MaxTests) As String  ' Per-test first-hit hint; printed in RunTest on FAIL
+Private m_lastErrorText As String              ' the last function error (procedure, Err number and text), set by NoteFunctionError
+Private m_ErrorArray(1 To MaxTests) As String  ' per test: its function error, listed after the summary line (owner bug 2026-12-27)
 '==================================================================
 
 Private Sub Class_Initialize()
@@ -111,7 +113,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Class_Initialize | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "Class_Initialize"
     Resume PROC_EXIT
 End Sub
 
@@ -127,7 +129,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Class_Terminate | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "Class_Terminate"
     Resume PROC_EXIT
 End Sub
 
@@ -207,7 +209,7 @@ PROC_EXIT:
     Exit Property
 PROC_ERR:
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TheBibleClassTests of Class BibleClass"
-    m_lastFuncError = True
+    NoteFunctionError "TheBibleClassTests"
     Resume PROC_EXIT
 End Property
 
@@ -240,7 +242,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.FileNameStartsWithV59 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "FileNameStartsWithV59"
     Resume PROC_EXIT
 End Function
 
@@ -273,7 +275,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.InitializeGlobalResultArrayToMinusOne | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "InitializeGlobalResultArrayToMinusOne"
     Resume PROC_EXIT
 End Sub
 
@@ -299,7 +301,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.ConvertToOneBasedArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "ConvertToOneBasedArray"
     Resume PROC_EXIT
 End Function
 
@@ -365,7 +367,12 @@ Private Sub Expected1BasedArray()
     ' Test 9 8 to 7 (the '. (' before the CC0 licence URL, added 2026-11-12, is gone); Test 16 33877 to 33875 (-2 paragraphs);
     ' Test 102 7556 to 7554 (main 7515 to 7513: the hand-set soft hyphens 'mod-ify' and 'app-reciated' of the CC0 paragraph; footnotes
     ' still 41). Docm 2fed1116, run 20261212-191326 (105 of 108, these three only).
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 7, 1, 0, 0, 0, 0, 1, 33875, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 7554, 0, 0, 0, 0, 0, 0)
+    ' Tests 16, 93 and 109 moved 2026-12-27 (R1224-18, owner decisions 2026-12-27; values measured on a copy of docm c91ba66a with
+    ' the six Historical Parallels timelines rebuilt as tables, aeBibleAddin plan R1224-18 section 8): Test 16 33875 to 34079 (+34
+    ' paragraphs per table: 6 rows, 26 cells, 6 row ends); Test 93 2 to 38 (every table row brings one Normal row-end paragraph
+    ' that cannot be restyled: the 2 of the index tables plus 6 per timeline table); Test 109 CountParallelsTimelineMismatches
+    ' expected 0 (the six timelines equal data/historical-parallels.en-US.txt). They hold once RebuildParallelsTimelinesInDocm has run.
+    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 7, 1, 0, 0, 0, 0, 1, 34079, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 7554, 0, 0, 0, 0, 0, 0, 0)
 
     ' Convert to a 1-based array
     oneBasedExpectedArray = ConvertToOneBasedArray(values)
@@ -430,7 +437,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Expected1BasedArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "Expected1BasedArray"
     Resume PROC_EXIT
 End Sub
 
@@ -456,7 +463,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.MakeSkipTestArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "MakeSkipTestArray"
     Resume PROC_EXIT
 End Sub
 
@@ -476,7 +483,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.IsSkipTest | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "IsSkipTest"
     Resume PROC_EXIT
 End Function
 
@@ -549,7 +556,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.HexToUnicodeLabel | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "HexToUnicodeLabel"
     Resume PROC_EXIT
 End Function
 
@@ -577,7 +584,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.MakeUnicodeSeq | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "MakeUnicodeSeq"
     Resume PROC_EXIT
 End Function
 
@@ -599,7 +606,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.ContractionArrayU | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "ContractionArrayU"
     Resume PROC_EXIT
 End Function
 
@@ -617,7 +624,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CreateContractionArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CreateContractionArray"
     Resume PROC_EXIT
 End Sub
 
@@ -718,7 +725,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.LogMessage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "LogMessage"
     Resume PROC_EXIT
 End Function
 
@@ -741,7 +748,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.GenerateSessionID | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "GenerateSessionID"
     Resume PROC_EXIT
 End Function
 
@@ -796,7 +803,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.RunTotalTimeTestSession | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "RunTotalTimeTestSession"
     Resume PROC_EXIT
 End Sub
 
@@ -812,7 +819,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.DebugAndReportHeader | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "DebugAndReportHeader"
     Resume PROC_EXIT
 End Sub
 
@@ -867,6 +874,42 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     ResultSummaryLine = "Result summary could not be counted (Err " & Err.Number & ")"
     Resume PROC_EXIT
+End Function
+
+' Owner bug 2026-12-27: called in every PROC_ERR instead of setting m_lastFuncError alone, so the error is kept for the report (the
+' Immediate window loses it past about 200 lines). No On Error here: Err still holds the error of the caller.
+Private Sub NoteFunctionError(ByVal procName As String)
+    m_lastFuncError = True
+    m_lastErrorText = procName & ": Err " & Err.Number & " " & Err.Description
+End Sub
+
+' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
+' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
+Private Function AnsiSafe(ByVal sText As String) As String
+    Dim charIndex As Long
+    Dim oneChar As String
+    For charIndex = 1 To Len(sText)
+        oneChar = Mid$(sText, charIndex, 1)
+        If Chr$(Asc(oneChar)) <> oneChar Then oneChar = "U+" & Right$("000" & Hex$(AscW(oneChar) And &HFFFF&), 4)
+        AnsiSafe = AnsiSafe & oneChar
+    Next charIndex
+End Function
+
+' One line per failed test, after the summary line, so the end of the run says which test to rerun and why; "" when none failed
+' (a clean report keeps its format: the release gate reads it).
+Private Function FailedTestsLines() As String
+    Dim failedIndex As Long
+    Dim failedLine As String
+    For failedIndex = 1 To MaxTests
+        If GetPassFailArray(failedIndex) = "FAIL!!!!" Then
+            failedLine = "FAILED Test " & failedIndex & ": result " & ResultArray(failedIndex) & ", expected " & _
+                oneBasedExpectedArray(failedIndex)
+            If Len(m_ErrorArray(failedIndex)) > 0 Then failedLine = failedLine & ", function error " & m_ErrorArray(failedIndex)
+            failedLine = failedLine & " - rerun: RUN_THE_TESTS(" & failedIndex & ")"
+            If Len(FailedTestsLines) > 0 Then FailedTestsLines = FailedTestsLines & vbCrLf
+            FailedTestsLines = FailedTestsLines & failedLine
+        End If
+    Next failedIndex
 End Function
 
 Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boolean
@@ -1074,6 +1117,8 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             RunTest (107)
             DoEvents
             RunTest (108)
+            DoEvents
+            RunTest (109)
         Case vbNo
             'MsgBox "You chose No.", vbInformation, "Response"
             Debug.Print ">>>RunBibleClassTests = NO"
@@ -1096,6 +1141,8 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
     If TestReportFlag And OneTest = 0 Then BufAppend "The Total Runtime: " & TheTotalRuntime & " seconds"
     Debug.Print ResultSummaryLine
     If TestReportFlag And OneTest = 0 Then BufAppend ResultSummaryLine
+    If Len(FailedTestsLines) > 0 Then Debug.Print FailedTestsLines
+    If Len(FailedTestsLines) > 0 And TestReportFlag And OneTest = 0 Then BufAppend FailedTestsLines
     Debug.Print LapWriteSummaryLine
     If TestReportFlag And OneTest = 0 Then BufAppend LapWriteSummaryLine
     Debug.Print TestedDocumentLine
@@ -1135,7 +1182,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.RunBibleClassTests | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "RunBibleClassTests"
     Resume PROC_EXIT
 End Function
 
@@ -1159,7 +1206,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.LogWordBuildInfo | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "LogWordBuildInfo"
     Resume PROC_EXIT
 End Function
 
@@ -1173,7 +1220,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.U | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "U"
     Resume PROC_EXIT
 End Function
 
@@ -1383,7 +1430,7 @@ Public Function GetTestDescription(num As Long) As String
     Case 92
         GetTestDescription = "Rule: no paragraph anywhere carries the unapproved built-in 'Plain Text' style - found 2026-10-06 during the RadiantWordBible scripture-only export investigation (8 occurrences: 2 deliberate tab+CR vertical-space markers, 3 genuinely-bare Chr(13) paragraphs, 3 bare Chr(12) section-break-carrier paragraphs - none of these three kinds should ever carry 'Plain Text'). Correct replacement style is context-dependent, not universal: 'BodyText' where the paragraph is literally part of a section-break mechanic (confirmed via the unaffected Exodus title-to-body boundary precedent); 'BodyTextTopLineCPBB' where it's a spacer immediately before a major heading without itself being a section break (confirmed live on 3 of the 8 occurrences) - CountPlainTextStyleParagraphs should return 0"
     Case 93
-        GetTestDescription = "Rule: no paragraph anywhere carries the unapproved built-in 'Normal' style, EXCEPT 2 confirmed-structural exceptions - found 2026-10-07 during the RadiantWordBible scripture-only export's Pass 3 (originally 3 occurrences; 1 was a genuine residual, fixed via basFixDocxRoutines.ReplaceNormalWithBodyText; the other 2, at the paragraph Word requires between/after the document's two adjacent Bible Index tables, cannot be restyled away from 'Normal' by any means tried - VBA, Immediate-window repro, or the Word UI directly - see EDSG/01-styles.md 'Known exception, confirmed 2026-10-07'). Expected value is 2, not 0 - re-diagnose rather than assume regression if this Count changes, since it's tied to the current 2-adjacent-tables layout - CountNormalStyleParagraphs should return 2"
+        GetTestDescription = "Rule: no paragraph anywhere carries the unapproved built-in 'Normal' style, EXCEPT the row-end paragraphs of tables, 38 (the 2 of the two Bible Index tables and 6 for each of the six Historical Parallels timeline tables, R1224-18 2026-12-27) - found 2026-10-07 during the RadiantWordBible scripture-only export's Pass 3 (originally 3 occurrences; 1 was a genuine residual, fixed via basFixDocxRoutines.ReplaceNormalWithBodyText; the other 2, at the paragraph Word requires between/after the document's two adjacent Bible Index tables, cannot be restyled away from 'Normal' by any means tried - VBA, Immediate-window repro, or the Word UI directly - see EDSG/01-styles.md 'Known exception, confirmed 2026-10-07'). Expected value is 38, not 0: every table row has one such Normal row-end paragraph (EDSG/01-styles.md) - re-diagnose rather than assume regression if this Count changes, since it is tied to the tables' rows - CountNormalStyleParagraphs should return 38"
     Case 94
         GetTestDescription = "Rule: the verse-marker structure matches the canonical 66-book data - per book Heading 1/Heading 2 counts, per-chapter Verse marker counts and Chapter Verse marker coverage (was a separate manual step run before release; automated 2026-10-16 so the release gate can read its Result; writes rpt\VerseStructureAudit.txt) - AuditVerseMarkerStructureIssueCount should return 0"
     Case 95
@@ -1414,6 +1461,12 @@ Public Function GetTestDescription(num As Long) As String
         GetTestDescription = "Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0"
     Case 104
         GetTestDescription = "Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0."
+    Case 109
+        GetTestDescription = "Rule: the six Historical Parallels timelines equal their data file (R1224-18, owner 2026-12-27) - the" & _
+            " bookmarks HP_Timeline_1 to HP_Timeline_6 each hold a 6-row table (per history: title and end label, six labels, a" & _
+            " baseline row of shaded cells) whose texts equal data/historical-parallels.<tag>.txt beside the docm, whose baseline is" & _
+            " black with segment n blue in both histories of timeline n, and no timeline drawing is left -" & _
+            " CountParallelsTimelineMismatches should return 0"
     Case 7 To 78
         GetTestDescription = ""
     Case Else
@@ -1431,6 +1484,8 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     End If
 
     m_lastFuncError = False     ' reset before calling any Count function
+    m_lastErrorText = ""
+    m_ErrorArray(TestNum) = ""
     m_lastHint = ""             ' reset hint before calling any Count function
 
     Select Case TestNum
@@ -1729,6 +1784,10 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     Case 104
         ResultArray(TestNum) = CountEncodingDamage
         m_HintArray(TestNum) = "find ^u65533 (U+FFFD) and the C1 characters ^u128 to ^u159 in the body and the footnotes; the text around them was decoded with the wrong encoding"
+    Case 109
+        ResultArray(TestNum) = CountParallelsTimelineMismatches
+        m_HintArray(TestNum) = "the Immediate window lists each difference; rebuild with RebuildParallelsTimelinesInDocm" & _
+            " (basParallelsTimeline), the data file is data/historical-parallels.en-US.txt"
     Case Else
         Debug.Print "TestNum = " & TestNum & " >The test number is outside the accepted range"
     End Select
@@ -1736,8 +1795,10 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     ' If any Count function errored, override Result with sentinel so test shows FAIL
     If m_lastFuncError Then
         ResultArray(TestNum) = -1
-        m_HintArray(TestNum) = m_lastHint
-        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error)"
+        m_ErrorArray(TestNum) = m_lastErrorText
+        m_HintArray(TestNum) = "function error: " & m_lastErrorText
+        If Len(m_lastHint) > 0 Then m_HintArray(TestNum) = m_HintArray(TestNum) & " | " & m_lastHint
+        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error: " & m_lastErrorText & ")"
     End If
 
     If ResultArray(TestNum) = oneBasedExpectedArray(TestNum) Then
@@ -1751,7 +1812,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.GetPassFail | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "GetPassFail"
     Resume PROC_EXIT
 End Function
 
@@ -1775,7 +1836,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Fixed14Str | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "Fixed14Str"
     Resume PROC_EXIT
 End Function
 
@@ -1982,6 +2043,9 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountContentsPageMismatches"
     Case 104
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEncodingDamage"
+    Case 109
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), _
+            "CountParallelsTimelineMismatches"
     Case Else
         Debug.Print "num = " & num & " >>The test number is outside the accepted range"
     End Select
@@ -2045,7 +2109,7 @@ PROC_ERR:
         Debug.Print "oneBasedExpectedArray(1) = " & oneBasedExpectedArray
         Debug.Print GetPassFail(1), "Copy ()", "Test = " & num, ResultArray(1), oneBasedExpectedArray(1), "CountDoubleSpaces"
     End If
-    m_lastFuncError = True
+    NoteFunctionError "RunTest"
     Resume PROC_EXIT
 End Function
 
@@ -2235,6 +2299,10 @@ Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As 
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountContentsPageMismatches"
     Case 104
         BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEncodingDamage"
+    Case 109
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & _
+            Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & _
+            "CountParallelsTimelineMismatches"
     Case Else
         Debug.Print "num = " & num & " >>>The test number is outside the accepted range"
     End Select
@@ -2262,7 +2330,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.OutputTestReport | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "OutputTestReport"
     Resume PROC_EXIT
 End Function
 
@@ -2323,7 +2391,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountInvisibleCharacters | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountInvisibleCharacters"
     Resume PROC_EXIT
 End Function
 
@@ -2380,7 +2448,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountStyleParagraphsNotAligned | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountStyleParagraphsNotAligned"
     Resume PROC_EXIT
 End Function
 
@@ -2432,7 +2500,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountContraction | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountContraction"
     Resume PROC_EXIT
 End Function
 
@@ -2478,7 +2546,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountInStory | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountInStory"
     Resume PROC_EXIT
 End Function
 
@@ -2676,7 +2744,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.SummarizeHeaderFooterAuditToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "SummarizeHeaderFooterAuditToFile"
     Resume PROC_EXIT
 End Function
 
@@ -2762,7 +2830,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountAuditStyles_ToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountAuditStyles_ToFile"
     Resume PROC_EXIT
 End Function
 
@@ -2834,7 +2902,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountAuditCharacterStyles_ToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountAuditCharacterStyles_ToFile"
     Resume PROC_EXIT
 End Function
 
@@ -2863,7 +2931,7 @@ Private Sub EnsureVerseMarkerCounts()
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.EnsureVerseMarkerCounts | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "EnsureVerseMarkerCounts"
 End Sub
 
 '==============================================================
@@ -2882,7 +2950,7 @@ Private Function CountVerseMarker() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountVerseMarker | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountVerseMarker"
 End Function
 
 '==============================================================
@@ -2901,7 +2969,7 @@ Private Function CountChapterVerseMarker() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountChapterVerseMarker | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountChapterVerseMarker"
 End Function
 
 '==============================================================
@@ -2927,7 +2995,7 @@ Private Function CountMarkerStyleOutsideVerseText() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountMarkerStyleOutsideVerseText | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountMarkerStyleOutsideVerseText"
 End Function
 
 '==============================================================
@@ -2955,7 +3023,7 @@ Private Function CountHeaderFooterStyleViolations() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeaderFooterStyleViolations | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountHeaderFooterStyleViolations"
 End Function
 
 Private Function AuditLiberationSansNarrowStyleDetails() As Long
@@ -2998,7 +3066,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.AuditLiberationSansNarrowStyleDetails | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "AuditLiberationSansNarrowStyleDetails"
     Resume PROC_EXIT
 End Function
 
@@ -3055,7 +3123,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountTabOnlyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountTabOnlyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -3418,7 +3486,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountUnapprovedVisibleStyles | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountUnapprovedVisibleStyles"
     CountUnapprovedVisibleStyles = -1
     Resume PROC_EXIT
 End Function
@@ -3487,7 +3555,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountApprovedStylesInGallery | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountApprovedStylesInGallery"
     CountApprovedStylesInGallery = -1
     Resume PROC_EXIT
 End Function
@@ -3591,7 +3659,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithListParagraphRisk | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountApprovedStylesWithListParagraphRisk"
     CountApprovedStylesWithListParagraphRisk = -1
     Resume PROC_EXIT
 End Function
@@ -3654,7 +3722,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithAutoUpdateOn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountApprovedStylesWithAutoUpdateOn"
     CountApprovedStylesWithAutoUpdateOn = -1
     Resume PROC_EXIT
 End Function
@@ -3720,7 +3788,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithUnhideWhenUsedOn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountApprovedStylesWithUnhideWhenUsedOn"
     CountApprovedStylesWithUnhideWhenUsedOn = -1
     Resume PROC_EXIT
 End Function
@@ -3789,7 +3857,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithWrongPriority | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountApprovedStylesWithWrongPriority"
     CountApprovedStylesWithWrongPriority = -1
     Resume PROC_EXIT
 End Function
@@ -3804,7 +3872,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.TestSlotAvailable | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "TestSlotAvailable"
     Resume PROC_EXIT
 End Function
 
@@ -3829,7 +3897,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in CountParagraphMarksWithDarkRedFormatting | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountParagraphMarksWithDarkRedFormatting"
     Resume PROC_EXIT
 End Function
 
@@ -3876,7 +3944,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountBoldFootnotesWordLevel | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountBoldFootnotesWordLevel"
     Resume PROC_EXIT
 End Function
 
@@ -3932,7 +4000,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed"
     Resume PROC_EXIT
 End Function
 
@@ -3977,7 +4045,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphMarks_ArialBlackDarkRed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountParagraphMarks_ArialBlackDarkRed"
     Resume PROC_EXIT
 End Function
 
@@ -4022,7 +4090,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphMarks_ArialBlack | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountParagraphMarks_ArialBlack"
     Resume PROC_EXIT
 End Function
 
@@ -4157,7 +4225,7 @@ Private Function CountEmptyParagraphs() As Long
             End If
 
             oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
-                              vbTab & idx & vbTab & kind & vbTab & prevText
+                              vbTab & idx & vbTab & kind & vbTab & AnsiSafe(prevText)
         End If
         lastParaText = paraText
     Next para
@@ -4173,7 +4241,7 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     ' Close the FSO stream defensively, after the report (closing resets Err). Safe if oStream is Nothing or already closed.
     CloseStreamQuietly oStream
-    m_lastFuncError = True
+    NoteFunctionError "CountEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -4245,7 +4313,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountBareEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountBareEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -4285,7 +4353,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountDocTabOnlyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountDocTabOnlyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -4387,8 +4455,8 @@ Private Function CountPlainTextStyleParagraphs() As Long
 
             oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
                               vbTab & idx & vbTab & codesStr & _
-                              vbTab & prevStyle & vbTab & prevSnippet & _
-                              vbTab & nextStyle & vbTab & nextSnippet
+                              vbTab & prevStyle & vbTab & AnsiSafe(prevSnippet) & _
+                              vbTab & nextStyle & vbTab & AnsiSafe(nextSnippet)
 
             If Not foundFirst Then
                 para.Range.Select
@@ -4408,7 +4476,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountPlainTextStyleParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountPlainTextStyleParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -4519,8 +4587,8 @@ Private Function CountNormalStyleParagraphs() As Long
 
             oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
                               vbTab & idx & vbTab & codesStr & _
-                              vbTab & prevStyle & vbTab & prevSnippet & _
-                              vbTab & nextStyle & vbTab & nextSnippet
+                              vbTab & prevStyle & vbTab & AnsiSafe(prevSnippet) & _
+                              vbTab & nextStyle & vbTab & AnsiSafe(nextSnippet)
 
             If Not foundFirst Then
                 para.Range.Select
@@ -4541,7 +4609,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNormalStyleParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNormalStyleParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -4578,7 +4646,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountFooterParagraphsWithFooterStyle | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountFooterParagraphsWithFooterStyle"
     Resume PROC_EXIT
 End Function
 
@@ -4639,7 +4707,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountManualLineBreaksAndWithSpace | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountManualLineBreaksAndWithSpace"
     Resume PROC_EXIT
 End Function
 
@@ -4727,7 +4795,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountLinefeed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountLinefeed"
     Resume PROC_EXIT
 End Function
 
@@ -4771,7 +4839,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphMarksPerHeaderSection | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountParagraphMarksPerHeaderSection"
     Resume PROC_EXIT
 End Function
 
@@ -4811,7 +4879,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeaderStyleUsage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountHeaderStyleUsage"
     Resume PROC_EXIT
 End Function
 
@@ -4876,7 +4944,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphsWithoutTabInHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountParagraphsWithoutTabInHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -4941,7 +5009,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountTabFollowedByParagraphMarkInHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountTabFollowedByParagraphMarkInHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -5032,7 +5100,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CheckAllHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CheckAllHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -5075,7 +5143,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountFootnoteReferenceColors | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountFootnoteReferenceColors"
     Resume PROC_EXIT
 End Function
 
@@ -5089,7 +5157,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.ColorToHex | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "ColorToHex"
     Resume PROC_EXIT
 End Function
 
@@ -5111,7 +5179,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountFootnoteReferences | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountFootnoteReferences"
     Resume PROC_EXIT
 End Function
 
@@ -5159,7 +5227,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountDeleteEmptyParagraphsBeforeHeading2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountDeleteEmptyParagraphsBeforeHeading2"
     Resume PROC_EXIT
 End Function
 
@@ -5215,7 +5283,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountWhitespacePaddedEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountWhitespacePaddedEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -5295,7 +5363,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEmptyParagraphsWithInlineContent | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountEmptyParagraphsWithInlineContent"
     CountEmptyParagraphsWithInlineContent = -1
     Resume PROC_EXIT
 End Function
@@ -5376,7 +5444,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNotSpacesAfterFootnoteReferences | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNotSpacesAfterFootnoteReferences"
     Resume PROC_EXIT
 End Function
 
@@ -5429,7 +5497,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountFootnotesFollowedByDigit | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountFootnotesFollowedByDigit"
     Resume PROC_EXIT
 End Function
 
@@ -5467,7 +5535,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEmptyParasAfterH2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountEmptyParasAfterH2"
     Resume PROC_EXIT
 End Function
 
@@ -5499,7 +5567,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeading1 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountHeading1"
     Resume PROC_EXIT
 End Function
 
@@ -5532,7 +5600,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeading2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountHeading2"
     Resume PROC_EXIT
 End Function
 
@@ -5570,7 +5638,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountActiveHyperlinks | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountActiveHyperlinks"
     Resume PROC_EXIT
 End Function
 
@@ -5584,7 +5652,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountTotalParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountTotalParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -5625,7 +5693,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSectionsWithDifferentFirstPage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSectionsWithDifferentFirstPage"
     Resume PROC_EXIT
 End Function
 
@@ -5675,7 +5743,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountWhiteParagraphMarks | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountWhiteParagraphMarks"
     Resume PROC_EXIT
 End Function
 
@@ -5729,7 +5797,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEmptyParasWithNoThemeColor | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountEmptyParasWithNoThemeColor"
     Resume PROC_EXIT
 End Function
 
@@ -5766,7 +5834,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNumberDashNumberInFootnotes | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNumberDashNumberInFootnotes"
     Resume PROC_EXIT
 End Function
 
@@ -5821,7 +5889,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountFindNumberDashNumber | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountFindNumberDashNumber"
     Resume PROC_EXIT
 End Function
 
@@ -5860,7 +5928,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNonBreakingSpaces | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNonBreakingSpaces"
     Resume PROC_EXIT
 End Function
 
@@ -5899,7 +5967,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountPeriodSpaceLeftParenthesis | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountPeriodSpaceLeftParenthesis"
     Resume PROC_EXIT
 End Function
 
@@ -5942,7 +6010,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountStyleWithNumberAndSpace | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountStyleWithNumberAndSpace"
     Resume PROC_EXIT
 End Function
 
@@ -5993,7 +6061,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountStyleWithSpaceAndNumber | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountStyleWithSpaceAndNumber"
     Resume PROC_EXIT
 End Function
 
@@ -6068,7 +6136,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountConsecutiveEmptyParagraphsNotPrecedingBreak | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
     Resume PROC_EXIT
 End Function
 
@@ -6126,7 +6194,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountDoubleTabs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountDoubleTabs"
     Resume PROC_EXIT
 End Function
 
@@ -6154,7 +6222,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSpaceFollowedByCarriageReturn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSpaceFollowedByCarriageReturn"
     Resume PROC_EXIT
 End Function
 
@@ -6197,7 +6265,7 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEncodingDamage | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountEncodingDamage"
     Resume PROC_EXIT
 End Function
 
@@ -6223,7 +6291,7 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSpacedEmDashes | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSpacedEmDashes"
     Resume PROC_EXIT
 End Function
 
@@ -6239,7 +6307,7 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNoteDoubleSpaces | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNoteDoubleSpaces"
     Resume PROC_EXIT
 End Function
 
@@ -6256,7 +6324,7 @@ PROC_EXIT:
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSoftHyphens | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSoftHyphens"
     Resume PROC_EXIT
 End Function
 
@@ -6295,7 +6363,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountDoubleSpaces | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountDoubleSpaces"
     Resume PROC_EXIT
 End Function
 
@@ -6364,7 +6432,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSpaceBeforePunctuation | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSpaceBeforePunctuation"
     Resume PROC_EXIT
 End Function
 
@@ -6400,7 +6468,7 @@ Private Function CountSequentialVerseNumberViolations() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSequentialVerseNumberViolations | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountSequentialVerseNumberViolations"
 End Function
 
 ' Function to Count occurrences of a substring in a string
@@ -6615,7 +6683,7 @@ PROC_ERR:
     Application.StatusBar = False
     Debug.Print "ERROR in aeBibleClass.CountNumericOrdinals | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_lastFuncError = True
+    NoteFunctionError "CountNumericOrdinals"
     Resume PROC_EXIT
 End Function
 

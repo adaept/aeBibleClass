@@ -91,6 +91,8 @@ Private Const HANDOFF_VERSION As String = "1"
 Private Const FILE_STEPS_PENDING_RESULT As String = "Result: FILE STEPS PENDING (0 issues in Word)"
 Private m_fileStepsPending As Boolean    ' RT-158: the Word passes ended with 0 issues; the outer runner does the file steps
 Private m_snapshotPath As String    ' RT-98 (FU-62): the "before" snapshot Pass 9 compares with; "" when none was made
+Private Const TABLE_KIND_INDEX As String = "index"         ' a Bible Index table: kept whole (BibleIndexList)
+Private Const TABLE_KIND_TIMELINE As String = "timeline"   ' a Historical Parallels timeline (R1224-18): removed whole (ParallelText)
 
 Private Declare PtrSafe Function GetCurrentProcessId Lib "kernel32" () As Long
 
@@ -158,7 +160,7 @@ Public Function GetScriptureStripStyles() As Variant
         "AuthorListItem", "AuthorListItemBody", "AuthorListItemTab", _
         "AuthorBookRefHeader", "AuthorBookRef", "AuthorBookSections", "AuthorSectionHead", _
         "CenterSubText", "CustomParaAfterH1", "DatAuthRef", "Brief", "BodyText", _
-        "Footnote Text", "Footnote Reference")
+        "Footnote Text", "Footnote Reference", "ParallelHeader", "ParallelText")
 End Function
 
 Public Sub ExportPreflight()
@@ -565,6 +567,9 @@ Private Sub Pass3_ParagraphSweep(ByVal oDoc As Object)
     Set keepDict = BuildKeepDict()
     Dim stripDict As Object
     Set stripDict = BuildStripDict()
+
+    RemoveTimelineTables oDoc            ' R1224-18: first, so the index table ranges below are measured after it
+    If m_haltFired Then Exit Sub
 
     Dim tblStarts() As Long
     Dim tblEnds() As Long
@@ -1388,6 +1393,48 @@ Private Function BuildStripDict() As Object
     Next i
 
     Set BuildStripDict = d
+End Function
+
+' --------------------------------------------------------------------------
+' RemoveTimelineTables (R1224-18) - the six Historical Parallels timelines of the
+' author's back matter are tables (ParallelHeader / ParallelText, one Normal
+' row-end paragraph per row). They are not scripture: delete each one whole
+' (Word cannot delete a cell's last paragraph mark, so the paragraph sweep
+' could not remove them, and Normal is in neither list). A table that is
+' neither a Bible Index table nor a timeline halts the export, as an
+' unclassified paragraph style does.
+' --------------------------------------------------------------------------
+Private Sub RemoveTimelineTables(ByVal oDoc As Object)
+    Dim nTable As Long
+    Dim nRemoved As Long
+    Dim sKind As String
+    For nTable = oDoc.Tables.Count To 1 Step -1
+        sKind = TableKindOf(oDoc.Tables(nTable))
+        If sKind = TABLE_KIND_TIMELINE Then
+            oDoc.Tables(nTable).Delete
+            nRemoved = nRemoved + 1
+        ElseIf sKind <> TABLE_KIND_INDEX Then
+            HaltExport "Pass3_ParagraphSweep", "Unclassified table at Range.Start=" & oDoc.Tables(nTable).Range.Start & _
+                " - neither a Bible Index table (BibleIndexList) nor a Historical Parallels timeline (ParallelText). Excerpt: """ & _
+                Left$(Replace(oDoc.Tables(nTable).Range.Text, vbCr, " "), 80) & """"
+            Exit Sub
+        End If
+    Next nTable
+    ExportLog "Pass3_ParagraphSweep: removed " & nRemoved & " Historical Parallels timeline table(s) whole (R1224-18)."
+End Sub
+
+' The kind of a table by its paragraph styles: index (any BibleIndexList), timeline (ParallelText, no BibleIndexList), or "".
+Private Function TableKindOf(ByVal oTbl As Object) As String
+    Dim oPara As Object
+    For Each oPara In oTbl.Range.Paragraphs
+        Select Case oPara.Style.NameLocal
+            Case "BibleIndexList"
+                TableKindOf = TABLE_KIND_INDEX
+                Exit Function
+            Case "ParallelText"
+                TableKindOf = TABLE_KIND_TIMELINE
+        End Select
+    Next oPara
 End Function
 
 ' --------------------------------------------------------------------------

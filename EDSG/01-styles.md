@@ -251,6 +251,17 @@ could legitimately change for non-regression reasons — re-diagnose rather
 than assuming drift if `RUN_THE_TESTS(93)` ever reports a different
 nonzero number.
 
+**Update 2026-12-27 (R1224-18): it is one per table ROW.** The six
+Historical Parallels timelines of the back matter became 6-row tables
+(`basParallelsTimeline`), and a prototype on a copy of the docm measured
+exactly 6 `Normal` paragraphs per table: Word's end-of-row mark (the
+signature above: inside the table, `Cells.Count = 0`, ending where the row
+ends) carries `Normal` and cannot be restyled. The two index tables have one
+row each, which is why the count was 2. Expected value now **38** (2 + 6 x 6);
+Test 49 is not affected (`Normal` was in use already). Plan and measurements:
+aeBibleAddin `rvw/Historical Parallels Timeline Plan R1224-18 2026-12-27.md`
+section 8.
+
 ## QA checklist for every approved style
 
 These four properties should default as below for almost every

@@ -19,7 +19,7 @@ ContentsRef: 14
 BibleIndexEyebrow: 1
 BibleIndex: 2
 BibleIndexList: 66
-Normal: 16
+Normal: 42
 Introduction: 6
 TitleOnePage: 4
 AuthorListItem: 42
@@ -41,9 +41,9 @@ PsalmAcrostic: 22
 RWBBackHeading: 1
 RWBBackBody: 19
 AuthorSectionHead: 3
-Footnote Text: 1000
-ParallelText: 12
 ParallelHeader: 24
+ParallelText: 144
+Footnote Text: 1000
 TheHeaders: 139
 TheFooters: 6
-Total paragraphs (all styles): 35074
+Total paragraphs (all styles): 35232

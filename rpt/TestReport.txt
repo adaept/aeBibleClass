@@ -1,6 +1,6 @@
 1234567890123412345678901234123456789012341234567890123412345678901234
 Pass/Fail     Copy ()       Test Num      Result        Expected      Function
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12787508 bytes | saved 2026-12-27 13:49:23
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12743284 bytes | saved 2026-12-27 20:00:53
 PASS              Copy ()       Test = 1      0             0             CountDoubleSpaces
   Rule: Multiple spaces are not allowed in text - CountDoubleSpaces should return 0
 PASS              Copy ()       Test = 2      0             0             CountDoubleSpacesInShapes
@@ -31,7 +31,7 @@ PASS              Copy ()       Test = 14     0             0             CountW
   Rule: No pilcrows colored white (an old hiding-trick anti-pattern that masks empty paragraphs) - CountWhiteParagraphMarks should return 0
 PASS              Copy ()       Test = 15     1             1             CountSectionsWithDifferentFirstPage
   Rule: No section has 'Different First Page' set in PageSetup, except Section 1 - Section 1 intentionally keeps it set as part of the Ctrl-A paste-into-new-Doc recovery mechanism (confirmed by operator 2026-09-14) - CountSectionsWithDifferentFirstPage should return 1
-PASS              Copy ()       Test = 16     33875         33875         CountTotalParagraphs
+PASS              Copy ()       Test = 16     34079         34079         CountTotalParagraphs
   Count of paragraphs in the document - CountTotalParagraphs should return >33000 adjust expected to final release value
 PASS              Copy ()       Test = 17     0             0             CountActiveHyperlinks
   Rule: There should be no active hyperlinks as the current main target is print - CountActiveHyperlinks should return 0
@@ -185,8 +185,8 @@ PASS              Copy ()       Test = 91     0             0             CountS
   Rule: every VerseText paragraph's parsed verse number matches an expected-next-verse counter that starts at 1 per chapter and increments after every verse (content-aware CVM/VM check, catching a stray/missing digit that Tests 82/83/87's presence-only checks cannot - see rvw/Bug_jeremiah_37_10_stray_cvm_marker_2026-10-04.md) - CountSequentialVerseNumberViolations should return 0
 PASS              Copy ()       Test = 92     0             0             CountPlainTextStyleParagraphs
   Rule: no paragraph anywhere carries the unapproved built-in 'Plain Text' style - found 2026-10-06 during the RadiantWordBible scripture-only export investigation (8 occurrences: 2 deliberate tab+CR vertical-space markers, 3 genuinely-bare Chr(13) paragraphs, 3 bare Chr(12) section-break-carrier paragraphs - none of these three kinds should ever carry 'Plain Text'). Correct replacement style is context-dependent, not universal: 'BodyText' where the paragraph is literally part of a section-break mechanic (confirmed via the unaffected Exodus title-to-body boundary precedent); 'BodyTextTopLineCPBB' where it's a spacer immediately before a major heading without itself being a section break (confirmed live on 3 of the 8 occurrences) - CountPlainTextStyleParagraphs should return 0
-PASS              Copy ()       Test = 93     2             2             CountNormalStyleParagraphs
-  Rule: no paragraph anywhere carries the unapproved built-in 'Normal' style, EXCEPT 2 confirmed-structural exceptions - found 2026-10-07 during the RadiantWordBible scripture-only export's Pass 3 (originally 3 occurrences; 1 was a genuine residual, fixed via basFixDocxRoutines.ReplaceNormalWithBodyText; the other 2, at the paragraph Word requires between/after the document's two adjacent Bible Index tables, cannot be restyled away from 'Normal' by any means tried - VBA, Immediate-window repro, or the Word UI directly - see EDSG/01-styles.md 'Known exception, confirmed 2026-10-07'). Expected value is 2, not 0 - re-diagnose rather than assume regression if this Count changes, since it's tied to the current 2-adjacent-tables layout - CountNormalStyleParagraphs should return 2
+PASS              Copy ()       Test = 93     38            38            CountNormalStyleParagraphs
+  Rule: no paragraph anywhere carries the unapproved built-in 'Normal' style, EXCEPT the row-end paragraphs of tables, 38 (the 2 of the two Bible Index tables and 6 for each of the six Historical Parallels timeline tables, R1224-18 2026-12-27) - found 2026-10-07 during the RadiantWordBible scripture-only export's Pass 3 (originally 3 occurrences; 1 was a genuine residual, fixed via basFixDocxRoutines.ReplaceNormalWithBodyText; the other 2, at the paragraph Word requires between/after the document's two adjacent Bible Index tables, cannot be restyled away from 'Normal' by any means tried - VBA, Immediate-window repro, or the Word UI directly - see EDSG/01-styles.md 'Known exception, confirmed 2026-10-07'). Expected value is 38, not 0: every table row has one such Normal row-end paragraph (EDSG/01-styles.md) - re-diagnose rather than assume regression if this Count changes, since it is tied to the tables' rows - CountNormalStyleParagraphs should return 38
 PASS              Copy ()       Test = 94     0             0             AuditVerseMarkerStructureIssueCount
   Rule: the verse-marker structure matches the canonical 66-book data - per book Heading 1/Heading 2 counts, per-chapter Verse marker counts and Chapter Verse marker coverage (was a separate manual step run before release; automated 2026-10-16 so the release gate can read its Result; writes rpt\VerseStructureAudit.txt) - AuditVerseMarkerStructureIssueCount should return 0
 PASS              Copy ()       Test = 95     0             0             CountFontRunsOutsideAllowlist
@@ -217,11 +217,13 @@ PASS              Copy ()       Test = 107    0             0             CountC
   Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0
 PASS              Copy ()       Test = 108    0             0             CountDivineNamePlaceMismatches
   Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0
-The Total Runtime: 1162.55 seconds
-Passed 108 of 108 tests, Failed 0
+PASS              Copy ()       Test = 109    0             0             CountParallelsTimelineMismatches
+  Rule: the six Historical Parallels timelines equal their data file (R1224-18, owner 2026-12-27) - the bookmarks HP_Timeline_1 to HP_Timeline_6 each hold a 6-row table (per history: title and end label, six labels, a baseline row of shaded cells) whose texts equal data/historical-parallels.<tag>.txt beside the docm, whose baseline is black with segment n blue in both histories of timeline n, and no timeline drawing is left - CountParallelsTimelineMismatches should return 0
+The Total Runtime: 1147.38 seconds
+Passed 109 of 109 tests, Failed 0
 Lap logs: 0 problems
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12787508 bytes | saved 2026-12-27 13:49:23
-[2026-12-27 14:09:49] Completed
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12743284 bytes | saved 2026-12-27 20:00:53
+[2026-12-27 20:26:21] Completed
 BibleClass VERSION: 0.2.0
 BibleClass VERSION_DATE: September 17, 2026
 == Word Build Info ==

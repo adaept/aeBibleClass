@@ -314,7 +314,7 @@ End Function
 '      ContentsRef         (1 stop at 378 pt, Right, Dots)
 '      AuthorBookSections  (1 stop at 378 pt, Right, Dots)
 '      BibleIndexList      (1 stop at 172.8 pt, Right, Dots)
-'      ParallelText        (6 stops at 7.2 / 57.6 / 108 / 158.4 / 208.8 / 259.2 pt, Left, Spaces)
+'      ParallelText        (no stops since R1224-18, 2026-12-27: the timelines are tables; it had 6 Left stops 7.2 to 259.2 pt)
 '   AuditOneStyle now also accepts optional Bold / Italic / Color args
 '   (sentinel -2 = skip); descriptive specs for those properties on
 '   bucket-1 entries. Color check enables character-style promotion
@@ -473,13 +473,8 @@ Public Sub RUN_TAXONOMY_STYLES()
         Array(378, wdAlignTabRight, wdTabLeaderDots)
     AuditStyleTabs "BibleIndexList", _
         Array(172.8, wdAlignTabRight, wdTabLeaderDots)
-    AuditStyleTabs "ParallelText", _
-        Array(7.2, wdAlignTabLeft, wdTabLeaderSpaces), _
-        Array(57.6, wdAlignTabLeft, wdTabLeaderSpaces), _
-        Array(108, wdAlignTabLeft, wdTabLeaderSpaces), _
-        Array(158.4, wdAlignTabLeft, wdTabLeaderSpaces), _
-        Array(208.8, wdAlignTabLeft, wdTabLeaderSpaces), _
-        Array(259.2, wdAlignTabLeft, wdTabLeaderSpaces)
+    ' R1224-18 D-5 (owner 2026-12-27): the Historical Parallels timelines are tables, so ParallelText has no tab stops (it had six).
+    AuditStyleTabs "ParallelText"
 
     Print #m_TaxFile, ""
     Print #m_TaxFile, String(72, "=")

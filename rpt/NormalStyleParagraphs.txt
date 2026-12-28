@@ -1,3 +1,39 @@
 page	paragraph_idx	char_codes	prev_style	prev_snippet	next_style	next_snippet
 13	113	13,7	BodyText	 	BodyText	
 13	145	13,7	BodyText	 	BodyText	
+969	33853	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+969	33860	13,7	ParallelText	400 years 	ParallelText	 
+969	33867	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+969	33870	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+969	33877	13,7	ParallelText	400 years 	ParallelText	 
+969	33884	13,7	ParallelText	 	BodyText	
+969	33889	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+969	33896	13,7	ParallelText	400 years 	ParallelText	 
+969	33903	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+969	33906	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+969	33913	13,7	ParallelText	400 years 	ParallelText	 
+969	33920	13,7	ParallelText	 	BodyText	
+969	33925	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+969	33932	13,7	ParallelText	400 years 	ParallelText	 
+969	33939	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+969	33942	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+969	33949	13,7	ParallelText	400 years 	ParallelText	 
+969	33956	13,7	ParallelText	 	BodyText	
+970	33962	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+970	33969	13,7	ParallelText	400 years 	ParallelText	 
+970	33976	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+970	33979	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+970	33986	13,7	ParallelText	400 years 	ParallelText	 
+970	33993	13,7	ParallelText	 	BodyText	
+970	33998	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+970	34005	13,7	ParallelText	400 years 	ParallelText	 
+970	34012	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+970	34015	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+970	34022	13,7	ParallelText	400 years 	ParallelText	 
+970	34029	13,7	ParallelText	 	BodyText	
+970	34034	13,7	ParallelHeader	JESUS 	ParallelText	400 years 
+970	34041	13,7	ParallelText	400 years 	ParallelText	 
+970	34048	13,7	ParallelText	 	ParallelHeader	CHRISTIAN HISTORY U+2192 
+970	34051	13,7	ParallelHeader	TODAY 	ParallelText	392 years 
+970	34058	13,7	ParallelText	400 years 	ParallelText	 
+970	34065	13,7	ParallelText	 	BodyText	
