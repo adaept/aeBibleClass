@@ -21,11 +21,17 @@ Reachability follows IDENTIFIER references between top-level functions (comments
 stripped), so a core passed as an argument to a wrapper (countOoxmlRange(..., countXInParagraphs))
 counts, and a wrapper that is tested or hooked makes its core tested or hooked. The UI walk does
 not enter audit-spike.ts, so taskpane.ts calling wireUpAuditSpike does not make every hook "LIVE".
+Since FU-182 (2026-12-28) a function is a (file, name) node and a name resolves through ITS file
+only: the file's own function, else the function its import names (re-exports, `export *` barrels,
+`ns.member` of a namespace import followed). Before, any same-named identifier in any file (a
+parameter, an object key) linked to every function of that name, which made two ports look more
+wired than they were (Case 109's helper looked LIVE; countContractions looked hooked by its key).
 Clean pass for a re-pin of the baseline tag: 0 NOT PORTED, 0 MENTIONED, 0 PORTED-NOT-WIRED.
 
 Usage: python3 py/js_port_parity.py [--case N] [--js-root PATH]
 """
 import argparse
+import os
 import re
 import sys
 from datetime import datetime
@@ -258,34 +264,163 @@ def split_functions(code):
     return segments
 
 
-def build_graph(source_files):
-    """Returns (edges, defined_in): edges[f] = names of known functions referenced inside f;
-    defined_in[f] = the file that defines f."""
-    segments = {}
-    defined_in = {}
-    for p in source_files:
-        try:
-            code = strip_code(p.read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
-        for name, seg in split_functions(code):
-            segments[name] = segments.get(name, "") + "\n" + seg
-            defined_in.setdefault(name, p)
-    known = set(segments)
-    edges = {name: (set(IDENT_RE.findall(seg)) & known) - {name} for name, seg in segments.items()}
-    return edges, defined_in
+def strip_comments(text):
+    """Source text with block and line comments removed (not the // of a URL); imports kept."""
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.DOTALL)
+    return re.sub(r'(?<!:)//[^\n]*', ' ', text)
 
 
-def file_references(paths, known):
-    """Known function names referenced anywhere in the code of these files."""
-    refs = set()
-    for p in paths:
-        try:
-            code = strip_code(p.read_text(encoding="utf-8", errors="replace"))
-        except OSError:
+class FileScope:
+    """What one source file can name (FU-182, 2026-12-28): its own top-level functions, the names it imports (local name ->
+    (module specifier, exported name)), its namespace imports (alias -> specifier), and what it re-exports."""
+
+    def __init__(self, text):
+        code = strip_comments(text)
+        self.imports = {}
+        self.namespaces = {}
+        self.reexports = {}      # exported name -> (specifier, name in that module)
+        self.star_reexports = []  # specifiers of `export * from`
+        self.default_name = None
+        for match in IMPORT_CLAUSE_RE.finditer(code):
+            self._add_import(match.group(1).strip(), match.group(2))
+        for match in REEXPORT_NAMED_RE.finditer(code):
+            for exported, original in named_bindings(match.group(1)):
+                self.reexports[exported] = (match.group(2), original)
+        self.star_reexports = STAR_REEXPORT_RE.findall(code)
+        for match in LOCAL_EXPORT_RE.finditer(code):  # `export { a, b as c }` without from: a local or an imported name
+            for exported, original in named_bindings(match.group(1)):
+                if original in self.imports:
+                    self.reexports[exported] = self.imports[original]
+        match = DEFAULT_FUNC_RE.search(code)
+        self.default_name = match.group(1) if match else None
+        self.code = strip_code(text)  # kept: file_references reads it instead of the file again
+        self.segments = split_functions(self.code)
+        self.defined = {name for name, _ in self.segments}
+
+    def _add_import(self, clause, spec):
+        if clause.startswith("type "):
+            return
+        ns = re.match(r'\*\s+as\s+(\w+)', clause)
+        if ns:
+            self.namespaces[ns.group(1)] = spec
+            return
+        default = re.match(r'(\w+)\s*(,|$)', clause)
+        if default:
+            self.imports[default.group(1)] = (spec, "default")
+        braces = re.search(r'\{(.*)\}', clause, re.DOTALL)
+        if braces:
+            for local, original in named_bindings(braces.group(1)):
+                self.imports[local] = (spec, original)
+
+
+IMPORT_CLAUSE_RE = re.compile(r'^[ \t]*import\s+(?!\()([^\'";]*?)\s+from\s+[\'"]([^\'"]+)[\'"]', re.MULTILINE | re.DOTALL)
+REEXPORT_NAMED_RE = re.compile(r'^[ \t]*export\s+(?!type\b)\{([^}]*)\}\s*from\s+[\'"]([^\'"]+)[\'"]', re.MULTILINE)
+STAR_REEXPORT_RE = re.compile(r'^[ \t]*export\s+\*\s+from\s+[\'"]([^\'"]+)[\'"]', re.MULTILINE)
+LOCAL_EXPORT_RE = re.compile(r'^[ \t]*export\s+\{([^}]*)\}[ \t]*;?[ \t]*$', re.MULTILINE)
+DEFAULT_FUNC_RE = re.compile(r'^export\s+default\s+(?:async\s+)?function\s+(\w+)', re.MULTILINE)
+
+
+def named_bindings(inner):
+    """`a, b as c, type T` -> [(exported, original)] (or [(local, original)] for an import); type-only names dropped."""
+    out = []
+    for part in inner.split(","):
+        part = part.strip()
+        if not part or part.startswith("type "):
             continue
-        refs |= set(IDENT_RE.findall(code)) & known
-    return refs
+        match = re.match(r'(\w+)(?:\s+as\s+(\w+))?$', part)
+        if match:
+            original, alias = match.group(1), match.group(2) or match.group(1)
+            out.append((alias, original))
+    return out
+
+
+class ModuleGraph:
+    """Functions as (file, name) nodes; a name in a function resolves through ITS file only (FU-182): the file's own function, else
+    the function its import names (following re-exports and `export *` barrels), else a namespace import's `ns.member`. Before
+    FU-182 every same-named identifier anywhere linked to a function of that name, so a parameter called `paragraphText` in a file
+    the pane reaches made an unrelated function `paragraphText` look LIVE (Case 109, 2026-12-27)."""
+
+    def __init__(self, source_files):
+        self.scopes = {}
+        self.by_path = {}
+        for path in source_files:
+            try:
+                self.scopes[path] = FileScope(path.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                continue
+            self.by_path[os.path.normpath(str(path))] = path
+        self.spec_cache = {}
+
+    def resolve_spec(self, from_file, spec):
+        """The source file a relative specifier names (x.ts, x/index.ts; a .js or .ts suffix read as .ts), or None. Paths are
+        normalized as strings: Path.resolve() asks the file system per folder, about 20 s per run on /mnt/c (profiled 2026-12-28)."""
+        if not spec.startswith("."):
+            return None
+        key = (from_file.parent, spec)
+        if key not in self.spec_cache:
+            base = os.path.normpath(os.path.join(str(from_file.parent), spec))
+            stem = base[:-len(".js")] if base.endswith((".js", ".ts")) else base
+            candidates = (stem + ".ts", os.path.join(stem, "index.ts"))
+            found = [self.by_path[candidate] for candidate in candidates if candidate in self.by_path]
+            self.spec_cache[key] = found[0] if found else None
+        return self.spec_cache[key]
+
+    def resolve_export(self, file, name, seen=None):
+        """The node (file, function) that `name` exported by `file` is, through re-exports; None when it is not a function."""
+        seen = seen if seen is not None else set()
+        if file is None or (file, name) in seen or file not in self.scopes:
+            return None
+        seen.add((file, name))
+        scope = self.scopes[file]
+        if name == "default":
+            name = scope.default_name
+            if name is None:
+                return None
+        if name in scope.defined:
+            return (file, name)
+        if name in scope.reexports:
+            spec, original = scope.reexports[name]
+            return self.resolve_export(self.resolve_spec(file, spec), original, seen)
+        for spec in scope.star_reexports:
+            found = self.resolve_export(self.resolve_spec(file, spec), name, seen)
+            if found:
+                return found
+        return None
+
+    def resolve_in(self, file, code):
+        """The function nodes the code of one file names."""
+        scope = self.scopes[file]
+        found = set()
+        for ident in set(IDENT_RE.findall(code)):
+            if ident in scope.defined:
+                found.add((file, ident))
+            elif ident in scope.imports:
+                spec, original = scope.imports[ident]
+                node = self.resolve_export(self.resolve_spec(file, spec), original)
+                if node:
+                    found.add(node)
+        for alias, spec in scope.namespaces.items():
+            for member in re.findall(rf'\b{re.escape(alias)}\s*\.\s*(\w+)', code):
+                node = self.resolve_export(self.resolve_spec(file, spec), member)
+                if node:
+                    found.add(node)
+        return found
+
+    def edges(self):
+        out = {}
+        for file, scope in self.scopes.items():
+            for name, seg in scope.segments:
+                node = (file, name)
+                out[node] = out.get(node, set()) | (self.resolve_in(file, seg) - {node})
+        return out
+
+    def file_references(self, paths):
+        """The function nodes named anywhere in the code of these files."""
+        refs = set()
+        for path in paths:
+            if path in self.scopes:
+                refs |= self.resolve_in(path, self.scopes[path].code)
+        return refs
 
 
 def reach(seeds, edges, blocked=frozenset()):
@@ -311,15 +446,15 @@ def load_js_status(js_root):
     ui_files = [p for p in source_files if p.name == "taskpane.ts"]
     spike_files = [p for p in source_files if p.name == "audit-spike.ts"]
 
-    edges, defined_in = build_graph(source_files)
-    known = set(edges)
-    spike_defined = {name for name, p in defined_in.items() if p.name == "audit-spike.ts"}
+    graph = ModuleGraph(all_ts)
+    edges = graph.edges()
+    spike_defined = {node for node in edges if node[0].name == "audit-spike.ts"}
 
     # UI walk never enters audit-spike.ts (taskpane.ts calls wireUpAuditSpike, which would otherwise
     # make every console hook look "live"); the console and test walks go everywhere.
-    ui_reach = reach(file_references(ui_files, known), edges, blocked=spike_defined)
-    spike_reach = reach(file_references(spike_files, known), edges)
-    tested_reach = reach(file_references(test_files, known), edges)
+    ui_reach = reach(graph.file_references(ui_files), edges, blocked=spike_defined)
+    spike_reach = reach(graph.file_references(spike_files), edges)
+    tested_reach = reach(graph.file_references(test_files), edges)
 
     case_to_funcs = {}  # case_number -> set of (file, func_name)
     for p in source_files:
@@ -349,9 +484,9 @@ def load_js_status(js_root):
         evidence = []
         live = spike = tested = False
         for (file_path, func_name) in funcs:
-            is_live = func_name in ui_reach
-            is_spike = func_name in spike_reach
-            is_tested = func_name in tested_reach
+            is_live = (file_path, func_name) in ui_reach
+            is_spike = (file_path, func_name) in spike_reach
+            is_tested = (file_path, func_name) in tested_reach
             live = live or is_live
             spike = spike or is_spike
             tested = tested or is_tested

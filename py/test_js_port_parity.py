@@ -25,15 +25,52 @@ FILES = {
     "taskpane/src/taskpane.ts": """\
 import { uiFn } from './x'
 import { wireUp } from './audit-spike'
+import { helperUser } from './y'
+import * as ns from './barrel'
+import { renamedOne as local, type T } from './reexp.js'
 export function boot() {
   wireUp()
+  helperUser('a')
+  ns.viaBarrel()
+  local()
   return uiFn()
 }
 """,
     "taskpane/src/audit-spike.ts": """\
 import { wrapSpike, coreHooked } from './x'
+import { sameName } from './w'
 export function wireUp() {
-  return { hook: () => wrapSpike(1), other: () => coreHooked() }
+  return { hook: () => wrapSpike(1), other: () => coreHooked(), third: () => sameName() }
+}
+""",
+    # FU-182: y.ts is reached by the UI and has a PARAMETER named like the Case 907 function of w.ts.
+    "taskpane/src/y.ts": """\
+export function helperUser(sameName: string) {
+  return sameName.length
+}
+""",
+    "taskpane/src/w.ts": """\
+// Case 907 - called only by a console hook; its name is also a parameter in y.ts
+export function sameName() {
+  return 7
+}
+""",
+    "taskpane/src/barrel.ts": """\
+export * from './v'
+""",
+    "taskpane/src/v.ts": """\
+// Case 908 - reached by the UI through a namespace import of an export-star barrel
+export function viaBarrel() {
+  return 8
+}
+""",
+    "taskpane/src/reexp.ts": """\
+export { original as renamedOne } from './z'
+""",
+    "taskpane/src/z.ts": """\
+// Case 909 - reached by the UI through an aliased re-export and an aliased import
+export function original() {
+  return 9
 }
 """,
     "taskpane/src/x.ts": """\
@@ -112,6 +149,16 @@ class WiringTiers(unittest.TestCase):
 
     def test_prose_only_mention_stays_mentioned(self):
         self.assertEqual(self.tier(905), "MENTIONED")
+
+    def test_a_same_named_identifier_in_another_file_is_not_a_call(self):
+        # FU-182: before, the parameter `sameName` in the UI-reached y.ts made w.ts's sameName LIVE
+        self.assertEqual(self.tier(907), "SPIKE-WIRED")
+
+    def test_namespace_import_through_an_export_star_barrel_is_followed(self):
+        self.assertEqual(self.tier(908), "LIVE-WIRED")
+
+    def test_aliased_reexport_and_aliased_import_are_followed(self):
+        self.assertEqual(self.tier(909), "LIVE-WIRED")
 
     def test_strip_code_ignores_comments_imports_and_urls(self):
         code = parity.strip_code(

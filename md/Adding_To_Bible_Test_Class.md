@@ -57,6 +57,9 @@ reachable from `taskpane.ts` (the real UI); `SPIKE-WIRED` = reachable from `audi
 console hooks) but not the UI; `TESTED-ONLY` = tested but with no UI path and no console hook (an orphan: give it a
 hook or record why not in the gap register); `PORTED-NOT-WIRED` = nothing reaches it, not even a test. A baseline
 re-pin needs 0 NOT PORTED, 0 MENTIONED and 0 PORTED-NOT-WIRED; the report prints this as "Clean pass ... YES/NO".
+Since 2026-12-28 (FU-182 in aeBibleAddin) a name in a function counts as a call only when it resolves through that file: its own
+function or one of its imports (re-exports, `export *` barrels and `ns.member` of a namespace import followed); before, any
+same-named identifier anywhere (a parameter, an object key) made a function look reached.
 
 If the function already exists in another module as `Private`, decide whether to:
 - **Copy** the logic into the class as a new `Private Function` returning `Long`
