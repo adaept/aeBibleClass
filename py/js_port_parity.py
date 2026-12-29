@@ -43,12 +43,19 @@ DEFAULT_JS_ROOT = REPO_ROOT.parent / "aeBibleAddin"
 
 SWITCH_NAMES = ["GetTestDescription", "GetPassFail", "RunTest", "OutputTestReport"]
 
+# The comment walk above a function: at most this many lines, and it stops after this many non-comment lines in a row.
+MAX_COMMENT_WALK_LINES = 80
+MAX_NONCOMMENT_GAP = 3
+# An evidence row is (file, function, live, spike, tested): the reach flags follow the two name columns.
+EVIDENCE_NAME_COLUMNS = 2
+STATUSES = ["NOT PORTED", "MENTIONED", "PORTED-NOT-WIRED", "TESTED-ONLY", "SPIKE-WIRED", "LIVE-WIRED"]
+
 HEADER_RE = re.compile(r'^\s*(Public\s+|Private\s+)?(Function|Sub|Property)\s+', re.IGNORECASE)
 CASE_LINE_RE = re.compile(r'^\s*Case\s+(.+?)\s*$', re.IGNORECASE)
-FUNC_DEF_RE = re.compile(r'^(export\s+)?(async\s+)?function\s+(\w+)\s*\(')
+FUNC_DEF_RE = re.compile(r'^(export\s+)?(async\s+)?function\s+(?P<name>\w+)\s*\(')
 
 # Top-level (column 0) function declarations, and the column-0 declarations that end a function body.
-COL0_FUNC_RE = re.compile(r'^(export\s+)?(default\s+)?(async\s+)?function\s+(\w+)\s*[(<]')
+COL0_FUNC_RE = re.compile(r'^(export\s+)?(default\s+)?(async\s+)?function\s+(?P<name>\w+)\s*[(<]')
 COL0_DECL_RE = re.compile(r'^(export\s|async\s|const\s|let\s|var\s|interface\s|type\s|function\s|class\s|enum\s|declare\s)')
 IDENT_RE = re.compile(r'[A-Za-z_]\w*')
 IMPORT_RE = re.compile(r'^[ \t]*import\b.*?\bfrom\s+[\'"][^\'"]*[\'"]', re.MULTILINE | re.DOTALL)
@@ -73,16 +80,16 @@ def fail(msg):
 def extract_vba_block(lines, func_name):
     start = None
     pat = re.compile(rf'^\s*(Public\s+|Private\s+)?(Function|Sub)\s+{re.escape(func_name)}\b', re.IGNORECASE)
-    for i, line in enumerate(lines):
+    for row, line in enumerate(lines):
         if pat.match(line):
-            start = i
+            start = row
             break
     if start is None:
         fail(f"could not find VBA routine {func_name} in {VBA_FILE}")
     end = len(lines)
-    for j in range(start + 1, len(lines)):
-        if HEADER_RE.match(lines[j]):
-            end = j
+    for later in range(start + 1, len(lines)):
+        if HEADER_RE.match(lines[later]):
+            end = later
             break
     return lines[start:end]
 
@@ -90,10 +97,10 @@ def extract_vba_block(lines, func_name):
 def parse_vba_case_numbers(block_lines):
     nums = set()
     for line in block_lines:
-        m = CASE_LINE_RE.match(line)
-        if not m:
+        match = CASE_LINE_RE.match(line)
+        if not match:
             continue
-        spec = m.group(1).strip()
+        spec = match.group(1).strip()
         if spec.lower().startswith("else"):
             continue
         for part in re.split(r'\s*,\s*', spec):
@@ -108,10 +115,10 @@ def parse_vba_case_numbers(block_lines):
 def load_vba_cases():
     text = VBA_FILE.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
-    m = re.search(r'Private\s+Const\s+MaxTests\s*=\s*(\d+)', text)
-    if not m:
+    match = re.search(r'Private\s+Const\s+MaxTests\s*=\s*(\d+)', text)
+    if not match:
         fail("could not find 'Private Const MaxTests = N' in aeBibleClass.cls")
-    max_tests = int(m.group(1))
+    max_tests = int(match.group(1))
 
     switch_cases = {}
     for name in SWITCH_NAMES:
@@ -142,9 +149,9 @@ def expand_prose_numbers(spec):
         tok = tok.strip()
         if not tok:
             continue
-        m = re.match(r'^(\d+)\s*[-\u2013]\s*(\d+)$', tok)
-        if m:
-            nums.update(range(int(m.group(1)), int(m.group(2)) + 1))
+        span = re.match(r'^(\d+)\s*[-\u2013]\s*(\d+)$', tok)
+        if span:
+            nums.update(range(int(span.group(1)), int(span.group(2)) + 1))
         elif tok.isdigit():
             nums.add(int(tok))
     return nums
@@ -152,32 +159,32 @@ def expand_prose_numbers(spec):
 
 def find_case_refs(text):
     found = set()
-    for m in NUM_LIST_RE.finditer(text):
-        found |= expand_prose_numbers(m.group(1))
+    for match in NUM_LIST_RE.finditer(text):
+        found |= expand_prose_numbers(match.group(1))
     return found
 
 
 def iter_ts_files(js_root, pattern="*.ts"):
-    for p in js_root.rglob(pattern):
-        parts = p.parts
+    for path in js_root.rglob(pattern):
+        parts = path.parts
         if "node_modules" in parts or "dist" in parts or ".git" in parts:
             continue
-        yield p
+        yield path
 
 
 def is_comment_or_blank(line):
-    s = line.strip()
+    stripped = line.strip()
     return (
-        s == ""
-        or s.startswith("//")
-        or s.startswith("*")
-        or s.startswith("/**")
-        or s.startswith("/*")
-        or s.endswith("*/")
+        stripped == ""
+        or stripped.startswith("//")
+        or stripped.startswith("*")
+        or stripped.startswith("/**")
+        or stripped.startswith("/*")
+        or stripped.endswith("*/")
     )
 
 
-def extract_function_case_map(path, max_lines=80, max_noncomment_gap=3):
+def extract_function_case_map(path, max_lines=MAX_COMMENT_WALK_LINES, max_noncomment_gap=MAX_NONCOMMENT_GAP):
     """Map function name -> set of Case/Test numbers mentioned in the comment block
     immediately preceding its definition. Walks upward from the function, tolerating
     up to `max_noncomment_gap` consecutive non-comment lines in a row (e.g. a lone
@@ -190,18 +197,18 @@ def extract_function_case_map(path, max_lines=80, max_noncomment_gap=3):
     except OSError:
         return {}
     func_positions = []
-    for i, line in enumerate(lines):
-        m = FUNC_DEF_RE.match(line.strip())
-        if m:
-            func_positions.append((i, m.group(3)))
+    for row, line in enumerate(lines):
+        match = FUNC_DEF_RE.match(line.strip())
+        if match:
+            func_positions.append((row, match.group("name")))
     mapping = {}
-    for idx, (i, func_name) in enumerate(func_positions):
+    for idx, (row, func_name) in enumerate(func_positions):
         prev_end = func_positions[idx - 1][0] + 1 if idx > 0 else 0
         collected = []
         noncomment_streak = 0
-        j = i - 1
-        while j >= prev_end and (i - j) <= max_lines:
-            line = lines[j]
+        above = row - 1
+        while above >= prev_end and (row - above) <= max_lines:
+            line = lines[above]
             if is_comment_or_blank(line):
                 noncomment_streak = 0
             else:
@@ -209,29 +216,12 @@ def extract_function_case_map(path, max_lines=80, max_noncomment_gap=3):
                 if noncomment_streak > max_noncomment_gap:
                     break
             collected.append(line)
-            j -= 1
+            above -= 1
         chunk = "\n".join(reversed(collected))
         nums = find_case_refs(chunk)
         if nums:
             mapping.setdefault(func_name, set()).update(nums)
     return mapping
-
-
-def get_import_line_ranges(lines):
-    ranges = []
-    i = 0
-    while i < len(lines):
-        if re.match(r'^\s*import\s*\{', lines[i]):
-            start = i
-            while i < len(lines) and "from" not in lines[i]:
-                i += 1
-            ranges.append((start, i))
-        i += 1
-    return ranges
-
-
-def is_in_ranges(i, ranges):
-    return any(a <= i <= b for a, b in ranges)
 
 
 def strip_code(text):
@@ -249,18 +239,18 @@ def split_functions(code):
     to the next column-0 declaration. Nested functions stay inside their parent's segment."""
     lines = code.splitlines()
     starts = []
-    for i, line in enumerate(lines):
-        m = COL0_FUNC_RE.match(line)
-        if m:
-            starts.append((i, m.group(4)))
+    for row, line in enumerate(lines):
+        match = COL0_FUNC_RE.match(line)
+        if match:
+            starts.append((row, match.group("name")))
     segments = []
-    for i, name in starts:
+    for row, name in starts:
         end = len(lines)
-        for j in range(i + 1, len(lines)):
-            if COL0_DECL_RE.match(lines[j]):
-                end = j
+        for later in range(row + 1, len(lines)):
+            if COL0_DECL_RE.match(lines[later]):
+                end = later
                 break
-        segments.append((name, "\n".join(lines[i:end])))
+        segments.append((name, "\n".join(lines[row:end])))
     return segments
 
 
@@ -426,85 +416,83 @@ class ModuleGraph:
 def reach(seeds, edges, blocked=frozenset()):
     """Every function reachable from the seed names by following references."""
     seen = set()
-    stack = [s for s in seeds if s not in blocked]
+    stack = [seed for seed in seeds if seed not in blocked]
     while stack:
-        f = stack.pop()
-        if f in seen:
+        node = stack.pop()
+        if node in seen:
             continue
-        seen.add(f)
-        for g in edges.get(f, ()):
-            if g not in seen and g not in blocked:
-                stack.append(g)
+        seen.add(node)
+        for target in edges.get(node, ()):
+            if target not in seen and target not in blocked:
+                stack.append(target)
     return seen
 
 
-def load_js_status(js_root):
-    """Returns case_number -> dict(status, evidence=[(file, func_name, live, spike, tested), ...])."""
-    all_ts = list(iter_ts_files(js_root))
-    source_files = [p for p in all_ts if not p.name.endswith(".test.ts")]
-    test_files = [p for p in all_ts if p.name.endswith(".test.ts")]
-    ui_files = [p for p in source_files if p.name == "taskpane.ts"]
-    spike_files = [p for p in source_files if p.name == "audit-spike.ts"]
-
+def reach_sets(all_ts, source_files):
+    """(ui_reach, spike_reach, tested_reach): the function nodes reached from taskpane.ts, audit-spike.ts and the tests."""
+    test_files = [path for path in all_ts if path.name.endswith(".test.ts")]
+    ui_files = [path for path in source_files if path.name == "taskpane.ts"]
+    spike_files = [path for path in source_files if path.name == "audit-spike.ts"]
     graph = ModuleGraph(all_ts)
     edges = graph.edges()
     spike_defined = {node for node in edges if node[0].name == "audit-spike.ts"}
-
     # UI walk never enters audit-spike.ts (taskpane.ts calls wireUpAuditSpike, which would otherwise
     # make every console hook look "live"); the console and test walks go everywhere.
     ui_reach = reach(graph.file_references(ui_files), edges, blocked=spike_defined)
     spike_reach = reach(graph.file_references(spike_files), edges)
     tested_reach = reach(graph.file_references(test_files), edges)
+    return ui_reach, spike_reach, tested_reach
 
-    case_to_funcs = {}  # case_number -> set of (file, func_name)
-    for p in source_files:
-        fmap = extract_function_case_map(p)
-        for func_name, nums in fmap.items():
-            for n in nums:
-                case_to_funcs.setdefault(n, set()).add((p, func_name))
 
-    # Also catch bare mentions in prose with no associated function (e.g. docstring
-    # notes, out-of-scope callouts) so they still surface as "MENTIONED".
-    bare_mentions = {}  # case_number -> set of files
-    for p in source_files:
+def case_attributions(source_files):
+    """(case_to_funcs, bare_mentions): Case number -> {(file, function)} from the comment above a function, and Case number ->
+    {file} for every mention anywhere (docstring notes, out-of-scope callouts), so a Case with no function still shows MENTIONED."""
+    case_to_funcs = {}
+    bare_mentions = {}
+    for path in source_files:
+        for func_name, nums in extract_function_case_map(path).items():
+            for num in nums:
+                case_to_funcs.setdefault(num, set()).add((path, func_name))
         try:
-            text = p.read_text(encoding="utf-8", errors="replace")
+            text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        for n in find_case_refs(text):
-            bare_mentions.setdefault(n, set()).add(p)
+        for num in find_case_refs(text):
+            bare_mentions.setdefault(num, set()).add(path)
+    return case_to_funcs, bare_mentions
 
+
+def wiring_status(live, spike, tested):
+    """The best reach of a ported Case, as the report names it."""
+    if live:
+        return "LIVE-WIRED"
+    if spike:
+        return "SPIKE-WIRED"
+    return "TESTED-ONLY" if tested else "PORTED-NOT-WIRED"
+
+
+def load_js_status(js_root):
+    """Returns case_number -> dict(status, evidence=[(file, func_name, live, spike, tested), ...])."""
+    all_ts = list(iter_ts_files(js_root))
+    source_files = [path for path in all_ts if not path.name.endswith(".test.ts")]
+    reaches = reach_sets(all_ts, source_files)
+    case_to_funcs, bare_mentions = case_attributions(source_files)
     result = {}
-    all_case_nums = set(case_to_funcs) | set(bare_mentions)
-    for n in all_case_nums:
+    for num in set(case_to_funcs) | set(bare_mentions):
         # Sort before iterating -- Python randomizes str hash seeds per process, so iterating
         # a set of (Path, str) tuples directly would reorder this evidence on every run with no
         # underlying change, turning the tracked report into diff noise.
-        funcs = sorted(case_to_funcs.get(n, set()), key=lambda t: (str(t[0]), t[1]))
-        evidence = []
-        live = spike = tested = False
-        for (file_path, func_name) in funcs:
-            is_live = (file_path, func_name) in ui_reach
-            is_spike = (file_path, func_name) in spike_reach
-            is_tested = (file_path, func_name) in tested_reach
-            live = live or is_live
-            spike = spike or is_spike
-            tested = tested or is_tested
-            evidence.append((str(file_path.relative_to(js_root)), func_name, is_live, is_spike, is_tested))
+        funcs = sorted(case_to_funcs.get(num, set()), key=lambda pair: (str(pair[0]), pair[1]))
+        evidence = [(str(path.relative_to(js_root)), func_name, *((path, func_name) in found for found in reaches))
+                    for path, func_name in funcs]
         if funcs:
-            if live:
-                status = "LIVE-WIRED"
-            elif spike:
-                status = "SPIKE-WIRED"
-            elif tested:
-                status = "TESTED-ONLY"
-            else:
-                status = "PORTED-NOT-WIRED"
+            flags = zip(*(row[EVIDENCE_NAME_COLUMNS:] for row in evidence))  # (live...), (spike...), (tested...)
+            status = wiring_status(*(any(column) for column in flags))
         else:
             status = "MENTIONED"
-            evidence = [(str(f.relative_to(js_root)), "(no associated function found)", False, False, False)
-                        for f in sorted(bare_mentions.get(n, set()), key=str)]
-        result[n] = {"status": status, "evidence": evidence}
+            evidence = [(str(path.relative_to(js_root)), "(no associated function found)", False, False, False)
+                        for path in sorted(bare_mentions.get(num, set()), key=str)]
+        result[num] = {"status": status, "evidence": evidence}
     return result
 
 
@@ -529,48 +517,55 @@ def build_report(args, max_tests, expected, consistency_issues, js_status):
     out("")
 
     cases_to_show = [args.case] if args.case else sorted(expected)
+    counts = case_table(out, cases_to_show, js_status, args.js_root.name)
+    if not args.case:
+        summary(out, cases_to_show, js_status, counts)
+    return "\n".join(lines) + "\n"
 
-    counts = {"NOT PORTED": 0, "MENTIONED": 0, "PORTED-NOT-WIRED": 0, "TESTED-ONLY": 0, "SPIKE-WIRED": 0, "LIVE-WIRED": 0}
+
+def case_table(out, cases_to_show, js_status, js_root_name):
+    """One row (or one row per evidence line) per Case; returns the count of each status."""
+    counts = dict.fromkeys(STATUSES, 0)
     header = f"{'Case':>4}  {'Status':<17}  Evidence"
     out(header)
     out("-" * len(header))
-    for n in cases_to_show:
-        info = js_status.get(n)
+    for num in cases_to_show:
+        info = js_status.get(num)
         status = info["status"] if info else "NOT PORTED"
         counts[status] += 1
         evidence = info["evidence"] if info else []
         if not evidence:
-            out(f"{n:>4}  {status:<17}  (no mention found anywhere in {args.js_root.name})")
-        else:
-            first = True
-            for (fpath, fname, is_live, is_spike, is_tested) in evidence:
-                tags = [t for t, on in (("LIVE", is_live), ("SPIKE", is_spike), ("TESTED", is_tested)) if on]
-                tag = "+".join(tags) if tags else "-"
-                prefix = f"{n:>4}  {status:<17}" if first else f"{'':>4}  {'':<17}"
-                out(f"{prefix}  {fpath} :: {fname} [{tag}]")
-                first = False
+            out(f"{num:>4}  {status:<17}  (no mention found anywhere in {js_root_name})")
+        for row, (fpath, fname, is_live, is_spike, is_tested) in enumerate(evidence):
+            tags = [tag for tag, on in (("LIVE", is_live), ("SPIKE", is_spike), ("TESTED", is_tested)) if on]
+            tag = "+".join(tags) if tags else "-"
+            prefix = f"{num:>4}  {status:<17}" if row == 0 else f"{'':>4}  {'':<17}"
+            out(f"{prefix}  {fpath} :: {fname} [{tag}]")
+    return counts
 
-    if not args.case:
-        out("")
-        out("Summary:")
-        for status in ["NOT PORTED", "MENTIONED", "PORTED-NOT-WIRED", "TESTED-ONLY", "SPIKE-WIRED", "LIVE-WIRED"]:
-            out(f"  {status:<17} {counts[status]}")
-        not_ported = [n for n in cases_to_show if (js_status.get(n) or {}).get("status", "NOT PORTED") in ("NOT PORTED", "MENTIONED")]
-        not_wired = [n for n in cases_to_show if (js_status.get(n) or {}).get("status") == "PORTED-NOT-WIRED"]
-        orphans = [n for n in cases_to_show if (js_status.get(n) or {}).get("status") == "TESTED-ONLY"]
-        out("")
-        out(f"Candidates still needing JS-port work (NOT PORTED or MENTIONED-only): {not_ported}")
-        out(f"Ported but not wired anywhere (PORTED-NOT-WIRED): {not_wired}")
-        out(f"Orphans (TESTED-ONLY: tested, but no UI path and no console hook): {orphans}")
-        clean = not not_ported and not not_wired
-        out(f"Clean pass for a baseline re-pin (0 NOT PORTED, 0 MENTIONED, 0 PORTED-NOT-WIRED): {'YES' if clean else 'NO'}")
-        out("")
-        out("Evidence is a best-effort heuristic (comment-proximity attribution plus identifier")
-        out("reachability) -- trust NOT PORTED as unambiguous (nothing was found at all); spot-check")
-        out("LIVE/SPIKE/TESTED tags and function-name attributions before relying on them,")
-        out("especially for older Cases where multiple functions sit close together in the source.")
 
-    return "\n".join(lines) + "\n"
+def summary(out, cases_to_show, js_status, counts):
+    """The counts, the Case lists still needing work, and the re-pin verdict."""
+    def status_of(num):
+        return (js_status.get(num) or {}).get("status", "NOT PORTED")
+    out("")
+    out("Summary:")
+    for status in STATUSES:
+        out(f"  {status:<17} {counts[status]}")
+    not_ported = [num for num in cases_to_show if status_of(num) in ("NOT PORTED", "MENTIONED")]
+    not_wired = [num for num in cases_to_show if status_of(num) == "PORTED-NOT-WIRED"]
+    orphans = [num for num in cases_to_show if status_of(num) == "TESTED-ONLY"]
+    out("")
+    out(f"Candidates still needing JS-port work (NOT PORTED or MENTIONED-only): {not_ported}")
+    out(f"Ported but not wired anywhere (PORTED-NOT-WIRED): {not_wired}")
+    out(f"Orphans (TESTED-ONLY: tested, but no UI path and no console hook): {orphans}")
+    clean = not not_ported and not not_wired
+    out(f"Clean pass for a baseline re-pin (0 NOT PORTED, 0 MENTIONED, 0 PORTED-NOT-WIRED): {'YES' if clean else 'NO'}")
+    out("")
+    out("Evidence is a best-effort heuristic (comment-proximity attribution plus identifier")
+    out("reachability) -- trust NOT PORTED as unambiguous (nothing was found at all); spot-check")
+    out("LIVE/SPIKE/TESTED tags and function-name attributions before relying on them,")
+    out("especially for older Cases where multiple functions sit close together in the source.")
 
 
 def main():

@@ -89,11 +89,6 @@
     "inject_ribbon.py": {
       "length": 1
     },
-    "js_port_parity.py": {
-      "length": 2,
-      "names": 42,
-      "numbers": 4
-    },
     "normalize_vba.py": {
       "columns": 8,
       "names": 8,
