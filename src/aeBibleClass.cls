@@ -71,19 +71,16 @@ Private UnicodeLabelU As String        ' The UnicodeString label in U+ form
 Private OneVersePerPara As Boolean     ' Main branch has this set True and v59 or other branch set False
 Private m_ReportBuf As String          ' Accumulates TestReport lines; flushed once at end of run
 Private m_lapRunStart As Double        ' Timer at the start of the run (LogTestLap)
-Private m_lastFuncError As Boolean     ' Set True in any Count function PROC_ERR; checked in GetPassFail
 Private m_softHyphenSplit As String    ' RT-146a: main and footnote counts of Test 102, shown in its FAIL hint
 Private Const EM_DASH_CODE As Long = &H2014          ' Test 103
 Private Const NO_BREAK_SPACE_CODE As Long = 160      ' Test 103
 Private Const C1_FIRST_CODE As Long = &H80             ' Test 104: the C1 control characters U+0080 ...
 Private Const C1_LAST_CODE As Long = &H9F              ' ... to U+009F
 Private Const REPLACEMENT_CHARACTER_CODE As Long = &HFFFD  ' Test 104
-Private m_lastHint As String           ' Set by Count functions on first violation; cleared in GetPassFail
 Private m_verseScanDone As Boolean     ' True after EnsureVerseMarkerCounts has walked the Doc this run
 Private m_verseMarkerCount As Long     ' Count of "Verse marker"-styled runs found in VerseText paragraphs
 Private m_chapterVerseMarkerCount As Long  ' Count of "Chapter Verse marker"-styled runs found in VerseText paragraphs
 Private m_HintArray(1 To MaxTests) As String  ' Per-test first-hit hint; printed in RunTest on FAIL
-Private m_lastErrorText As String              ' the last function error (procedure, Err number and text), set by NoteFunctionError
 Private m_ErrorArray(1 To MaxTests) As String  ' per test: its function error, listed after the summary line (owner bug 2026-12-27)
 
 ' The test list (R1217-19 MP-2, owner decisions MPD-1 and MPD-3, 2026-12-31): data/tests.tsv and data/tests.<tag>.txt beside the
@@ -237,10 +234,10 @@ Private Function SuiteMayStart(ByVal bFullSuite As Boolean) As Boolean
     End If
     If Not CheckApprovedStylesReady Then
         Debug.Print "HALT - full suite skipped: approved-style Priority/UnhideWhenUsed drift detected (would fail Tests 77/78):"
-        Debug.Print "  " & m_lastHint
+        Debug.Print "  " & TestHint
         Debug.Print "Approved-style Priority/UnhideWhenUsed drift detected - " & _
                "this would fail Tests 77/78." & vbCrLf & vbCrLf & _
-               m_lastHint & vbCrLf & vbCrLf & _
+               TestHint & vbCrLf & vbCrLf & _
                "(Full suite skipped)"; " ["; "HALT - full suite skipped"; "]"
         Exit Function
     End If
@@ -296,7 +293,7 @@ Private Sub InitializeGlobalResultArrayToMinusOne()
         GetPassFailArray(k) = "x1x1x1x1"  ' Possible values are "PASS    ", "FAIL!!!!", "SKIP!!!!"
     Next k
     m_ReportBuf = ""
-    m_lastHint = ""
+    TestHint = ""
     Dim h As Long
     For h = 1 To MaxTests: m_HintArray(h) = "": Next h
     ' Optional: Print to Immediate window to confirm
@@ -817,13 +814,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-' Owner bug 2026-12-27: called in every PROC_ERR instead of setting m_lastFuncError alone, so the error is kept for the report (the
-' Immediate window loses it past about 200 lines). No On Error here: Err still holds the error of the caller.
-Private Sub NoteFunctionError(ByVal procName As String)
-    m_lastFuncError = True
-    m_lastErrorText = procName & ": Err " & Err.Number & " " & Err.Description
-End Sub
-
 ' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
 ' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
 Private Function AnsiSafe(ByVal sText As String) As String
@@ -1043,20 +1033,18 @@ Private Function GetPassFail(TestNum As Long) As Boolean
         Exit Function
     End If
 
-    m_lastFuncError = False     ' reset before calling any Count function
-    m_lastErrorText = ""
+    ClearTestState              ' no hint and no function error before calling any Count function (basTestState)
     m_ErrorArray(TestNum) = ""
-    m_lastHint = ""             ' reset hint before calling any Count function
 
     RunTestFunction TestNum
 
     ' If any Count function errored, override Result with sentinel so test shows FAIL
-    If m_lastFuncError Then
+    If FunctionErrorRaised Then
         ResultArray(TestNum) = -1
-        m_ErrorArray(TestNum) = m_lastErrorText
-        m_HintArray(TestNum) = "function error: " & m_lastErrorText
-        If Len(m_lastHint) > 0 Then m_HintArray(TestNum) = m_HintArray(TestNum) & " | " & m_lastHint
-        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error: " & m_lastErrorText & ")"
+        m_ErrorArray(TestNum) = LastFunctionError
+        m_HintArray(TestNum) = "function error: " & LastFunctionError
+        If Len(TestHint) > 0 Then m_HintArray(TestNum) = m_HintArray(TestNum) & " | " & TestHint
+        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error: " & LastFunctionError & ")"
     End If
 
     If ResultArray(TestNum) = oneBasedExpectedArray(TestNum) Then
@@ -1084,7 +1072,7 @@ Private Sub RunTestFunction(ByVal TestNum As Long)
     End If
     If Not TestApplies(TestNum) Then Exit Sub
     DispatchTest TestNum
-    m_HintArray(TestNum) = m_lastHint
+    m_HintArray(TestNum) = TestHint
     sHint = TestText(TestNum & HINT_SUFFIX)
     If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, m_softHyphenSplit)
 End Sub
@@ -1105,7 +1093,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 9: ResultArray(TestNum) = CountPeriodSpaceLeftParenthesis
     Case 10: ResultArray(TestNum) = CountNonBreakingSpaces
     Case 11: ResultArray(TestNum) = CountFindNumberDashNumber
-    Case 12: ResultArray(TestNum) = CountNumberDashNumberInFootnotes
+    Case 12: ResultArray(TestNum) = basTestsNotes.CountNumberDashNumberInFootnotes
     Case 13: ResultArray(TestNum) = CountEmptyParasWithNoThemeColor
     Case 14: ResultArray(TestNum) = CountWhiteParagraphMarks
     Case 15: ResultArray(TestNum) = CountSectionsWithDifferentFirstPage
@@ -1113,12 +1101,12 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 17: ResultArray(TestNum) = CountActiveHyperlinks
     Case 18: ResultArray(TestNum) = CountHeading1
     Case 19: ResultArray(TestNum) = CountEmptyParasAfterH2
-    Case 20: ResultArray(TestNum) = CountFootnotesFollowedByDigit
-    Case 21: ResultArray(TestNum) = CountNotSpacesAfterFootnoteReferences
+    Case 20: ResultArray(TestNum) = basTestsNotes.CountFootnotesFollowedByDigit
+    Case 21: ResultArray(TestNum) = basTestsNotes.CountNotSpacesAfterFootnoteReferences
     Case 22: ResultArray(TestNum) = CountWhitespacePaddedEmptyParagraphs
     Case 23: ResultArray(TestNum) = CountDeleteEmptyParagraphsBeforeHeading2
-    Case 24: ResultArray(TestNum) = CountFootnoteReferences
-    Case 25: ResultArray(TestNum) = CountFootnoteReferenceColors
+    Case 24: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferences
+    Case 25: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferenceColors
     Case 26: ResultArray(TestNum) = CheckAllHeaders("Empty")
     Case 27: ResultArray(TestNum) = CheckAllHeaders("NotEmpty")
     Case 28: ResultArray(TestNum) = CountTabFollowedByParagraphMarkInHeaders
@@ -1135,7 +1123,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 39: ResultArray(TestNum) = CountParagraphMarks_ArialBlack
     Case 40: ResultArray(TestNum) = CountParagraphMarks_ArialBlackDarkRed
     Case 41: ResultArray(TestNum) = Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
-    Case 42: ResultArray(TestNum) = CountBoldFootnotesWordLevel
+    Case 42: ResultArray(TestNum) = basTestsNotes.CountBoldFootnotesWordLevel
     Case 43: ResultArray(TestNum) = CountParagraphMarksWithDarkRedFormatting
     Case 44: ResultArray(TestNum) = AuditNonPaletteStyleColors
     Case 45: ResultArray(TestNum) = CountUnapprovedVisibleStyles
@@ -1365,7 +1353,7 @@ Private Sub PrintTestResult(ByVal num As Long)
     End If
     ' Unified First-hit emission on FAIL. Standard across all slots.
     ' Always emit on FAIL; placeholder text where the test function has
-    ' not populated m_lastHint flags the gap as a future enrichment TODO
+    ' not populated TestHint flags the gap as a future enrichment TODO
     ' rather than hiding it.
     If GetPassFailArray(num) = "FAIL!!!!" Then
         If m_HintArray(num) <> "" Then
@@ -1412,7 +1400,7 @@ Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As 
 
     ' Unified First-hit emission on FAIL. Standard across all slots.
     ' Always emit on FAIL; placeholder text where the test function has
-    ' not populated m_lastHint flags the gap as a future enrichment TODO
+    ' not populated TestHint flags the gap as a future enrichment TODO
     ' rather than hiding it.
     If GetPassFailArray(num) = "FAIL!!!!" Then
         If m_HintArray(num) <> "" Then
@@ -1536,8 +1524,8 @@ Private Function CountStyleParagraphsNotAligned( _
         If oPara.Style.NameLocal = StyleName Then
             If oPara.Alignment <> wantAlignment Then
                 Count = Count + 1
-                If m_lastHint = "" Then
-                    m_lastHint = "Page " & oPara.Range.Information(wdActiveEndAdjustedPageNumber) _
+                If TestHint = "" Then
+                    TestHint = "Page " & oPara.Range.Information(wdActiveEndAdjustedPageNumber) _
                         & ": " & Left(oPara.Range.Text, 60)
                 End If
             End If
@@ -1637,8 +1625,8 @@ Private Function CountInStory(rng As Word.Range, contraction As String) As Long
         rng.Collapse wdCollapseEnd
     Loop
 
-    If Not firstHitRng Is Nothing And m_lastHint = "" Then
-        m_lastHint = "page " & firstHitRng.Information(wdActiveEndAdjustedPageNumber) & _
+    If Not firstHitRng Is Nothing And TestHint = "" Then
+        TestHint = "page " & firstHitRng.Information(wdActiveEndAdjustedPageNumber) & _
             ": " & Left(firstHitRng.Text, 60)
     End If
 
@@ -1925,7 +1913,7 @@ Private Function CountAuditStyles_ToFile() As Long
     'Debug.Print "Style usage written to:" & vbCrLf & outputPath
     'MsgBox "Style usage written to:" & vbCrLf & outputPath, vbInformation, "Audit Complete"
     'Debug.Print "keyCount = " & keyCount
-    If m_lastHint = "" Then m_lastHint = keyCount & " styles - see rpt\Style Usage Distribution.txt"
+    If TestHint = "" Then TestHint = keyCount & " styles - see rpt\Style Usage Distribution.txt"
     CountAuditStyles_ToFile = keyCount
 
 PROC_EXIT:
@@ -1986,7 +1974,7 @@ Private Function CountAuditCharacterStyles_ToFile() As Long
             Else
                 line = s.NameLocal & ": ABSENT"
                 absent = absent + 1
-                If m_lastHint = "" Then m_lastHint = "first absent: " & s.NameLocal
+                If TestHint = "" Then TestHint = "first absent: " & s.NameLocal
             End If
         End With
         outFile.WriteLine line
@@ -1997,7 +1985,7 @@ Private Function CountAuditCharacterStyles_ToFile() As Long
     Set outFile = Nothing
     Set fso = Nothing
 
-    If m_lastHint = "" Then m_lastHint = absent & " absent - see rpt\Character Style Usage.txt"
+    If TestHint = "" Then TestHint = absent & " absent - see rpt\Character Style Usage.txt"
     CountAuditCharacterStyles_ToFile = absent
 
 PROC_EXIT:
@@ -2047,7 +2035,7 @@ End Sub
 Private Function CountVerseMarker() As Long
     On Error GoTo PROC_ERR
     EnsureVerseMarkerCounts
-    If m_lastHint = "" Then m_lastHint = m_verseMarkerCount & " Verse marker runs in document"
+    If TestHint = "" Then TestHint = m_verseMarkerCount & " Verse marker runs in document"
     CountVerseMarker = m_verseMarkerCount
     Exit Function
 PROC_ERR:
@@ -2066,7 +2054,7 @@ End Function
 Private Function CountChapterVerseMarker() As Long
     On Error GoTo PROC_ERR
     EnsureVerseMarkerCounts
-    If m_lastHint = "" Then m_lastHint = m_chapterVerseMarkerCount & " Chapter Verse marker runs in document"
+    If TestHint = "" Then TestHint = m_chapterVerseMarkerCount & " Chapter Verse marker runs in document"
     CountChapterVerseMarker = m_chapterVerseMarkerCount
     Exit Function
 PROC_ERR:
@@ -2091,7 +2079,7 @@ Private Function CountMarkerStyleOutsideVerseText() As Long
     On Error GoTo PROC_ERR
     Dim hitCount As Long
     basVerseStructureAudit.FindMarkerStyleOutsideVerseText hitCount, True
-    If m_lastHint = "" Then m_lastHint = hitCount & _
+    If TestHint = "" Then TestHint = hitCount & _
         " marker-styled run(s) found outside VerseText paragraphs - see rpt\MarkerStyleOutsideVerseText.txt"
     CountMarkerStyleOutsideVerseText = hitCount
     Exit Function
@@ -2118,7 +2106,7 @@ Private Function CountHeaderFooterStyleViolations() As Long
     On Error GoTo PROC_ERR
     Dim hP As Long, hV As Long, fP As Long, fV As Long
     GetHeaderFooterStyleTotals hP, hV, fP, fV
-    If m_lastHint = "" Then m_lastHint = _
+    If TestHint = "" Then TestHint = _
         "header viol=" & hV & " footer viol=" & fV & _
         " - see rpt\HeaderFooterStyleAudit.txt"
     CountHeaderFooterStyleViolations = hV + fV
@@ -2212,8 +2200,8 @@ Private Function CountTabOnlyParagraphs(areaType As String) As Long
 
                 If paraText = vbTab Then
                     Count = Count + 1
-                    If m_lastHint = "" Then _
-                        m_lastHint = areaType & " Section " & sec.index
+                    If TestHint = "" Then _
+                        TestHint = areaType & " Section " & sec.index
                 End If
             Next para
         End If
@@ -2688,7 +2676,7 @@ End Function
 ' Returns Long Count of property violations (so two failures on the
 ' same style Count as 2). Expected = 0. On violations > 0, prints the
 ' offending style + property list to Immediate; silent when 0.
-' First violation populates m_lastHint for FAIL-report visibility.
+' First violation populates TestHint for FAIL-report visibility.
 '=========================================================================
 Private Function CountApprovedStylesWithListParagraphRisk() As Long
     On Error GoTo PROC_ERR
@@ -2736,14 +2724,14 @@ Private Function CountApprovedStylesWithListParagraphRisk() As Long
                 If Len(baseStr) > 0 Then
                     violations = violations + 1
                     violationList = violationList & "  - " & s.NameLocal & " : BaseStyle='" & baseStr & "'" & vbCrLf
-                    If m_lastHint = "" Then _
-                        m_lastHint = s.NameLocal & " : BaseStyle='" & baseStr & "'"
+                    If TestHint = "" Then _
+                        TestHint = s.NameLocal & " : BaseStyle='" & baseStr & "'"
                 End If
                 If linkedStyles.Exists(s.NameLocal) Then
                     violations = violations + 1
                     violationList = violationList & "  - " & s.NameLocal & " : linked from a ListTemplate level" & vbCrLf
-                    If m_lastHint = "" Then _
-                        m_lastHint = s.NameLocal & " : linked from a ListTemplate level"
+                    If TestHint = "" Then _
+                        TestHint = s.NameLocal & " : linked from a ListTemplate level"
                 End If
             End If
         End If
@@ -2785,7 +2773,7 @@ End Function
 '
 ' Returns Long Count of violations. Expected = 0. On violations > 0,
 ' prints the offending style names to Immediate; silent when 0.
-' First violation populates m_lastHint.
+' First violation populates TestHint.
 '=========================================================================
 Private Function CountApprovedStylesWithAutoUpdateOn() As Long
     On Error GoTo PROC_ERR
@@ -2806,8 +2794,8 @@ Private Function CountApprovedStylesWithAutoUpdateOn() As Long
                 If s.AutomaticallyUpdate Then
                     violations = violations + 1
                     violationList = violationList & "  - " & s.NameLocal & vbCrLf
-                    If m_lastHint = "" Then _
-                        m_lastHint = s.NameLocal & " : AutomaticallyUpdate=True"
+                    If TestHint = "" Then _
+                        TestHint = s.NameLocal & " : AutomaticallyUpdate=True"
                 End If
             End If
         End If
@@ -2850,7 +2838,7 @@ End Function
 '
 ' Returns Long Count of violations. Expected = 0. On violations > 0,
 ' prints the offending style names to Immediate; silent when 0.
-' First violation populates m_lastHint.
+' First violation populates TestHint.
 '=========================================================================
 Private Function CountApprovedStylesWithUnhideWhenUsedOn() As Long
     On Error GoTo PROC_ERR
@@ -2873,8 +2861,8 @@ Private Function CountApprovedStylesWithUnhideWhenUsedOn() As Long
             If s.UnhideWhenUsed Then
                 violations = violations + 1
                 violationList = violationList & "  - " & s.NameLocal & vbCrLf
-                If m_lastHint = "" Then _
-                    m_lastHint = s.NameLocal & " : UnhideWhenUsed=True - run WordEditingConfig, save, re-run"
+                If TestHint = "" Then _
+                    TestHint = s.NameLocal & " : UnhideWhenUsed=True - run WordEditingConfig, save, re-run"
             End If
         End If
     Next i
@@ -2915,7 +2903,7 @@ End Function
 '
 ' Returns Long Count of violations. Expected = 0. On violations > 0,
 ' prints the offending style + actual/expected priority to Immediate.
-' First violation populates m_lastHint.
+' First violation populates TestHint.
 '=========================================================================
 Private Function CountApprovedStylesWithWrongPriority() As Long
     On Error GoTo PROC_ERR
@@ -2942,8 +2930,8 @@ Private Function CountApprovedStylesWithWrongPriority() As Long
                 violationList = violationList & "  - " & s.NameLocal & _
                     " : expected Priority=" & expectedPriority & _
                     " got " & s.Priority & vbCrLf
-                If m_lastHint = "" Then _
-                    m_lastHint = s.NameLocal & " : Priority " & s.Priority & " (expected " & expectedPriority & ") - run WordEditingConfig, save, re-run"
+                If TestHint = "" Then _
+                    TestHint = s.NameLocal & " : Priority " & s.Priority & " (expected " & expectedPriority & ") - run WordEditingConfig, save, re-run"
             End If
         End If
     Next i
@@ -2996,45 +2984,6 @@ End Function
 ' class only so it can be dispatched like every other numbered test.
 Private Function AuditColorConstants() As Long
     AuditColorConstants = basBiblePalette.AuditColorConstants()
-End Function
-
-Private Function CountBoldFootnotesWordLevel()
-    On Error GoTo PROC_ERR
-
-    Dim ft As footnote
-    Dim aword As Word.Range
-    Dim boldCount As Long
-    Dim hasBold As Boolean
-
-    For Each ft In ActiveDocument.Footnotes
-        hasBold = False
-
-        If ft.Range.Style = "Footnote Text" Then
-            For Each aword In ft.Range.words
-                If aword.Font.Bold = True Then
-                    boldCount = boldCount + 1
-                    hasBold = True
-                    Exit For
-                End If
-            Next aword
-        End If
-    Next ft
-
-    If boldCount > 0 Then
-        Debug.Print boldCount & " footnotes contain bold words in 'Footnote Text' style."
-        Stop
-    Else
-        'MsgBox "No bold words found in 'Footnote Text' footnotes.", vbInformation
-        CountBoldFootnotesWordLevel = 0
-    End If
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountBoldFootnotesWordLevel | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountBoldFootnotesWordLevel"
-    Resume PROC_EXIT
 End Function
 
 Private Function Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed()
@@ -3320,7 +3269,7 @@ Private Function CountEmptyParagraphs() As Long
     Next para
     oStream.Close
 
-    m_lastHint = Count & " empty paragraphs - see rpt\EmptyParagraphs.txt"
+    TestHint = Count & " empty paragraphs - see rpt\EmptyParagraphs.txt"
     CountEmptyParagraphs = Count
 
 PROC_EXIT:
@@ -3376,8 +3325,8 @@ Private Function CountBareEmptyParagraphs() As Long
                                                        para.Range.End + 1).Text)
                     If nxCode <> 12 And nxCode <> 14 Then
                         Count = Count + 1
-                        If m_lastHint = "" Then
-                            m_lastHint = "page " & _
+                        If TestHint = "" Then
+                            TestHint = "page " & _
                                 para.Range.Information(wdActiveEndPageNumber) & _
                                 " : paragraph #" & idx
                         End If
@@ -3385,8 +3334,8 @@ Private Function CountBareEmptyParagraphs() As Long
                 Else
                     ' At end-of-document, no following char to inspect.
                     Count = Count + 1
-                    If m_lastHint = "" Then
-                        m_lastHint = "page " & _
+                    If TestHint = "" Then
+                        TestHint = "page " & _
                             para.Range.Information(wdActiveEndPageNumber) & _
                             " : paragraph #" & idx & " (EOD)"
                     End If
@@ -3555,7 +3504,7 @@ Private Function CountPlainTextStyleParagraphs() As Long
     Next para
     oStream.Close
 
-    m_lastHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
+    TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
                  """ - first occurrence now selected in Word; see also " & _
                  "rpt\PlainTextStyleParagraphs.txt"
     CountPlainTextStyleParagraphs = Count
@@ -3687,7 +3636,7 @@ Private Function CountNormalStyleParagraphs() As Long
     Next para
     oStream.Close
 
-    m_lastHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
+    TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
                  """ - first occurrence now selected in Word. Run " & _
                  "ReplaceNormalWithBodyText (basFixDocxRoutines.bas) to fix, then re-run " & _
                  "RUN_THE_TESTS(93); see also rpt\NormalStyleParagraphs.txt"
@@ -3762,8 +3711,8 @@ Private Function CountManualLineBreaksAndWithSpace(Optional space As Variant) As
             currentChar = Mid$(content, i, 1)
             If Asc(currentChar) = 11 Then ' Chr(11) = manual line break
                 totalBreaks = totalBreaks + 1
-                If m_lastHint = "" Then _
-                    m_lastHint = "Footnote " & fnIdx & ": " & Left(content, 50)
+                If TestHint = "" Then _
+                    TestHint = "Footnote " & fnIdx & ": " & Left(content, 50)
                 If i > 1 Then
                     prevChar = Mid$(content, i - 1, 1)
                     If prevChar = " " Then
@@ -3835,7 +3784,7 @@ Private Function CountLinefeed(Optional space As Variant) As Long
         Do While .Execute
             Count = Count + 1
             If IsMissing(space) Then
-                If m_lastHint = "" Then m_lastHint = "First match: " & Left(rng.Text, 60)
+                If TestHint = "" Then TestHint = "First match: " & Left(rng.Text, 60)
             End If
             ' Keep Word responsive every 50
             If Count Mod 500 = 0 Then DoEvents
@@ -3860,7 +3809,7 @@ Private Function CountLinefeed(Optional space As Variant) As Long
                 If scanRng.Start > 0 Then
                     prevChar = Doc.Range(scanRng.Start - 1, scanRng.Start).Text
                     If prevChar <> " " Then
-                        m_lastHint = "page " & scanRng.Information(wdActiveEndPageNumber) & _
+                        TestHint = "page " & scanRng.Information(wdActiveEndPageNumber) & _
                                      " : prev=" & Chr(34) & prevChar & Chr(34) & _
                                      " ctx=" & Left(Doc.Range(scanRng.Start - 20, _
                                          IIf(scanRng.End + 20 > Doc.Content.End, _
@@ -3954,8 +3903,8 @@ Private Function CountHeaderStyleUsage() As Long
             For Each para In hdr.Range.Paragraphs
                 If para.Style.NameLocal <> "TheHeaders" Then
                     Count = Count + 1
-                    If m_lastHint = "" Then _
-                        m_lastHint = "Section " & sec.index & ": style='" & para.Style.NameLocal & "'"
+                    If TestHint = "" Then _
+                        TestHint = "Section " & sec.index & ": style='" & para.Style.NameLocal & "'"
                 End If
             Next para
         End If
@@ -4018,7 +3967,7 @@ Private Function CountParagraphsWithoutTabInHeaders() As Long
     ' not a single anomalous instance. Report the totals instead, so a
     ' shortfall is traceable to Doc.Sections.Count (sections added/removed -
     ' see Test 27) rather than requiring a hunt through individual headers.
-    m_lastHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
+    TestHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
         ", no-tab matches = " & totalCount & _
         " - if this is below the expected baseline, check whether Test 27's " & _
         "section-Count drift accounts for the shortfall"
@@ -4083,7 +4032,7 @@ Private Function CountTabFollowedByParagraphMarkInHeaders() As Long
     ' instance. Report the totals instead, so a shortfall is traceable to
     ' Doc.Sections.Count (sections added/removed - see Test 27) rather than
     ' requiring a hunt through individual header paragraphs.
-    m_lastHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
+    TestHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
         ", tab+CR matches = " & totalCount & _
         " - if this is below the expected baseline, check whether Test 27's " & _
         "section-Count drift accounts for the shortfall"
@@ -4152,8 +4101,8 @@ Private Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
             ' running: an empty header is the diagnostic fact for both the
             ' "Empty" test (its own violation) and the "NotEmpty" test (the
             ' drift explanation - a section expected to be populated is not).
-            If m_lastHint = "" Then _
-                m_lastHint = "First empty header: Section " & sectionIndex & _
+            If TestHint = "" Then _
+                TestHint = "First empty header: Section " & sectionIndex & _
                     " (page " & headerRange.Information(wdActiveEndAdjustedPageNumber) & ")"
         Else
             notEmptyCount = notEmptyCount + 1
@@ -4168,8 +4117,8 @@ Private Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
     ' baseline - report the raw totals so a shortfall is traceable to a
     ' changed section Count (sections added/removed) rather than emptied
     ' headers, which the per-section loop above already ruled out.
-    If m_lastHint = "" Then _
-        m_lastHint = "No empty headers found - Doc.Sections.Count = " & totalHeaders & _
+    If TestHint = "" Then _
+        TestHint = "No empty headers found - Doc.Sections.Count = " & totalHeaders & _
             " (" & notEmptyCount & " non-empty, " & emptyCount & " empty) - " & _
             "if this is below the expected baseline, the drift is from a changed section Count, not newly-empty headers"
 
@@ -4190,85 +4139,6 @@ PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CheckAllHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CheckAllHeaders"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountFootnoteReferenceColors() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Set Doc = ActiveDocument
-
-    Dim footnoteColors As Collection
-    Set footnoteColors = New Collection
-    
-    Dim footnote As footnote
-    Dim colorHex As String
-    
-    For Each footnote In Doc.Footnotes
-        colorHex = ColorToHex(footnote.Reference.Font.Color)
-        On Error Resume Next
-        footnoteColors.Add colorHex, colorHex
-        On Error GoTo 0
-    Next footnote
-       
-    Dim colorList As String
-    colorList = "Colors of Footnote References in Hex: "
-    
-    Dim color As Variant
-    Dim colorCount As Long
-    colorCount = 0
-    For Each color In footnoteColors
-        colorCount = colorCount + 1
-        colorList = colorList & color & vbCrLf
-    Next color
-    
-    'MsgBox colorList
-    'Debug.Print colorList
-    CountFootnoteReferenceColors = colorCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountFootnoteReferenceColors | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFootnoteReferenceColors"
-    Resume PROC_EXIT
-End Function
-
-Private Function ColorToHex(color As Long) As String
-    On Error GoTo PROC_ERR
-
-    ColorToHex = Right("000000" & Hex(color), 6)
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.ColorToHex | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "ColorToHex"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountFootnoteReferences() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Set Doc = ActiveDocument
-
-    Dim footnoteCount As Long
-    footnoteCount = Doc.Footnotes.Count
-
-    ' Display the results
-    'MsgBox "Number of Footnote References: " & footnoteCount
-    CountFootnoteReferences = footnoteCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountFootnoteReferences | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFootnoteReferences"
     Resume PROC_EXIT
 End Function
 
@@ -4457,139 +4327,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountNotSpacesAfterFootnoteReferences() As Long
-    On Error GoTo PROC_ERR
-
-' Also shows Footnote References and Following Characters (ASCII Values)
-    Dim Doc As Document
-    Dim footnote As footnote
-    Dim rng As Word.Range
-    Dim spaceCount As Long
-    Dim notSpaceCount As Long
-    Dim debugInfo As String
-    Dim asciiValue As Long
-    Dim firstHitRng As Word.Range
-    Dim firstHitIndex As Long
-    Dim firstHitAscii As Long
-
-    ' Initialize variables
-    Set Doc = ActiveDocument
-    spaceCount = 0
-    notSpaceCount = 0
-    debugInfo = "Footnote References and Following Characters (ASCII Values):" & vbCrLf
-    
-    ' Loop through each footnote in the document
-    For Each footnote In Doc.Footnotes
-        Set rng = footnote.Reference
-        rng.Collapse wdCollapseEnd ' Collapse the range to the end of the footnote reference
-        rng.MoveEnd wdCharacter, 1 ' Move the range to include the next character
-        
-        ' Get the ASCII value of the character
-        asciiValue = Asc(rng.Text)
-        
-        ' Exclude ASCII value 13 (carriage return)
-        If asciiValue <> 13 Then
-            ' Add debug information
-            If asciiValue <> 32 Then    ' space (ASCII value 32)
-                debugInfo = debugInfo & "Fn " & footnote.index & ": '" & rng.Text & "' (ASC " & asciiValue & "), "
-                'Debug.Print debugInfo
-                notSpaceCount = notSpaceCount + 1
-                ' Remember only the first hit; the page lookup forces layout (~20 s in this
-                ' document), so it is done once after the loop, not per hit.
-                If firstHitRng Is Nothing Then
-                    Set firstHitRng = footnote.Reference
-                    firstHitIndex = footnote.index
-                    firstHitAscii = asciiValue
-                End If
-                'Stop
-            End If
-            
-            If asciiValue = 32 Then
-                spaceCount = spaceCount + 1
-            End If
-        End If
-    Next footnote
-    
-    ' Display the Count of spaces after footnote references
-    'MsgBox "Number of spaces after footnote references: " & spaceCount
-    ' Display debug information
-    'MsgBox debugInfo
-    
-    ' Print the Result to the console
-    'Debug.Print "Number of spaces after footnote references: " & spaceCount
-    'Debug.Print debugInfo
-    If Not firstHitRng Is Nothing And m_lastHint = "" Then
-        ' "page" = the status-bar page (Page N of M); "printed" = the adjusted number shown
-        ' on the page, which differs when numbering restarts or front matter is unnumbered.
-        m_lastHint = "page " & firstHitRng.Information(wdActiveEndPageNumber) & _
-            " (printed " & firstHitRng.Information(wdActiveEndAdjustedPageNumber) & _
-            "), footnote " & firstHitIndex & " is followed by ASC " & firstHitAscii & _
-            " instead of a space (" & notSpaceCount & " in total)"
-    End If
-    CountNotSpacesAfterFootnoteReferences = notSpaceCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountNotSpacesAfterFootnoteReferences | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNotSpacesAfterFootnoteReferences"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountFootnotesFollowedByDigit() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim footnote As footnote
-    Dim rng As Word.Range
-    Dim digitCount As Long
-    Dim debugInfo As String
-    Dim asciiValue As Long
-
-    ' Initialize variables
-    Set Doc = ActiveDocument
-    digitCount = 0
-    debugInfo = "Footnote References and Following Characters (ASCII Values):" & vbCrLf
-    
-    ' Loop through each footnote in the document
-    For Each footnote In Doc.Footnotes
-        Set rng = footnote.Reference
-        rng.Collapse wdCollapseEnd ' Collapse the range to the end of the footnote reference
-        rng.MoveEnd wdCharacter, 1 ' Move the range to include the next character
-        
-        ' Get the ASCII value of the character
-        asciiValue = Asc(rng.Text)
-        
-        ' Check if the character after the footnote reference is a digit (ASCII values 48-57)
-        If asciiValue >= 48 And asciiValue <= 57 Then
-            digitCount = digitCount + 1
-        End If
-        
-        ' Add debug information
-        debugInfo = debugInfo & "Footnote " & footnote.index & ": '" & rng.Text & "' (ASCII: " & asciiValue & ")" & vbCrLf
-    Next footnote
-    
-    ' Display the Count of footnote references followed by a digit
-    'MsgBox "Number of footnote references followed by a digit: " & digitCount
-    
-    ' Display debug information
-    'MsgBox debugInfo
-    'Debug.Print debugInfo
- 
-    ' Print the Result to the console
-    'Debug.Print "Number of footnote references followed by a digit: " & digitCount
-    CountFootnotesFollowedByDigit = digitCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountFootnotesFollowedByDigit | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFootnotesFollowedByDigit"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountEmptyParasAfterH2() As Long
     On Error GoTo PROC_ERR
 
@@ -4765,8 +4502,8 @@ Private Function CountSectionsWithDifferentFirstPage() As Long
         ' Check if the section does not have "Different First Page" selected
         If sec.PageSetup.DifferentFirstPageHeaderFooter Then
             Count = Count + 1
-            If m_lastHint = "" Then _
-                m_lastHint = "Section " & secIndex & " (page " & _
+            If TestHint = "" Then _
+                TestHint = "Section " & secIndex & " (page " & _
                     sec.Range.Information(wdActiveEndAdjustedPageNumber) & _
                     "): DifferentFirstPageHeaderFooter=True"
         End If
@@ -4890,43 +4627,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountNumberDashNumberInFootnotes() As Long
-    On Error GoTo PROC_ERR
-
-    Dim fn As footnote
-    Dim regex As Object
-    Dim matches As Object
-    Dim matchCount As Long
-
-    matchCount = 0
-
-    ' Create RegExp object
-    Set regex = CreateObject("VBScript.RegExp")
-    With regex
-        .pattern = "\b\d{1,4}-\d{1,4}\b" ' Match numbers separated by a dash (e.g., 12-34)
-        .Global = True
-        .IgnoreCase = True
-    End With
-
-    ' Loop through all footnotes
-    For Each fn In ActiveDocument.Footnotes
-        Set matches = regex.Execute(fn.Range.Text)
-        matchCount = matchCount + matches.Count
-    Next fn
-
-    'MsgBox "Number of number-dash-number patterns in footnotes: " & matchCount, vbInformation
-    'Debug.Print "Number of number-dash-number patterns in footnotes: " & matchCount
-    CountNumberDashNumberInFootnotes = matchCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountNumberDashNumberInFootnotes | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNumberDashNumberInFootnotes"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountFindNumberDashNumber() As Long
     On Error GoTo PROC_ERR
 
@@ -4950,8 +4650,8 @@ Private Function CountFindNumberDashNumber() As Long
             rng.Select
             Count = Count + 1
 
-            If m_lastHint = "" Then _
-                m_lastHint = "page " & rng.Information(wdActiveEndPageNumber) & _
+            If TestHint = "" Then _
+                TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
                              " : " & rng.Text
             'userInterrupt = MsgBox("Found: " & rng.Text, vbOKCancel)
 
@@ -5176,7 +4876,7 @@ End Function
 ' content to justify it).
 '
 ' Returns: Count of offending runs. 0 = clean.
-' On first violation: m_lastHint records page and line of the run
+' On first violation: TestHint records page and line of the run
 ' start, plus run length, so the FAIL line is actionable.
 '
 ' Test: RUN_THE_TESTS(6)
@@ -5205,7 +4905,7 @@ Private Function CountConsecutiveEmptyParagraphsNotPrecedingBreak() As Long
             If runLen >= 2 Then
                 If Not HasBreakAtRunBoundary(runLastPara, p) Then
                     Count = Count + 1
-                    If m_lastHint = "" Then m_lastHint = FormatEmptyRunHint(runStartPara, runLen)
+                    If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen)
                 End If
             End If
             runLen = 0
@@ -5215,7 +4915,7 @@ Private Function CountConsecutiveEmptyParagraphsNotPrecedingBreak() As Long
     ' Trailing run at document end - no next content to justify it.
     If runLen >= 2 Then
         Count = Count + 1
-        If m_lastHint = "" Then m_lastHint = FormatEmptyRunHint(runStartPara, runLen) & " (document end)"
+        If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen) & " (document end)"
     End If
 
     CountConsecutiveEmptyParagraphsNotPrecedingBreak = Count
@@ -5300,7 +5000,7 @@ Private Function CountSpaceFollowedByCarriageReturn() As Long
 
     Do While rng.Find.Execute(findText:=" ^13", Forward:=True, Wrap:=wdFindStop)
         Count = Count + 1
-        If m_lastHint = "" Then m_lastHint = Left(rng.Paragraphs(1).Range.Text, 60)
+        If TestHint = "" Then TestHint = Left(rng.Paragraphs(1).Range.Text, 60)
         rng.Collapse Direction:=wdCollapseEnd ' Move the range to the end of the found text
     Loop
 
@@ -5469,7 +5169,7 @@ End Function
 ' by the separate contractions tests (56-65).
 '
 ' Returns Long Count of violations. Expected = 0. First violation
-' populates m_lastHint with the offending mark and page/snippet context,
+' populates TestHint with the offending mark and page/snippet context,
 ' so a FAIL is immediately actionable with Word's own Find (Ctrl+F,
 ' paste the snippet) - same convention as every other Count* test here.
 '=========================================================================
@@ -5504,8 +5204,8 @@ Private Function CountSpaceBeforePunctuation() As Long
 
         Do While rng.Find.Execute
             Count = Count + 1
-            If m_lastHint = "" Then
-                m_lastHint = "page " & rng.Information(wdActiveEndPageNumber) & _
+            If TestHint = "" Then
+                TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
                     ": space before '" & marks(i) & "' - " & Left(rng.Paragraphs(1).Range.Text, 60)
             End If
             rng.Collapse wdCollapseEnd
@@ -5545,11 +5245,11 @@ Private Function CountSequentialVerseNumberViolations() As Long
     Dim violationCount As Long
     Dim hint As String
     basVerseStructureAudit.FindSequentialVerseNumberViolations violationCount, hint, True
-    If m_lastHint = "" Then
+    If TestHint = "" Then
         If violationCount > 0 Then
-            m_lastHint = hint & " - see rpt\SequentialVerseNumberViolations.txt for the full list"
+            TestHint = hint & " - see rpt\SequentialVerseNumberViolations.txt for the full list"
         Else
-            m_lastHint = "0 sequential-verse-number violations found"
+            TestHint = "0 sequential-verse-number violations found"
         End If
     End If
     CountSequentialVerseNumberViolations = violationCount
@@ -5670,7 +5370,7 @@ End Sub
 '
 ' Output    :
 '   Returns the grand total as a Long for the Test 79 framework slot.
-'   Sets m_lastHint to "page <N> : <digit><suffix>" on the first match
+'   Sets TestHint to "page <N> : <digit><suffix>" on the first match
 '   so the standard FAIL hint emission in RunTest points the operator
 '   at the first offender.
 '
@@ -5735,8 +5435,8 @@ Private Function CountNumericOrdinals() As Long
 
                     total = total + 1
 
-                    If m_lastHint = "" Then _
-                        m_lastHint = "page " & rng.Information(wdActiveEndPageNumber) & _
+                    If TestHint = "" Then _
+                        TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
                                      " : " & Doc.Range(rng.Start - 1, rng.End).Text
 
                     If showReview Then

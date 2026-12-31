@@ -1,0 +1,196 @@
+Attribute VB_Name = "basTestsNotes"
+Option Explicit
+Option Compare Text
+Option Private Module
+
+' Classification: QA / test (RUN_THE_TESTS). Not used by runtime ribbon navigation.
+'
+' basTestsNotes - the footnote family of the aeBibleClass tests (R1217-19 MP-3b batch 1, 2026-12-31): Tests 12, 20, 21, 24, 25
+' and 42, moved from aeBibleClass.cls unchanged in what they count. aeBibleClass.DispatchTest calls them by module name (owner
+' decision 2026-12-31: a one-line Case naming the module); their expected values, labels and descriptions stay in data/tests.tsv
+' and data/tests.<tag>.txt. A First-hit hint and a function error go to basTestState.
+
+Private Const ASC_CARRIAGE_RETURN As Long = 13
+Private Const ASC_SPACE As Long = 32
+Private Const ASC_DIGIT_ZERO As Long = 48
+Private Const ASC_DIGIT_NINE As Long = 57
+Private Const NUMBER_DASH_NUMBER As String = "\b\d{1,4}-\d{1,4}\b"   ' numbers separated by a dash (e.g., 12-34)
+
+' Test 12: number-dash-number patterns in the footnote text.
+Public Function CountNumberDashNumberInFootnotes() As Long
+    On Error GoTo PROC_ERR
+    Dim oNote As footnote
+    Dim oRegex As Object
+    Dim matchCount As Long
+    Set oRegex = CreateObject("VBScript.RegExp")
+    oRegex.pattern = NUMBER_DASH_NUMBER
+    oRegex.Global = True
+    oRegex.IgnoreCase = True
+    For Each oNote In ActiveDocument.Footnotes
+        matchCount = matchCount + oRegex.Execute(oNote.Range.Text).Count
+    Next oNote
+    CountNumberDashNumberInFootnotes = matchCount
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountNumberDashNumberInFootnotes | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountNumberDashNumberInFootnotes"
+    Resume PROC_EXIT
+End Function
+
+' Test 20: footnote references followed by a digit.
+Public Function CountFootnotesFollowedByDigit() As Long
+    On Error GoTo PROC_ERR
+    Dim oNote As footnote
+    Dim asciiValue As Long
+    Dim digitCount As Long
+    For Each oNote In ActiveDocument.Footnotes
+        asciiValue = AscAfterReference(oNote)
+        If asciiValue >= ASC_DIGIT_ZERO And asciiValue <= ASC_DIGIT_NINE Then digitCount = digitCount + 1
+    Next oNote
+    CountFootnotesFollowedByDigit = digitCount
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountFootnotesFollowedByDigit | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountFootnotesFollowedByDigit"
+    Resume PROC_EXIT
+End Function
+
+' Test 21: footnote references followed by a character other than a space; a paragraph mark after the reference is allowed.
+' The First-hit hint names the first one (its page lookup forces layout, about 20 s in this document, so it is done once).
+Public Function CountNotSpacesAfterFootnoteReferences() As Long
+    On Error GoTo PROC_ERR
+    Dim oNote As footnote
+    Dim oFirstHit As footnote
+    Dim asciiValue As Long
+    Dim firstHitAscii As Long
+    Dim notSpaceCount As Long
+    For Each oNote In ActiveDocument.Footnotes
+        asciiValue = AscAfterReference(oNote)
+        If asciiValue <> ASC_CARRIAGE_RETURN And asciiValue <> ASC_SPACE Then
+            notSpaceCount = notSpaceCount + 1
+            If oFirstHit Is Nothing Then
+                Set oFirstHit = oNote
+                firstHitAscii = asciiValue
+            End If
+        End If
+    Next oNote
+    If Not oFirstHit Is Nothing And TestHint = "" Then TestHint = NotSpaceHint(oFirstHit, firstHitAscii, notSpaceCount)
+    CountNotSpacesAfterFootnoteReferences = notSpaceCount
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountNotSpacesAfterFootnoteReferences | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountNotSpacesAfterFootnoteReferences"
+    Resume PROC_EXIT
+End Function
+
+' The character code right after a footnote reference (Tests 20 and 21).
+Private Function AscAfterReference(ByVal oNote As footnote) As Long
+    Dim oFollower As Word.Range
+    Set oFollower = oNote.Reference
+    oFollower.Collapse wdCollapseEnd    ' to the end of the footnote reference
+    oFollower.MoveEnd wdCharacter, 1    ' take in the next character
+    AscAfterReference = Asc(oFollower.Text)
+End Function
+
+' Test 21's First-hit hint. "page" = the status-bar page (Page N of M); "printed" = the adjusted number shown on the page, which
+' differs when numbering restarts or front matter is unnumbered.
+Private Function NotSpaceHint(ByVal oNote As footnote, ByVal asciiValue As Long, ByVal notSpaceCount As Long) As String
+    Dim oReference As Word.Range
+    Set oReference = oNote.Reference
+    NotSpaceHint = "page " & oReference.Information(wdActiveEndPageNumber) & _
+        " (printed " & oReference.Information(wdActiveEndAdjustedPageNumber) & _
+        "), footnote " & oNote.index & " is followed by ASC " & asciiValue & _
+        " instead of a space (" & notSpaceCount & " in total)"
+End Function
+
+' Test 24: the number of footnote references.
+Public Function CountFootnoteReferences() As Long
+    On Error GoTo PROC_ERR
+    CountFootnoteReferences = ActiveDocument.Footnotes.Count
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountFootnoteReferences | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountFootnoteReferences"
+    Resume PROC_EXIT
+End Function
+
+' Test 25: the number of different colours of the footnote references.
+Public Function CountFootnoteReferenceColors() As Long
+    On Error GoTo PROC_ERR
+    Dim oNote As footnote
+    Dim oColors As Object
+    Dim colorHex As String
+    Set oColors = CreateObject("Scripting.Dictionary")
+    oColors.CompareMode = vbTextCompare     ' as the keys of the Collection used before
+    For Each oNote In ActiveDocument.Footnotes
+        colorHex = ColorToHex(oNote.Reference.Font.Color)
+        If Not oColors.Exists(colorHex) Then oColors.Add colorHex, True
+    Next oNote
+    CountFootnoteReferenceColors = oColors.Count
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountFootnoteReferenceColors | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountFootnoteReferenceColors"
+    Resume PROC_EXIT
+End Function
+
+' Hex() of a colour Long, six digits (BGR order, see basBiblePalette.LongToHex; enough to tell colours apart).
+Private Function ColorToHex(ByVal colorValue As Long) As String
+    On Error GoTo PROC_ERR
+    ColorToHex = Right("000000" & Hex(colorValue), 6)
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.ColorToHex | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "ColorToHex"
+    Resume PROC_EXIT
+End Function
+
+' Test 42: footnotes in the style Footnote Text with a bold word. On a hit it prints the count and stops (Stop), as before the move.
+Public Function CountBoldFootnotesWordLevel()
+    On Error GoTo PROC_ERR
+    Dim oNote As footnote
+    Dim oWord As Word.Range
+    Dim boldCount As Long
+    For Each oNote In ActiveDocument.Footnotes
+        If oNote.Range.Style = "Footnote Text" Then
+            For Each oWord In oNote.Range.words
+                If oWord.Font.Bold = True Then
+                    boldCount = boldCount + 1
+                    Exit For
+                End If
+            Next oWord
+        End If
+    Next oNote
+    If boldCount > 0 Then
+        Debug.Print boldCount & " footnotes contain bold words in 'Footnote Text' style."
+        Stop
+    Else
+        CountBoldFootnotesWordLevel = 0
+    End If
+
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in basTestsNotes.CountBoldFootnotesWordLevel | Erl: " & Erl _
+        & " | Err: " & Err.Number & " | " & Err.Description
+    NoteFunctionError "CountBoldFootnotesWordLevel"
+    Resume PROC_EXIT
+End Function

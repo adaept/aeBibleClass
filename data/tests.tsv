@@ -91,7 +91,7 @@
 9	7	-	CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
 10	1	-	CountNonBreakingSpaces	CountNonBreakingSpaces
 11	0	-	CountFindNumberDashNumber	CountFindNumberDashNumber
-12	0	-	CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
+12	0	-	basTestsNotes.CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
 13	0	-	CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
 14	0	-	CountWhiteParagraphMarks	CountWhiteParagraphMarks
 15	1	-	CountSectionsWithDifferentFirstPage	CountSectionsWithDifferentFirstPage
@@ -99,12 +99,12 @@
 17	0	-	CountActiveHyperlinks	CountActiveHyperlinks
 18	66	-	CountHeading1	CountHeading1
 19	0	-	CountEmptyParasAfterH2	CountEmptyParasAfterH2
-20	0	-	CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
-21	3	-	CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
+20	0	-	basTestsNotes.CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
+21	3	-	basTestsNotes.CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
 22	0	-	CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
 23	0	-	CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
-24	1000	-	CountFootnoteReferences	CountFootnoteReferences
-25	1	-	CountFootnoteReferenceColors	CountFootnoteReferenceColors
+24	1000	-	basTestsNotes.CountFootnoteReferences	CountFootnoteReferences
+25	1	-	basTestsNotes.CountFootnoteReferenceColors	CountFootnoteReferenceColors
 26	0	-	CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
 27	149	-	CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
 28	82	-	CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
@@ -121,7 +121,7 @@
 39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
 40	0	-	CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
 41	0	-	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
-42	0	-	CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
+42	0	-	basTestsNotes.CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
 43	0	-	CountParagraphMarksWithDarkRedFormatting	CountParagraphMarksWithDarkRedFormatting
 44	0	-	AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
 45	0	-	CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
