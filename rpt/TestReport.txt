@@ -1,6 +1,6 @@
 1234567890123412345678901234123456789012341234567890123412345678901234
 Pass/Fail     Copy ()       Test Num      Result        Expected      Function
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12743284 bytes | saved 2026-12-27 20:00:53
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12704014 bytes | saved 2026-12-31 13:11:55
 PASS              Copy ()       Test = 1      0             0             CountDoubleSpaces
   Rule: Multiple spaces are not allowed in text - CountDoubleSpaces should return 0
 PASS              Copy ()       Test = 2      0             0             CountDoubleSpacesInShapes
@@ -219,11 +219,11 @@ PASS              Copy ()       Test = 108    0             0             CountD
   Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0
 PASS              Copy ()       Test = 109    0             0             CountParallelsTimelineMismatches
   Rule: the six Historical Parallels timelines equal their data file (R1224-18, owner 2026-12-27) - the bookmarks HP_Timeline_1 to HP_Timeline_6 each hold a 6-row table (per history: title and end label, six labels, a baseline row of shaded cells) whose texts equal data/historical-parallels.<tag>.txt beside the docm, whose baseline is black with segment n blue in both histories of timeline n, and no timeline drawing is left - CountParallelsTimelineMismatches should return 0
-The Total Runtime: 1147.38 seconds
+The Total Runtime: 1183.39 seconds
 Passed 109 of 109 tests, Failed 0
 Lap logs: 0 problems
-Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12743284 bytes | saved 2026-12-27 20:00:53
-[2026-12-27 20:26:21] Completed
+Tested document: C:\adaept\aeBibleClass\Blank Bible Copy.docm | 12704014 bytes | saved 2026-12-31 13:11:55
+[2026-12-31 13:32:35] Completed
 BibleClass VERSION: 0.2.0
 BibleClass VERSION_DATE: September 17, 2026
 == Word Build Info ==

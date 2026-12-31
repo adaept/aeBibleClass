@@ -36,6 +36,16 @@ test('each rule on its own line', () => {
   assert.deepEqual(kindsOf(['    For index = 1 To 9']), []);
 });
 
+test('a one-line Case is table data, not procedure length (MPD-1 A); a Case on its own line still counts', () => {
+  const table = Array.from({ length: MAX_PROCEDURE_LINES * 2 }, (_, index) => `    Case ${index + 1}: total = Count${index + 1}`);
+  assert.deepEqual(kindsOf(['Private Sub Dispatch(ByVal n2 As Long)', '    Select Case n2', ...table, '    End Select', 'End Sub']), []);
+  const written = Array.from({ length: MAX_PROCEDURE_LINES }, (_, index) => [`    Case ${index + 1}`, '        total = 1']).flat();
+  assert.deepEqual(kindsOf(['Private Sub Spread(ByVal n2 As Long)', '    Select Case n2', ...written, '    End Select', 'End Sub']),
+    ['length']);
+  assert.deepEqual(kindsOf(['Private Sub Label(ByVal n2 As Long)', '    Select Case n2', '    Case "a:b"', '        total = 1',
+    '    End Select', 'End Sub']), [], 'a colon inside a string label does not make a one-line Case');
+});
+
 test('the same words in a comment or a string are not counted', () => {
   assert.deepEqual(kindsOf(["    ' On Error Resume Next and MsgBox and Dim i", '    Debug.Print "use MsgBox? no"']), []);
   assert.deepEqual(kindsOf(['    \' Open "C:\\old\\path.txt"']), [], 'a drive path in a comment is an example, not a path of the code');

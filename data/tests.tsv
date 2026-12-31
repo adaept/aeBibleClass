@@ -1,0 +1,191 @@
+# The VBA test list of aeBibleClass.cls (R1217-19 MP-2, owner decisions MPD-1 and MPD-3, 2026-12-31): one row per test.
+# Read by aeBibleClass.cls (LoadTestList) at the start of a run, by py/js_port_parity.py and by tools/check-test-list.mjs.
+# Generated 2026-12-31 from the four Select Case blocks and the expected-value Array of aeBibleClass.cls as they were at
+# aeBibleClass 723e283, and proved by rebuilding every line of rpt/TestReport.txt (run 20261227-202621, 109 of 109 PASS).
+# From now on this file is the source: a baseline move is one changed "expected" cell, with its reason in the commit message.
+#
+# Format: UTF-8, LF; "#" starts a comment line; five columns separated by one TAB:
+#   number     the test number, 1 to MaxTests, every number once, in order.
+#   expected   the value the test must return to PASS (compared as text with the result, as before).
+#   condition  "-" or the name of a switch the test needs (OneVersePerPara: Test 72 runs only on the one-verse-per-paragraph
+#              branch; otherwise it prints no line and FAILs with -1, as before).
+#   call       the expression that DispatchTest in aeBibleClass.cls assigns to the result; tools/check-test-list.mjs
+#              checks that both say the same.
+#   label      the function text in the report line. {contraction}, {unicodeLabel} and {unicodeString} are filled in at
+#              run time (Tests 52 to 71).
+# The description of each test (and the fixed First-hit hint of Tests 94 to 109) is in tests.<tag>.txt (tests.en-US.txt).
+#
+# Baseline history (moved here from the comment block above the old Array, 2026-12-31; newest last):
+#   Test 100 (CountContractions, RT-84, 2026-11-13): expected 0; it FAILS (15) until the contractions are changed to the full forms in the docm.
+#   Tests 101 and 102 (RT-146a, V-1 and V-2 of rvw/Code_review 2026-11-27.md section 8, 2026-11-28): 101 CountNoteDoubleSpaces expected 0 (Test 1 reads the main story only); 102 CountSoftHyphens expected 7553 = 7512 main story + 41 footnotes (the owner's hand-set optional hyphens, measured on docm 56b7d1ed; a word replacement by Find silently removes one).
+#   Test 103 (owner 2026-11-29): CountSpacedEmDashes expected 0 - an em dash has no space before or after it, as in the verse text (219 em dashes, none spaced); found 3 outside the verses (p18988 twice, footnote 103).
+#   Test 105 (RT-142, owner 2026-12-01): CountBackMatterMismatches expected 0 - the Names of God appendix equals frontmatter/rwb-back-matter.txt (paragraphs, styles, text, italics, place, header).
+#   Test 16 moved 2026-12-02 (owner-approved, the docm decides): 33877 to 33878 (+1 paragraph: the Contents row 'Names of God' added by basPageLists.RegeneratePageListsInDocm, FU-143; the session docm 153a7b45 against the pre-session copy d2144e84: only index and Contents rows changed).
+#   Test 108 (K-12, owner 2026-12-06): CountDivineNamePlaceMismatches expected 0 - the 645 LORD places of the pinned list census/divine-name-lord-places.tsv carry DivineName or DivineNameEmphasis and no other run does (basDivineNameStyle).
+#   Tests 106 and 107 (FU-143, owner 2026-12-02): CountBibleIndexPageMismatches and CountContentsPageMismatches expected 0 - the page numbers of the Bible index and the Contents equal the displayed page of their targets (basPageLists; measured 70 wrong before the first RegeneratePageListsInDocm).
+#   Test 104 (owner 2026-11-29): CountEncodingDamage expected 0 - no C1 control character U+0080 to U+009F and no replacement character U+FFFD (the marks of text decoded with the wrong encoding); wrong in every language.
+#   Baselines moved 2026-11-12 by the RWB front matter (RT-22a, follow-up FU-46): 3 front sections (Test 27 and 50: 145 to 148; Test 28: 79 to 82),
+#   Test 16 and Test 49 moved 2026-11-15 (owner-approved, the docm decides): Test 16 33842 to 33853 (+11 paragraphs: the Foreword, 10, and the trademark paragraph, 1);
+#   Test 49 47 to 45 (the Header and Footer paragraph styles are no longer used after the RT-84 fix, so 41 + 6 RWBFront - 2 = 45; Test 84 now 0).
+#   Test 16 moved again 2026-11-18 (owner-approved, the docm decides): 33853 to 33855 (+2 paragraphs: the Foreword split made by the owner in the docm session of 2026-11-17; proved by the session logs: 33853 after the 14-edit run, 33855 when the question word order run opened).
+#   Tests 16, 27, 29, 49 and 50 moved 2026-12-01 (owner-approved, the docm decides) by the Names of God appendix (RT-142, inserted after
+#   Test 49 45 to 47 (+RWBBackHeading, RWBBackBody). Test 99 allows RWBFrontItalic inside those two styles (decision L-4).
+#   Tests 16 and 102 moved 2026-12-06 (owner-approved, the docm decides): Test 16 33878 to 33877 (-1 paragraph: the owner deleted the
+#   Tests 9, 16 and 102 moved 2026-12-12 (owner-approved, the docm decides) by the owner's front-matter edits of 2026-12-11 (docm
+#   Test 9 8 to 7 (the '. (' before the CC0 licence URL, added 2026-11-12, is gone); Test 16 33877 to 33875 (-2 paragraphs);
+#   Test 102 7556 to 7554 (main 7515 to 7513: the hand-set soft hyphens 'mod-ify' and 'app-reciated' of the CC0 paragraph; footnotes
+#   Tests 16, 93 and 109 moved 2026-12-27 (R1224-18, owner decisions 2026-12-27; values measured on a copy of docm c91ba66a with
+#   Debug.Print "Index " & i & ": " & oneBasedExpectedArray(i)
+#   ' Access the array elements to write a string output of 15 expected results on one line
+#   For i = LBound(oneBasedExpectedArray) To 15
+#   outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
+#   ' Trim the trailing space
+#   outputString = Trim(outputString)
+#   Next i
+#   Debug.Print outputString
+#   If TestReportFlag And OneTest = 0 Then BufAppend outputString
+#   ' Next 15 results
+#   outputString = ""
+#   For i = 16 To 30
+#   outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
+#   ' Trim the trailing space
+#   outputString = Trim(outputString)
+#   Next i
+#   Debug.Print outputString
+#   If TestReportFlag And OneTest = 0 Then BufAppend outputString
+#   ' Next 15 results
+#   outputString = ""
+#   For i = 31 To 45
+#   outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
+#   ' Trim the trailing space
+#   outputString = Trim(outputString)
+#   Next i
+#   Debug.Print outputString
+#   If TestReportFlag And OneTest = 0 Then BufAppend outputString
+#   ' Next 15 results
+#   outputString = ""
+#   For i = 46 To 60
+#   outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
+#   ' Trim the trailing space
+#   outputString = Trim(outputString)
+#   Next i
+#   Debug.Print outputString
+#   If TestReportFlag And OneTest = 0 Then BufAppend outputString
+#   ' Next results
+#   outputString = ""
+#   For i = 61 To UBound(oneBasedExpectedArray)
+#   outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
+#   ' Trim the trailing space
+#   outputString = Trim(outputString)
+#   Next i
+#   Debug.Print outputString
+#   If TestReportFlag And OneTest = 0 Then BufAppend outputString
+1	0	-	CountDoubleSpaces	CountDoubleSpaces
+2	0	-	CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
+3	0	-	CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
+4	0	-	CountDoubleTabs	CountDoubleTabs
+5	0	-	CountApprovedStylesInGallery	TestSlotAvailable
+6	0	-	CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
+7	0	-	CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
+8	0	-	CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace
+9	7	-	CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
+10	1	-	CountNonBreakingSpaces	CountNonBreakingSpaces
+11	0	-	CountFindNumberDashNumber	CountFindNumberDashNumber
+12	0	-	CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
+13	0	-	CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
+14	0	-	CountWhiteParagraphMarks	CountWhiteParagraphMarks
+15	1	-	CountSectionsWithDifferentFirstPage	CountSectionsWithDifferentFirstPage
+16	34079	-	CountTotalParagraphs	CountTotalParagraphs
+17	0	-	CountActiveHyperlinks	CountActiveHyperlinks
+18	66	-	CountHeading1	CountHeading1
+19	0	-	CountEmptyParasAfterH2	CountEmptyParasAfterH2
+20	0	-	CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
+21	3	-	CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
+22	0	-	CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
+23	0	-	CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
+24	1000	-	CountFootnoteReferences	CountFootnoteReferences
+25	1	-	CountFootnoteReferenceColors	CountFootnoteReferenceColors
+26	0	-	CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
+27	149	-	CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
+28	82	-	CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
+29	67	-	CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
+30	0	-	CountHeaderStyleUsage	CountHeaderStyleUsage
+31	1	-	CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
+32	191	-	CountLinefeed	CountLinefeed
+33	191	-	CountLinefeed(" ")	CountLinefeed(" ")
+34	0	-	CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
+35	0	-	CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
+36	0	-	CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
+37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
+38	145	-	CountEmptyParagraphs	CountEmptyParagraphs
+39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
+40	0	-	CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
+41	0	-	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
+42	0	-	CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
+43	0	-	CountParagraphMarksWithDarkRedFormatting	CountParagraphMarksWithDarkRedFormatting
+44	0	-	AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
+45	0	-	CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
+46	0	-	AuditBookHyperlinkStyling	AuditBookHyperlinkStyling
+47	6	-	CountTabOnlyParagraphs("Footer")	CountTabOnlyParagraphs("Footer")
+48	0	-	AuditLiberationSansNarrowStyleDetails	AuditLiberationSansNarrowStyleDetails
+49	47	-	CountAuditStyles_ToFile	CountAuditStyles_ToFile
+50	149	-	SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
+51	1189	-	CountHeading2	CountHeading2
+52	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+53	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+54	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+55	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+56	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+57	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+58	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+59	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+60	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+61	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+62	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+63	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+64	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+65	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
+66	0	-	CountUnicodeSequence(&H20, &H2019)	{unicodeLabel} CountContraction(["{unicodeString}"])
+67	0	-	CountUnicodeSequence(&H20, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
+68	0	-	CountUnicodeSequence(&H202F, &H2019)	{unicodeLabel} CountContraction(["{unicodeString}"])
+69	0	-	CountUnicodeSequence(&H202F, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
+70	75	-	CountUnicodeSequence(&H201C, &H2018, &H201C)	{unicodeLabel} CountContraction(["{unicodeString}"])
+71	63	-	CountUnicodeSequence(&H201D, &H2019, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
+72	0	OneVersePerPara	CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)	CountStyleParagraphsNotAligned(VerseText, Justify)
+73	0	-	CountInvisibleCharacters()	CountInvisibleCharacters
+74	0	-	CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
+75	0	-	CountApprovedStylesWithListParagraphRisk	CountApprovedStylesWithListParagraphRisk
+76	0	-	CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
+77	0	-	CountApprovedStylesWithUnhideWhenUsedOn	CountApprovedStylesWithUnhideWhenUsedOn
+78	0	-	CountApprovedStylesWithWrongPriority	CountApprovedStylesWithWrongPriority
+79	0	-	CountNumericOrdinals	CountNumericOrdinals
+80	0	-	CountBareEmptyParagraphs	CountBareEmptyParagraphs
+81	0	-	CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
+82	31102	-	CountVerseMarker	CountVerseMarker
+83	31102	-	CountChapterVerseMarker	CountChapterVerseMarker
+84	0	-	CountHeaderFooterStyleViolations	CountHeaderFooterStyleViolations
+85	0	-	CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(PsalmSuperscription, Left)
+86	0	-	CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(Psalms BOOK, Left)
+87	0	-	CountMarkerStyleOutsideVerseText	CountMarkerStyleOutsideVerseText
+88	6	-	AuditColorConstants	AuditColorConstants
+89	0	-	CountBuiltInHyperlinkStyleRuns	CountBuiltInHyperlinkStyleRuns
+90	0	-	CountSpaceBeforePunctuation	CountSpaceBeforePunctuation
+91	0	-	CountSequentialVerseNumberViolations	CountSequentialVerseNumberViolations
+92	0	-	CountPlainTextStyleParagraphs	CountPlainTextStyleParagraphs
+93	38	-	CountNormalStyleParagraphs	CountNormalStyleParagraphs
+94	0	-	AuditVerseMarkerStructureIssueCount	AuditVerseMarkerStructureIssueCount
+95	0	-	CountFontRunsOutsideAllowlist	CountFontRunsOutsideAllowlist
+96	0	-	CountVerseRunsNotEnglish	CountVerseRunsNotEnglish
+97	0	-	CountThemeAndStyleSlotFontsOutsideAllowlist	CountThemeAndStyleSlotFontsOutsideAllowlist
+98	0	-	CountStrayDirectFormattingRuns	CountStrayDirectFormattingRuns
+99	0	-	CountFrontMatterSeparationViolations	CountFrontMatterSeparationViolations
+100	0	-	basFormalVoice.CountContractions	CountContractions
+101	0	-	CountNoteDoubleSpaces	CountNoteDoubleSpaces
+102	7554	-	CountSoftHyphens	CountSoftHyphens
+103	0	-	CountSpacedEmDashes	CountSpacedEmDashes
+104	0	-	CountEncodingDamage	CountEncodingDamage
+105	0	-	CountBackMatterMismatches	CountBackMatterMismatches
+106	0	-	CountBibleIndexPageMismatches	CountBibleIndexPageMismatches
+107	0	-	CountContentsPageMismatches	CountContentsPageMismatches
+108	0	-	CountDivineNamePlaceMismatches	CountDivineNamePlaceMismatches
+109	0	-	CountParallelsTimelineMismatches	CountParallelsTimelineMismatches

@@ -252,24 +252,9 @@ End Function
 
 ' The key = value pairs of the data file, or Nothing when the file is missing or lacks a key.
 Private Function ReadTimelineData(ByVal sPath As String) As Object
-    Dim oStream As Object
     Dim oData As Object
-    Dim vLine As Variant
-    Dim sLine As String
-    Dim nEq As Long
-    If Len(Dir$(sPath)) = 0 Then Exit Function
-    Set oStream = CreateObject("ADODB.Stream")
-    oStream.Type = 2                                   ' adTypeText
-    oStream.Charset = "utf-8"
-    oStream.Open
-    oStream.LoadFromFile sPath
-    Set oData = CreateObject("Scripting.Dictionary")
-    For Each vLine In Split(Replace(oStream.ReadText, vbCr, vbNullString), vbLf)
-        sLine = Trim$(vLine)
-        nEq = InStr(sLine, "=")
-        If Left$(sLine, 1) <> "#" And nEq > 1 Then oData(Trim$(Left$(sLine, nEq - 1))) = Trim$(Mid$(sLine, nEq + 1))
-    Next vLine
-    oStream.Close
+    Set oData = basDataFiles.ReadKeyValueFile(sPath)
+    If oData Is Nothing Then Exit Function
     If HasEveryKey(oData) Then Set ReadTimelineData = oData
 End Function
 

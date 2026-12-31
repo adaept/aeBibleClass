@@ -2,8 +2,10 @@
 """Parity check: aeBibleClass.cls VBA Test/Case numbers vs. aeBibleAddin JS port status.
 
 Built per adaept5tudio-word-addin-conversion-plan.md Section 15.11a's proposed
-mechanism: enumerate the VBA side's actual Case-N set from aeBibleClass.cls's four
-dispatch switches, enumerate what aeBibleAddin has ported/tested/live-wired for each
+mechanism: enumerate the VBA side's actual Case-N set (since R1217-19 MP-2, 2026-12-31: the
+DispatchTest of aeBibleClass.cls, the test list data/tests.tsv and its descriptions
+data/tests.en-US.txt; before, the four dispatch switches of aeBibleClass.cls), enumerate what
+aeBibleAddin has ported/tested/live-wired for each
 Case number (found via "Case N" / "Test N" annotations in source comments, linked to
 the nearest function definition below them), and report one row per VBA Case.
 
@@ -41,7 +43,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 VBA_FILE = REPO_ROOT / "src" / "aeBibleClass.cls"
 DEFAULT_JS_ROOT = REPO_ROOT.parent / "aeBibleAddin"
 
-SWITCH_NAMES = ["GetTestDescription", "GetPassFail", "RunTest", "OutputTestReport"]
+DISPATCH_NAME = "DispatchTest"
+TEST_LIST_FILE = REPO_ROOT / "data" / "tests.tsv"
+TEST_TEXT_FILE = REPO_ROOT / "data" / "tests.en-US.txt"
 
 # The comment walk above a function: at most this many lines, and it stops after this many non-comment lines in a row.
 MAX_COMMENT_WALK_LINES = 80
@@ -51,7 +55,8 @@ EVIDENCE_NAME_COLUMNS = 2
 STATUSES = ["NOT PORTED", "MENTIONED", "PORTED-NOT-WIRED", "TESTED-ONLY", "SPIKE-WIRED", "LIVE-WIRED"]
 
 HEADER_RE = re.compile(r'^\s*(Public\s+|Private\s+)?(Function|Sub|Property)\s+', re.IGNORECASE)
-CASE_LINE_RE = re.compile(r'^\s*Case\s+(.+?)\s*$', re.IGNORECASE)
+# "Case 7" on its own line, or the one-line "Case 7: ResultArray(TestNum) = Count7" of DispatchTest (the part before the colon).
+CASE_LINE_RE = re.compile(r'^\s*Case\s+([^:]+?)\s*(?::.*)?$', re.IGNORECASE)
 FUNC_DEF_RE = re.compile(r'^(export\s+)?(async\s+)?function\s+(?P<name>\w+)\s*\(')
 
 # Top-level (column 0) function declarations, and the column-0 declarations that end a function body.
@@ -112,6 +117,24 @@ def parse_vba_case_numbers(block_lines):
     return nums
 
 
+def data_lines(path):
+    """The lines of a data file that are neither empty nor a "#" comment; fails when the file is missing."""
+    if not path.is_file():
+        fail(f"could not find {path}")
+    return [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip() and not line.lstrip().startswith("#")]
+
+
+def test_list_numbers():
+    """The test numbers of data/tests.tsv (its first column)."""
+    return {int(line.split("\t")[0]) for line in data_lines(TEST_LIST_FILE) if line.split("\t")[0].isdigit()}
+
+
+def description_numbers():
+    """The test numbers that have a description in data/tests.en-US.txt (the keys that are a number; "94.hint" is not)."""
+    keys = (line.split("=")[0].strip() for line in data_lines(TEST_TEXT_FILE) if "=" in line)
+    return {int(key) for key in keys if key.isdigit()}
+
+
 def load_vba_cases():
     text = VBA_FILE.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
@@ -120,10 +143,11 @@ def load_vba_cases():
         fail("could not find 'Private Const MaxTests = N' in aeBibleClass.cls")
     max_tests = int(match.group(1))
 
-    switch_cases = {}
-    for name in SWITCH_NAMES:
-        block = extract_vba_block(lines, name)
-        switch_cases[name] = parse_vba_case_numbers(block)
+    switch_cases = {
+        DISPATCH_NAME: parse_vba_case_numbers(extract_vba_block(lines, DISPATCH_NAME)),
+        "data/tests.tsv": test_list_numbers(),
+        "data/tests.en-US.txt": description_numbers(),
+    }
 
     expected = set(range(1, max_tests + 1))
     consistency_issues = []
@@ -509,11 +533,11 @@ def build_report(args, max_tests, expected, consistency_issues, js_status):
     out("")
     out(f"VBA side: aeBibleClass.cls MaxTests = {max_tests} (Cases 1..{max_tests})")
     if consistency_issues:
-        out("VBA dispatch-switch consistency issues found:")
+        out("VBA test list consistency issues found:")
         for issue in consistency_issues:
             out(f"  - {issue}")
     else:
-        out("VBA dispatch-switch consistency: OK (all four switches cover 1..MaxTests identically)")
+        out("VBA test list consistency: OK (DispatchTest, data/tests.tsv and data/tests.en-US.txt cover 1..MaxTests identically)")
     out("")
 
     cases_to_show = [args.case] if args.case else sorted(expected)

@@ -169,5 +169,41 @@ class WiringTiers(unittest.TestCase):
         self.assertIn("bar", code)
 
 
+class TestListCases(unittest.TestCase):
+    """R1217-19 MP-2 (2026-12-31): the Case numbers come from the one-line DispatchTest and the test list files."""
+
+    def test_one_line_cases_and_case_lines_give_their_numbers(self):
+        block = [
+            "Private Sub DispatchTest(ByVal TestNum As Long)",
+            "    Select Case TestNum",
+            "    Case 1: ResultArray(TestNum) = CountA",
+            "    Case 2: ResultArray(TestNum) = CountB(\"a: b\")",
+            "    Case 3",
+            "    Case 4 To 5, 6",
+            "    Case Else: Debug.Print \"none\"",
+            "    End Select",
+        ]
+        self.assertEqual(parity.parse_vba_case_numbers(block), {1, 2, 3, 4, 5, 6})
+
+    def test_the_list_numbers_and_the_described_numbers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tsv = Path(folder) / "tests.tsv"
+            text = Path(folder) / "tests.en-US.txt"
+            tsv.write_text("# comment\n1\t0\t-\tCountA\tCountA\n2\t0\t-\tCountB\tCountB\n", encoding="utf-8")
+            text.write_text("# comment\n1 = Rule: one = 1\n2.hint = a hint only\n", encoding="utf-8")
+            saved = (parity.TEST_LIST_FILE, parity.TEST_TEXT_FILE)
+            parity.TEST_LIST_FILE, parity.TEST_TEXT_FILE = tsv, text
+            try:
+                self.assertEqual(parity.test_list_numbers(), {1, 2})
+                self.assertEqual(parity.description_numbers(), {1}, "Test 2 has a hint but no description")
+            finally:
+                parity.TEST_LIST_FILE, parity.TEST_TEXT_FILE = saved
+
+    def test_the_real_files_agree(self):
+        max_tests, expected, issues = parity.load_vba_cases()
+        self.assertEqual(issues, [])
+        self.assertEqual(expected, set(range(1, max_tests + 1)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

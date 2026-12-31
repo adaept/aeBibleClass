@@ -17,6 +17,11 @@ node "$root/tools/check-ignored.mjs" || exit 1
 if echo "$staged" | grep -Eq '^(src|aeRibbon/src)/[^/]*[.](bas|cls|frm)$'; then
   node "$root/tools/check-vba-quality.mjs" || exit 1
 fi
+# R1217-19 MP-2 (2026-12-31): the test list (data/tests.tsv), its descriptions (data/tests.en-US.txt) and the one DispatchTest of
+# src/aeBibleClass.cls must agree (tools/check-test-list.mjs).
+if echo "$staged" | grep -Eq '^(src/aeBibleClass[.]cls|data/tests[.](tsv|en-US[.]txt)|tools/check-test-list[.]mjs)$'; then
+  node "$root/tools/check-test-list.mjs" || exit 1
+fi
 if echo "$staged" | grep -Eq '^py/[^/]*[.]py$'; then
   if command -v wsl.exe >/dev/null 2>&1; then
     (cd "$root" && MSYS_NO_PATHCONV=1 wsl.exe --exec python3 -I py/quality_ratchet.py) || exit 1

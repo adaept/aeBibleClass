@@ -26,6 +26,19 @@ Sub Fail(text)
   Err.Clear
 End Sub
 
+' R1217-19 MP-2 (2026-12-31): GetTestDescription reads data/tests.en-US.txt beside the document, so the test list files of
+' <src folder>/../data are copied into <scratch folder>/data first (a missing file only leaves the probe text empty).
+Sub CopyTestList(srcFolder, scratchFolder)
+  Dim fromFolder, toFolder, name
+  fromFolder = gFso.BuildPath(gFso.GetParentFolderName(gFso.GetAbsolutePathName(srcFolder)), "data")
+  toFolder = gFso.BuildPath(scratchFolder, "data")
+  If Not gFso.FolderExists(toFolder) Then gFso.CreateFolder toFolder
+  For Each name In Array("tests.tsv", "tests.en-US.txt")
+    If gFso.FileExists(gFso.BuildPath(fromFolder, name)) Then gFso.CopyFile gFso.BuildPath(fromFolder, name), gFso.BuildPath(toFolder, name), True
+  Next
+  gOut.WriteLine "test list copied from " & fromFolder
+End Sub
+
 Sub Main(srcFolder, className, numbers)
   Dim folder, file, nm, n, vbc, tmp, num, text
   On Error Resume Next
@@ -50,6 +63,7 @@ Sub Main(srcFolder, className, numbers)
   vbc.CodeModule.AddFromString "Public Function zChkDesc(ByVal n As Long) As String" & vbCrLf & "    Dim c As " & className & vbCrLf & "    Set c = New " & className & vbCrLf & "    zChkDesc = c.GetTestDescription(n)" & vbCrLf & "End Function" & vbCrLf
   tmp = CreateObject("WScript.Shell").ExpandEnvironmentStrings("%TEMP%") & "\scratch-compile-check.docm"
   If gFso.FileExists(tmp) Then gFso.DeleteFile tmp
+  CopyTestList srcFolder, gFso.GetParentFolderName(tmp)
   gScratch.SaveAs2 tmp, 13
   gOut.WriteLine "probe module added; running (a hang here means a compile error dialog)"
   For Each num In Split(numbers, ";")

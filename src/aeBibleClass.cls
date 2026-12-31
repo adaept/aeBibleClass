@@ -65,7 +65,6 @@ Private SkipTestArray As Variant       ' Used for heavy tests to skip
 Private Const AposCP As Long = &H2019  ' Apostrophe Code Point
 Private Apostrophe As String
 Private ContractionArrayValues As Variant
-Private contra As String               ' Contraction
 Private Const CARTS As Long = 52    ' Contraction Array RunTest Start
 Private UnicodeString As String        ' A string of up to 3 code points
 Private UnicodeLabelU As String        ' The UnicodeString label in U+ form
@@ -86,6 +85,29 @@ Private m_chapterVerseMarkerCount As Long  ' Count of "Chapter Verse marker"-sty
 Private m_HintArray(1 To MaxTests) As String  ' Per-test first-hit hint; printed in RunTest on FAIL
 Private m_lastErrorText As String              ' the last function error (procedure, Err number and text), set by NoteFunctionError
 Private m_ErrorArray(1 To MaxTests) As String  ' per test: its function error, listed after the summary line (owner bug 2026-12-27)
+
+' The test list (R1217-19 MP-2, owner decisions MPD-1 and MPD-3, 2026-12-31): data/tests.tsv and data/tests.<tag>.txt beside the
+' docm hold each test's expected value, condition, report label, description and fixed First-hit hint (LoadTestList).
+Private Const TEST_DATA_FOLDER As String = "data"
+Private Const TEST_LIST_FILE As String = "tests.tsv"
+Private Const TEST_TEXT_STEM As String = "tests."
+Private Const TEST_TEXT_TAG As String = "en-US"
+Private Const TEST_TEXT_EXTENSION As String = ".txt"
+Private Const TEST_LIST_COLUMNS As Long = 5         ' number, expected, condition, call, label
+Private Const COLUMN_NUMBER As Long = 0
+Private Const COLUMN_EXPECTED As Long = 1
+Private Const COLUMN_CONDITION As Long = 2
+Private Const COLUMN_LABEL As Long = 4
+Private Const NO_CONDITION As String = "-"
+Private Const CONDITION_ONE_VERSE As String = "OneVersePerPara"
+Private Const HINT_SUFFIX As String = ".hint"
+Private Const HINT_SPLIT As String = "{split}"
+Private Const LABEL_CONTRACTION As String = "{contraction}"
+Private Const LABEL_UNICODE_LABEL As String = "{unicodeLabel}"
+Private Const LABEL_UNICODE_STRING As String = "{unicodeString}"
+Private m_TestCondition(1 To MaxTests) As String
+Private m_TestLabel(1 To MaxTests) As String
+Private m_TestText As Object                         ' tests.<tag>.txt as a Scripting.Dictionary; Nothing until read
 '==================================================================
 
 Private Sub Class_Initialize()
@@ -310,11 +332,10 @@ Private Function CountThemeAndStyleSlotFontsOutsideAllowlist() As Long
     CountThemeAndStyleSlotFontsOutsideAllowlist = CountThemeFontsOutsideAllowlist + CountStyleSlotFontsOutsideAllowlist
 End Function
 
-Private Sub Expected1BasedArray()
+' Sets the report file and reads the test list. False stops the run: a missing or malformed list is reported on the Immediate
+' window and no test runs.
+Private Function Expected1BasedArray() As Boolean
     Dim Doc As Document
-    Dim values As Variant
-    Dim i As Long
-    Dim outputString As String
 
     On Error GoTo PROC_ERR
 
@@ -322,7 +343,7 @@ Private Sub Expected1BasedArray()
     If Len(Doc.Path) = 0 Then
         Debug.Print "ActiveDocument has not been saved. Cannot set TestReportFileName."
         Stop
-        Exit Sub
+        Exit Function
     End If
 
     If OneTest = 0 Then
@@ -336,110 +357,18 @@ Private Sub Expected1BasedArray()
         ' preserving the previous report.
     End If
     
-    ' Define the Expected RunTest Result values to store in the array
-    '      RunTest 1  2  3  4  5  6  7  8  9  10 11 12 13 14 15 16     17 18  19 20 21 22 23 24    25 26 27   28  29  30 31 32   33   34 35 36 37  38   39 40 41 42 43 44 45 46 47 48 49  50   51    52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70  71  72 73 74 75 76 77 78 79 80 81 82     83     84 85 86 87 88 89 90 91 92 93 94 95 96 97 98)
-    ' Test 100 (CountContractions, RT-84, 2026-11-13): expected 0; it FAILS (15) until the contractions are changed to the full forms in the docm.
-    ' Tests 101 and 102 (RT-146a, V-1 and V-2 of rvw/Code_review 2026-11-27.md section 8, 2026-11-28): 101 CountNoteDoubleSpaces expected 0 (Test 1 reads the main story only); 102 CountSoftHyphens expected 7553 = 7512 main story + 41 footnotes (the owner's hand-set optional hyphens, measured on docm 56b7d1ed; a word replacement by Find silently removes one).
-    ' Test 103 (owner 2026-11-29): CountSpacedEmDashes expected 0 - an em dash has no space before or after it, as in the verse text (219 em dashes, none spaced); found 3 outside the verses (p18988 twice, footnote 103).
-    ' Test 105 (RT-142, owner 2026-12-01): CountBackMatterMismatches expected 0 - the Names of God appendix equals frontmatter/rwb-back-matter.txt (paragraphs, styles, text, italics, place, header).
-    ' Test 16 moved 2026-12-02 (owner-approved, the docm decides): 33877 to 33878 (+1 paragraph: the Contents row 'Names of God' added by basPageLists.RegeneratePageListsInDocm, FU-143; the session docm 153a7b45 against the pre-session copy d2144e84: only index and Contents rows changed).
-    ' Test 108 (K-12, owner 2026-12-06): CountDivineNamePlaceMismatches expected 0 - the 645 LORD places of the pinned list census/divine-name-lord-places.tsv carry DivineName or DivineNameEmphasis and no other run does (basDivineNameStyle).
-    ' Tests 106 and 107 (FU-143, owner 2026-12-02): CountBibleIndexPageMismatches and CountContentsPageMismatches expected 0 - the page numbers of the Bible index and the Contents equal the displayed page of their targets (basPageLists; measured 70 wrong before the first RegeneratePageListsInDocm).
-    ' Test 104 (owner 2026-11-29): CountEncodingDamage expected 0 - no C1 control character U+0080 to U+009F and no replacement character U+FFFD (the marks of text decoded with the wrong encoding); wrong in every language.
-    ' Baselines moved 2026-11-12 by the RWB front matter (RT-22a, follow-up FU-46): 3 front sections (Test 27 and 50: 145 to 148; Test 28: 79 to 82),
-    ' 16 front paragraphs (Test 16: 33826 to 33842), 6 RWBFront paragraph styles (Test 49: 41 to 47), the ". (" before the licence URL in the
-    ' copyright line (Test 9: 7 to 8) and the tab-only footer: the three tab-only spacers of the old first section are replaced by the first front
-    ' section's own tab-only footer (Word does not keep an empty footer), which Test 47 reads once for each of the 6 sections that link to it
-    ' (Test 47: 3 to 6). Tests 36 and 50 stay at 0 and 148 once the front sections use TheFooters and TheHeaders.
-    ' Test 16 and Test 49 moved 2026-11-15 (owner-approved, the docm decides): Test 16 33842 to 33853 (+11 paragraphs: the Foreword, 10, and the trademark paragraph, 1);
-    ' Test 49 47 to 45 (the Header and Footer paragraph styles are no longer used after the RT-84 fix, so 41 + 6 RWBFront - 2 = 45; Test 84 now 0).
-    ' Test 16 moved again 2026-11-18 (owner-approved, the docm decides): 33853 to 33855 (+2 paragraphs: the Foreword split made by the owner in the docm session of 2026-11-17; proved by the session logs: 33853 after the 14-edit run, 33855 when the question word order run opened).
-    ' Tests 16, 27, 29, 49 and 50 moved 2026-12-01 (owner-approved, the docm decides) by the Names of God appendix (RT-142, inserted after
-    ' Revelation as its own section): Test 16 33855 to 33877 (+21 appendix paragraphs and the empty carrier of its section break), Tests 27
-    ' and 50 148 to 149 (+1 section), Test 29 66 to 67 (its header 'Names of God' is a title-only header without the tab, decision L-2),
-    ' Test 49 45 to 47 (+RWBBackHeading, RWBBackBody). Test 99 allows RWBFrontItalic inside those two styles (decision L-4).
-    ' Tests 16 and 102 moved 2026-12-06 (owner-approved, the docm decides): Test 16 33878 to 33877 (-1 paragraph: the owner deleted the
-    ' appendix paragraph 'A complete list of these quotations is planned for a later edition.'); Test 102 7553 to 7556 (main 7512 to
-    ' 7515: three soft hyphens the owner set by hand, in the Foreword 'It is recognized...' paragraph, 'belong-ing' in the appendix
-    ' introduction and 'com-plete' in its New Testament paragraph; footnotes still 41). Docm 70290f7d, run 20261206-223951.
-    ' Tests 9, 16 and 102 moved 2026-12-12 (owner-approved, the docm decides) by the owner's front-matter edits of 2026-12-11 (docm
-    ' 31578b48; frontmatter/rwb-front-matter.txt): the CC0 dedication and the ISBN placeholder line removed from the copyright page.
-    ' Test 9 8 to 7 (the '. (' before the CC0 licence URL, added 2026-11-12, is gone); Test 16 33877 to 33875 (-2 paragraphs);
-    ' Test 102 7556 to 7554 (main 7515 to 7513: the hand-set soft hyphens 'mod-ify' and 'app-reciated' of the CC0 paragraph; footnotes
-    ' still 41). Docm 2fed1116, run 20261212-191326 (105 of 108, these three only).
-    ' Tests 16, 93 and 109 moved 2026-12-27 (R1224-18, owner decisions 2026-12-27; values measured on a copy of docm c91ba66a with
-    ' the six Historical Parallels timelines rebuilt as tables, aeBibleAddin plan R1224-18 section 8): Test 16 33875 to 34079 (+34
-    ' paragraphs per table: 6 rows, 26 cells, 6 row ends); Test 93 2 to 38 (every table row brings one Normal row-end paragraph
-    ' that cannot be restyled: the 2 of the index tables plus 6 per timeline table); Test 109 CountParallelsTimelineMismatches
-    ' expected 0 (the six timelines equal data/historical-parallels.en-US.txt). They hold once RebuildParallelsTimelinesInDocm has run.
-    values = Array(0, 0, 0, 0, 0, 0, 0, 0, 7, 1, 0, 0, 0, 0, 1, 34079, 0, 66, 0, 0, 3, 0, 0, 1000, 1, 0, 149, 82, 67, 0, 1, 191, 191, 0, 0, 0, 99, 145, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 47, 149, 1189, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 75, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31102, 31102, 0, 0, 0, 0, 6, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 7554, 0, 0, 0, 0, 0, 0, 0)
-
-    ' Convert to a 1-based array
-    oneBasedExpectedArray = ConvertToOneBasedArray(values)
-
-    ' Output the values in the 1-based array
-    'For i = 1 To UBound(oneBasedExpectedArray)
-    '    Debug.Print "Index " & i & ": " & oneBasedExpectedArray(i)
-    'Next i
-
-' COMMENT OUT THE TEST HEADER OUTPUT
-'    ' Access the array elements to write a string output of 15 expected results on one line
-'    For i = LBound(oneBasedExpectedArray) To 15
-'        outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
-'        ' Trim the trailing space
-'        outputString = Trim(outputString)
-'    Next i
-'    Debug.Print outputString
-'    If TestReportFlag And OneTest = 0 Then BufAppend outputString
-'
-'    ' Next 15 results
-'    outputString = ""
-'    For i = 16 To 30
-'        outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
-'        ' Trim the trailing space
-'        outputString = Trim(outputString)
-'    Next i
-'    Debug.Print outputString
-'    If TestReportFlag And OneTest = 0 Then BufAppend outputString
-'
-'    ' Next 15 results
-'    outputString = ""
-'    For i = 31 To 45
-'        outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
-'        ' Trim the trailing space
-'        outputString = Trim(outputString)
-'    Next i
-'    Debug.Print outputString
-'    If TestReportFlag And OneTest = 0 Then BufAppend outputString
-'
-'    ' Next 15 results
-'    outputString = ""
-'    For i = 46 To 60
-'        outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
-'        ' Trim the trailing space
-'        outputString = Trim(outputString)
-'    Next i
-'    Debug.Print outputString
-'    If TestReportFlag And OneTest = 0 Then BufAppend outputString
-'
-'    ' Next results
-'    outputString = ""
-'    For i = 61 To UBound(oneBasedExpectedArray)
-'        outputString = outputString & " Test(" & i & ")" & oneBasedExpectedArray(i) & " "
-'        ' Trim the trailing space
-'        outputString = Trim(outputString)
-'    Next i
-'    Debug.Print outputString
-'    If TestReportFlag And OneTest = 0 Then BufAppend outputString
+    ' The expected values, conditions and labels are in data/tests.tsv (R1217-19 MP-2); its comment lines keep the baseline
+    ' history that stood here above the old Array.
+    Expected1BasedArray = LoadTestList(Doc.Path)
 
 PROC_EXIT:
-    Exit Sub
+    Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Expected1BasedArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "Expected1BasedArray"
     Resume PROC_EXIT
-End Sub
+End Function
 
 '==================================================================
 ' Manually update with values of tests that are to be skipped
@@ -950,7 +879,7 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
             ' Set up arrays for actual and expected results
             Call InitializeGlobalResultArrayToMinusOne
             Call MakeSkipTestArray
-            Call Expected1BasedArray
+            If Not Expected1BasedArray Then Exit Function
             ' Set up array of contractions
             Call CreateContractionArray
             
@@ -1228,250 +1157,15 @@ End Function
 ' Function: GetTestDescription
 '
 ' Purpose:
-'   Returns a one-line plain-English description for each test slot,
-'   emitted as a subordinate line under the PASS/FAIL header in
-'   RUN_THE_TESTS output and rpt/TestReport.txt. SSOT for slot
-'   descriptions; consumed by RunTest and OutputTestReport.
-'
-' Contract:
-'   Returns "" for any slot that has not yet been authored. Callers
-'   suppress emission when the return is empty, so an unfilled slot
-'   degrades silently to the current (description-less) output.
-'
-' Authoring:
-'   Break out individual Case branches as each slot is described.
-'   Keep each description to a single short sentence; the report line
-'   wraps but is not widened.
+'   The one-line description of a test, printed under its PASS/FAIL line in
+'   RUN_THE_TESTS output and rpt/TestReport.txt. The text is in
+'   data/tests.<tag>.txt beside the docm (R1217-19 MP-2, 2026-12-31): the
+'   key is the test number. Returns "" for a test with no description;
+'   callers then print no line. Public: tools/word-com/compile-check.vbs
+'   calls it as its compile probe.
 '====================================================================
 Public Function GetTestDescription(num As Long) As String
-    Select Case num
-    Case 1
-        GetTestDescription = "Rule: Multiple spaces are not allowed in text - CountDoubleSpaces should return 0"
-    Case 2
-        GetTestDescription = "Rule: Multiple spaces are not allowed in shapes - CountDoubleSpacesInShapes should return 0"
-    Case 3
-        GetTestDescription = "Rule: Spaces are not allowed before the paragraph mark - CountSpaceFollowedByCarriageReturn should return 0"
-    Case 4
-        GetTestDescription = "Rule: Multiple tabs are not allowed in the document - CountDoubleTabs should return 0"
-    Case 5
-        GetTestDescription = "Rule: No approved styles in the Styles ribbon gallery - CountApprovedStylesInGallery should return 0"
-    Case 6
-        GetTestDescription = "Detects runs of length >= 2 with three exceptions - CountConsecutiveEmptyParagraphsNotPrecedingBreak should return 0"
-    Case 7
-        GetTestDescription = "Rule: No space-before-digit inside Chapter Verse marker style (catches '1: 1' typos where the verse number is preceded by an extra space) - CountStyleWithSpaceAndNumber should return 0"
-    Case 8
-        GetTestDescription = "Rule: No digit-followed-by-space inside Verse marker style (catches verse numbers with a trailing space before the verse text) - CountStyleWithNumberAndSpace should return 0"
-    Case 9
-        GetTestDescription = "Detects '. (' sequences - a legacy footnote artifact; the expected Count holds tolerated remaining occurrences - CountPeriodSpaceLeftParenthesis should match the expected baseline"
-    Case 10
-        GetTestDescription = "Rule: Non-breaking spaces (^s) in the document - baseline 1 (intentional usage); growth indicates accidental insertion - CountNonBreakingSpaces should match the expected baseline"
-    Case 11
-        GetTestDescription = "Rule: No digit-dash-digit patterns in body text (verse ranges like '12-34' should use en-dash or be spelled differently) - CountFindNumberDashNumber should return 0"
-    Case 12
-        GetTestDescription = "Rule: No digit-dash-digit patterns in footnote text (same rule as Test 11, applied to footnotes) - CountNumberDashNumberInFootnotes should return 0"
-    Case 13
-        GetTestDescription = "Rule: Empty paragraphs must not carry a theme color (catches paragraph marks formatted with an inherited theme color from prior content) - CountEmptyParasWithNoThemeColor should return 0"
-    Case 14
-        GetTestDescription = "Rule: No pilcrows colored white (an old hiding-trick anti-pattern that masks empty paragraphs) - CountWhiteParagraphMarks should return 0"
-    Case 15
-        GetTestDescription = "Rule: No section has 'Different First Page' set in PageSetup, except Section 1 - Section 1 intentionally keeps it set as part of the Ctrl-A paste-into-new-Doc recovery mechanism (confirmed by operator 2026-09-14) - CountSectionsWithDifferentFirstPage should return 1"
-    Case 16
-        GetTestDescription = "Count of paragraphs in the document - CountTotalParagraphs should return >33000 adjust expected to final release value"
-    Case 17
-        GetTestDescription = "Rule: There should be no active hyperlinks as the current main target is print - CountActiveHyperlinks should return 0"
-    Case 18
-        GetTestDescription = "Rule: Heading 1 is only used for each book of the Bible - CountHeading1 should return 66"
-    Case 19
-        GetTestDescription = "Rule: No empty paragraphs after Heading 2, it is only used for each Book Chapter - CountEmptyParasAfterH2 should return 0"
-    Case 20
-        GetTestDescription = "Rule: No footnote reference is immediately followed by a digit (catches malformed numbering or paste errors where verse numbers run into footnote markers) - CountFootnotesFollowedByDigit should return 0"
-    Case 21
-        GetTestDescription = "Rule: Every footnote reference is followed by a space character (allowed exceptions: end-of-paragraph, and 3 deliberate em dash cases where no space is wanted before the dash - baseline 3, confirmed in the docm XML 2026-10-17) - CountNotSpacesAfterFootnoteReferences should return 3"
-    Case 22
-        GetTestDescription = "Rule: Whitespace-padded empty paras (spaces around the pilcrow) - CountWhitespacePaddedEmptyParagraphs should match the expected baseline"
-    Case 23
-        GetTestDescription = "Rule: No Heading 2 paragraph is preceded by an empty paragraph (H2 supplies its own SpaceBefore; preceding empties are accidental scaffolding) - CountDeleteEmptyParagraphsBeforeHeading2 should return 0"
-    Case 24
-        GetTestDescription = "Total Count of footnote references; drift from the expected baseline indicates added/removed footnotes that need review - CountFootnoteReferences should match the expected baseline"
-    Case 25
-        GetTestDescription = "Rule: Footnote reference marks share exactly one color across the document (catches accidental color drift on individual refs) - CountFootnoteReferenceColors should return 1"
-    Case 26
-        GetTestDescription = "Rule: No primary header in any section is empty (every section must carry its expected header content) - CheckAllHeaders(Empty) should return 0"
-    Case 27
-        GetTestDescription = "Count of populated primary headers - matches the expected populated-section Count; drift indicates added/removed sections - CheckAllHeaders(NotEmpty) should match the expected baseline"
-    Case 28
-        GetTestDescription = "Rule: All headers with no text should have a tab - CountTabFollowedByParagraphMarkInHeaders should match the expected baseline"
-    Case 29
-        GetTestDescription = "Count of header paragraphs that lack a tab character - tolerated section/title-only headers without the tab-positioned page number - CountParagraphsWithoutTabInHeaders should match the expected baseline"
-    Case 30
-        GetTestDescription = "Count of primary-header paragraphs whose style is NOT TheHeaders - tolerated exceptions; the source comment claiming expected 0 is stale - CountHeaderStyleUsage should match the expected baseline"
-    Case 31
-        GetTestDescription = "Rule: Every primary header has exactly one paragraph mark (function early-exits via MsgBox on any section with more than 1) - CountParagraphMarksPerHeaderSection should return 1"
-    Case 32
-        GetTestDescription = "Total manual linefeeds (^l) in body text - paired with Test 33 to verify all are space-preceded - CountLinefeed should match the expected baseline"
-    Case 33
-        GetTestDescription = "Subset of body linefeeds preceded by a space - must equal Test 32 to confirm every linefeed has the required leading space - CountLinefeed(space) should match the expected baseline"
-    Case 34
-        GetTestDescription = "Total manual line breaks (Chr(11)) inside footnote text - paired with Test 35 to verify all are space-preceded - CountManualLineBreaksAndWithSpace should match the expected baseline"
-    Case 35
-        GetTestDescription = "Subset of footnote line breaks preceded by a space - must equal Test 34 to confirm every footnote break has the required leading space - CountManualLineBreaksAndWithSpace(space) should match the expected baseline"
-    Case 36
-        GetTestDescription = "Rule: No footer paragraph uses the built-in Footer style (footers must use the custom TheFooters style) - CountFooterParagraphsWithFooterStyle should return 0"
-    Case 37
-        GetTestDescription = "Count of body paragraphs containing only tab+CR - intentional tab-only paragraphs in body, plus the unavoidable final-Doc trailing tab - CountDocTabOnlyParagraphs should match the expected baseline"
-    Case 38
-        GetTestDescription = "Count of empty paragraphs (Range.Text = Chr(13) only); in practice almost all are structural carriers for Section/Page breaks (SBNP/SBC/PBB) classified in rpt\EmptyParagraphs.txt - CountEmptyParagraphs should match the expected baseline. Paired with Test 80 for the truly-bare subset."
-    Case 39
-        GetTestDescription = "Rule: No paragraph mark carries Arial Black 8pt + black/automatic font (paragraph marks must not inherit body-text formatting from surrounding runs) - CountParagraphMarks_ArialBlack should return 0"
-    Case 40
-        GetTestDescription = "Rule: No paragraph mark carries Arial Black 8pt + DarkRed font (catches a specific stray-formatting pattern that escaped the EmphasisRed character style) - CountParagraphMarks_ArialBlackDarkRed should return 0"
-    Case 41
-        GetTestDescription = "Rule: Any run styled Words of Jesus with Arial Black 8pt DarkRed must also use the EmphasisRed character style (catches red-formatted text that bypassed the SSOT character style) - Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed should return 0"
-    Case 42
-        GetTestDescription = "Rule: No word in any Footnote Text paragraph is bold (footnotes use plain formatting; bold belongs in body text only) - CountBoldFootnotesWordLevel should return 0"
-    Case 43
-        GetTestDescription = "Rule: No paragraph mark carries DarkRed color (broader version of Test 40 - catches DarkRed pilcrows at any font/size) - CountParagraphMarksWithDarkRedFormatting should return 0"
-    Case 44
-        GetTestDescription = "Rule: No custom or linked style uses a hand-typed off-palette font color (must be wdColorAutomatic or a defined-palette color; theme-color use is also flagged) - AuditNonPaletteStyleColors should return 0"
-    Case 45
-        GetTestDescription = "Rule: Every visible style is either in the approved-styles SSOT or properly hidden (Priority=99 + QuickStyle=False + UnhideWhenUsed=False) - CountUnapprovedVisibleStyles should return 0"
-    Case 46
-        GetTestDescription = "Rule: Every run styled BookHyperlink has the exact expected font (Carlito 9pt + DarkBlue + single underline); the one-form hyperlink rule integrity check - AuditBookHyperlinkStyling should return 0"
-    Case 47
-        GetTestDescription = "Count of footer paragraphs containing only a tab character - intentional tab-only spacers for footer alignment - CountTabOnlyParagraphs(Footer) should match the expected baseline"
-    Case 48
-        GetTestDescription = "Rule: No style uses the Liberation Sans Narrow font (the font was retired from the project; any style still referencing it is a regression) - AuditLiberationSansNarrowStyleDetails should return 0"
-    Case 49
-        GetTestDescription = "Writes rpt/Style Usage Distribution.txt and returns the Count of distinct paragraph styles used; drift signals a new style appeared or one fell out of use - CountAuditStyles_ToFile should match the expected baseline"
-    Case 50
-        GetTestDescription = "Writes rpt/HeaderFooterAudit.txt and returns totalSections on success (-1 on header/footer style drift); the expected baseline matches the document's section Count - SummarizeHeaderFooterAuditToFile should match the expected baseline"
-    Case 51
-        GetTestDescription = "Count of paragraphs styled Heading 2 - CountHeading2 should match the expected baseline"
-    Case 52
-        GetTestDescription = "Rule: No instances of the contraction 'wouldn't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 53
-        GetTestDescription = "Rule: No instances of the contraction 'isn't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 54
-        GetTestDescription = "Rule: No instances of the contraction 'let's' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 55
-        GetTestDescription = "Rule: No instances of the contraction 'i'm' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 56
-        GetTestDescription = "Rule: No instances of the contraction 'hasn't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 57
-        GetTestDescription = "Rule: No instances of the contraction 'didn't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 58
-        GetTestDescription = "Rule: No instances of the contraction 'don't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 59
-        GetTestDescription = "Rule: No instances of the contraction 'haven't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 60
-        GetTestDescription = "Rule: No instances of the contraction 'weren't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 61
-        GetTestDescription = "Rule: No instances of the contraction 'aren't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 62
-        GetTestDescription = "Rule: No instances of the contraction 'can't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 63
-        GetTestDescription = "Rule: No instances of the contraction 'shouldn't' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 64
-        GetTestDescription = "Rule: No instances of the contraction 'it's' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 65
-        GetTestDescription = "Rule: No instances of the contraction 'spirit's' (U+2019 apostrophe) - Bible text uses uncontracted forms - CountContraction should return 0"
-    Case 66
-        GetTestDescription = "Rule: No regular space immediately before a closing single quote U+2019 (space + curly apostrophe) - the expected baseline holds one known tolerated occurrence; growth indicates typographic regression - CountContraction should match the expected baseline"
-    Case 67
-        GetTestDescription = "Rule: No regular space immediately before a closing double quote U+201D (causes a visible gap between text and the quote glyph) - CountContraction should return 0"
-    Case 68
-        GetTestDescription = "Rule: No narrow no-break space U+202F immediately before a closing single quote U+2019 (this NNBSP+quote sequence is a known paste artifact) - CountContraction should return 0"
-    Case 69
-        GetTestDescription = "Rule: No narrow no-break space U+202F immediately before a closing double quote U+201D (mirror of Test 68 for double quotes) - CountContraction should return 0"
-    Case 70
-        GetTestDescription = "Rule: No open-double + open-single + open-double quote triplet U+201C U+2018 U+201C (flags collisions of nested opening quotes that need proper spacing or glyph substitution) - CountContraction should return 0"
-    Case 71
-        GetTestDescription = "Rule: No close-double + close-single + close-double quote triplet U+201D U+2019 U+201D (mirror of Test 70 for the closing side of nested quotes) - CountContraction should return 0"
-    Case 72
-        GetTestDescription = "Rule: No 'VerseText' paragraph is left- or right-aligned - all VerseText must be justified; OneVersePerPara branch only - CountStyleParagraphsNotAligned(""VerseText"", wdAlignParagraphJustify) should return 0"
-    Case 73
-        GetTestDescription = "Rule: No invisible Unicode characters in any story range - zero-width space U+200B, zero-width non-joiner U+200C, zero-width joiner U+200D, BOM U+FEFF, word joiner U+2060 (common paste artifacts), and since 2026-11-29 the direction marks U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069, U+061C (needed only in a right-to-left edition; language profile groups invisibleCharacters and directionMarks) - CountInvisibleCharacters should return 0"
-    Case 74
-        GetTestDescription = "Integrity: No visually-empty paragraphs carrying inline shapes, fields, or bookmarks - CountEmptyParagraphsWithInlineContent should return 0"
-    Case 75
-        GetTestDescription = "Rule: No approved paragraph style has a non-empty BaseStyle or is linked from a ListTemplate level - guards against the Word List Paragraph numbering-engine hang (EDSG/10-list-paragraph-bug.md) - CountApprovedStylesWithListParagraphRisk should return 0"
-    Case 76
-        GetTestDescription = "Rule: No approved paragraph style has AutomaticallyUpdate=True (prevents silent style-definition drift when a user modifies a paragraph using the style) - CountApprovedStylesWithAutoUpdateOn should return 0"
-    Case 77
-        GetTestDescription = "Rule: No approved style has UnhideWhenUsed=True (closes the symmetric gap to Test 45; prevents silent re-surface of an approved style in the gallery when a run touches it, including via paste) - CountApprovedStylesWithUnhideWhenUsedOn should return 0"
-    Case 78
-        GetTestDescription = "Rule: Every approved style has Priority equal to its 1-based position in GetApprovedStyles() (catches gallery-drag, CopyStylesFromTemplate, or paste-from-elsewhere reordering between PromoteApprovedStyles runs) - CountApprovedStylesWithWrongPriority should return 0"
-    Case 79
-        GetTestDescription = "Rule: No digit-prefixed ordinal suffix (st/nd/rd/th) appears as superscript in body text (e.g. 1st, 2nd, 3rd, 4th) - CountNumericOrdinals should return 0"
-    Case 80
-        GetTestDescription = "Rule: No truly-bare empty paragraphs (pilcrow only, not hosting a Section/Page/Column break - subset of Test 38 filtered to kind=Bare) - CountBareEmptyParagraphs should return 0"
-    Case 81
-        GetTestDescription = "Presence audit: every approved character style (per GetApprovedStylesByType) is present in the document; writes rpt/Character Style Usage.txt - CountAuditCharacterStyles_ToFile should return 0 (no approved character styles missing)"
-    Case 82
-        GetTestDescription = "Count of 'Verse marker' character-styled runs found inside VerseText paragraphs; by design every VerseText paragraph carries one - CountVerseMarker should match the VerseText paragraph baseline (31,102)"
-    Case 83
-        GetTestDescription = "Count of 'Chapter Verse marker' character-styled runs found inside VerseText paragraphs; by design every VerseText paragraph carries one - CountChapterVerseMarker should match the VerseText paragraph baseline (31,102)"
-    Case 84
-        GetTestDescription = "Rule: header paragraphs use 'TheHeaders' and footer paragraphs use 'TheFooters'; no built-in Header/Footer style remains on any header/footer story incl. orphaned first-page/even-page (writes rpt\HeaderFooterStyleAudit.txt) - CountHeaderFooterStyleViolations should return 0"
-    Case 85
-        GetTestDescription = "Rule: every 'PsalmSuperscription' paragraph is left-aligned by design (e.g. 'A Psalm by David...') - CountStyleParagraphsNotAligned(""PsalmSuperscription"", wdAlignParagraphLeft) should return 0"
-    Case 86
-        GetTestDescription = "Rule: every 'Psalms BOOK' paragraph is left-aligned by design - CountStyleParagraphsNotAligned(""Psalms BOOK"", wdAlignParagraphLeft) should return 0"
-    Case 87
-        GetTestDescription = "Rule: no 'Chapter Verse marker'/'Verse marker' character-styled run appears inside a paragraph NOT styled 'VerseText' (a marker-carrying paragraph left mis-styled is counted by AuditVerseMarkerStructure but invisible to ExportDocmVersesToRWBFormat - see rvw/Bug_docm_verse_export_skip_duplicate_2026-09-16.md) - CountMarkerStyleOutsideVerseText should return 0"
-    Case 88
-        GetTestDescription = "Diagnostic: dumps Long/Hex/RGB for every built-in WdColor* constant used in this codebase (wdColorAutomatic/Black/Red/DarkRed/Blue/DarkBlue) plus a live check of what Font.Color reads back as after being set to wdColorAutomatic - unlocks the aeBibleAddin JS port's Cases 39/40/41/43 (see rvw/Plan_vba_color_constants_for_js_port_2026-09-19.md) - AuditColorConstants should return 6"
-    Case 89
-        GetTestDescription = "Rule: no run anywhere carries the built-in 'Hyperlink' character style - every visible-as-link run must already be BookHyperlink (see EDSG/01-styles.md 'Companion rule'). Closes a gap left when LockBookHyperlinks' step 1 (migrate built-in Hyperlink to BookHyperlink) became fullSweep-only 2026-09-21 for save-time performance - CountBuiltInHyperlinkStyleRuns should return 0"
-    Case 90
-        GetTestDescription = "Rule: no space immediately before closing punctuation (, . : ; ! ? or closing paren) anywhere in the document - formatting-consistency check, caught first as a recurring typo pattern during R15 WEBU review (Isaiah 36:1, 39:3) - CountSpaceBeforePunctuation should return 0"
-    Case 91
-        GetTestDescription = "Rule: every VerseText paragraph's parsed verse number matches an expected-next-verse counter that starts at 1 per chapter and increments after every verse (content-aware CVM/VM check, catching a stray/missing digit that Tests 82/83/87's presence-only checks cannot - see rvw/Bug_jeremiah_37_10_stray_cvm_marker_2026-10-04.md) - CountSequentialVerseNumberViolations should return 0"
-    Case 92
-        GetTestDescription = "Rule: no paragraph anywhere carries the unapproved built-in 'Plain Text' style - found 2026-10-06 during the RadiantWordBible scripture-only export investigation (8 occurrences: 2 deliberate tab+CR vertical-space markers, 3 genuinely-bare Chr(13) paragraphs, 3 bare Chr(12) section-break-carrier paragraphs - none of these three kinds should ever carry 'Plain Text'). Correct replacement style is context-dependent, not universal: 'BodyText' where the paragraph is literally part of a section-break mechanic (confirmed via the unaffected Exodus title-to-body boundary precedent); 'BodyTextTopLineCPBB' where it's a spacer immediately before a major heading without itself being a section break (confirmed live on 3 of the 8 occurrences) - CountPlainTextStyleParagraphs should return 0"
-    Case 93
-        GetTestDescription = "Rule: no paragraph anywhere carries the unapproved built-in 'Normal' style, EXCEPT the row-end paragraphs of tables, 38 (the 2 of the two Bible Index tables and 6 for each of the six Historical Parallels timeline tables, R1224-18 2026-12-27) - found 2026-10-07 during the RadiantWordBible scripture-only export's Pass 3 (originally 3 occurrences; 1 was a genuine residual, fixed via basFixDocxRoutines.ReplaceNormalWithBodyText; the other 2, at the paragraph Word requires between/after the document's two adjacent Bible Index tables, cannot be restyled away from 'Normal' by any means tried - VBA, Immediate-window repro, or the Word UI directly - see EDSG/01-styles.md 'Known exception, confirmed 2026-10-07'). Expected value is 38, not 0: every table row has one such Normal row-end paragraph (EDSG/01-styles.md) - re-diagnose rather than assume regression if this Count changes, since it is tied to the tables' rows - CountNormalStyleParagraphs should return 38"
-    Case 94
-        GetTestDescription = "Rule: the verse-marker structure matches the canonical 66-book data - per book Heading 1/Heading 2 counts, per-chapter Verse marker counts and Chapter Verse marker coverage (was a separate manual step run before release; automated 2026-10-16 so the release gate can read its Result; writes rpt\VerseStructureAudit.txt) - AuditVerseMarkerStructureIssueCount should return 0"
-    Case 95
-        GetTestDescription = "Rule: the text is set in free fonts only - every run resolves to Carlito, Noto Sans or Liberation Serif (owner rule 2026-11-07; the fonts that ship with Office and Windows restrict printing and distribution). Reads the font of every run through Word Find in every story and counts the runs outside the allowlist (found 2026-11-07: 18 verse runs, 7 DatAuthRef, 1 footnote, 3 BodyText non-Latin; cleaned by basDocmHygiene.FixDirectFontRuns) - CountFontRunsOutsideAllowlist should return 0"
-    Case 96
-        GetTestDescription = "Rule: no VerseText paragraph carries a language other than the edition's verse language - English (US) unless the docm property rwb.verseLanguage names another tag (RT-146d, I18N-8, 2026-11-28) - neither on a run nor on a paragraph mark (found 2026-11-10: 17 paragraph marks and 11 text stretches tagged de-DE; cleaned by basDocmHygiene.FixVerseTextLanguage). Characters outside VerseText, for example the German tags in BibleIndexList, are out of scope (follow-up FU-1) - CountVerseRunsNotEnglish should return 0"
-    Case 97
-        GetTestDescription = "Rule: the document theme fonts and the font slots of the paragraph and character styles name only the three free fonts - Latin, complex script and East Asian slots; a theme token such as +Body Asian counts as the font its theme slot resolves to, an empty slot is fine (found 2026-11-10: Aptos theme, 327 slots naming Calibri, Times New Roman, Arial Unicode MS or MS Mincho; cleaned by basDocmHygiene.FixThemeFonts and FixStyleSlotFonts). The per-script fallback names inside the theme file are RT-40b - CountThemeAndStyleSlotFontsOutsideAllowlist should return 0"
-    Case 98
-        GetTestDescription = "Rule: no run in a VerseText paragraph carries direct run formatting other than a character style, a language, fonts or the noProof proofing flag (owner decision 2026-11-10: the whole text is marked do-not-check-spelling) - the other tests own language and fonts (found 2026-11-10: bold, complex bold and complex size 9 on spaces, and colour auto overriding the red of Words of Jesus in 2 places; cleaned by basDocmHygiene.FixStrayVerseFormatting). Read from Content.WordOpenXML, about 15 s - CountStrayDirectFormattingRuns should return 0"
-    Case 99
-        GetTestDescription = "Rule: the RWB front matter and the Study Bible are kept apart (RT-24, 2026-11-12) - the leading RWBFront sections hold only RWBFront paragraph styles and no footnote, endnote, field, hyperlink, table, shape or comment, and no RWBFront style is used after them (RT-142: the italic RWBFrontItalic is allowed inside the back-matter styles RWBBackHeading and RWBBackBody) - CountFrontMatterSeparationViolations should return 0"
-    Case 100
-        GetTestDescription = "Rule: formal voice (owner decision 2026-11-13, FU-51, RT-84) - no VerseText paragraph holds a contraction: a word ending in an apostrophe (U+2019) plus ll, re, ve, d, m or n't, or the word let's; the possessive 's is not a contraction - CountContractions (basFormalVoice) should return 0; Tests 60 to 65 still test their named forms"
-    Case 101
-        GetTestDescription = "Rule: no footnote or endnote holds a double space (RT-146a V-1, 2026-11-28) - Test 1 CountDoubleSpaces searches the main story only, and the quotation edits of 2026-11-27 left double spaces in 3 footnotes that no test saw; CountNoteDoubleSpaces reads the footnote and endnote stories; expected 0."
-    Case 102
-        GetTestDescription = "Rule: the owner's hand-set optional hyphens are kept (RT-146a V-2, 2026-11-28) - a word replacement by Find silently removes one and nothing counted them; CountSoftHyphens counts Chr(31) in the main story and the footnotes; expected 7556 (7515 main + 41 footnotes; 7553 on docm 56b7d1ed, +3 owner soft hyphens 2026-12-06); a changed count needs the owner's decision before the baseline moves."
-    Case 103
-        GetTestDescription = "Rule: an em dash has no space before or after it (owner 2026-11-29: the verse text uses none, 219 em dashes) - neither a space nor a no-break space next to U+2014 in the body or the footnotes; found 3 outside the verses (p18988 twice, footnote 103); CountSpacedEmDashes expected 0."
-    Case 105
-        GetTestDescription = "Rule: the back matter equals its approved text file (RT-142, owner 2026-12-01) - the Names of God appendix after Revelation (styles RWBBackHeading and RWBBackBody, italics RWBFrontItalic, the divine name DivineName - K-12 2026-12-06) holds exactly the paragraphs of frontmatter/rwb-back-matter.txt beside the docm, in order, with the same style, text, italic spans and divine-name spans; it is its own section directly after the last verse, with the header of its first heading, not linked (L-2), and no back-matter paragraph stands elsewhere - CountBackMatterMismatches expected 0"
-    Case 106
-        GetTestDescription = "Rule: the Bible index page numbers are right (FU-143, owner 2026-12-02) - each of the 66 BibleIndexList rows ends with the page on which the Heading 1 of its book starts, as the page shows it (the displayed number in the number style of the book's section); typed numbers, no fields; regenerate with basPageLists.RegeneratePageListsInDocm - CountBibleIndexPageMismatches expected 0"
-    Case 108
-        GetTestDescription = "Rule: the LORD places are styled (K-12, owner 2026-12-05/06) - every place of the pinned list census/divine-name-lord-places.tsv beside the docm (the n-th whole word Lord of a verse that stands for YHWH, 645 places, copied from aeRWB census/divine-name-lord-edits.tsv) is found with its context and carries DivineName (DivineNameEmphasis inside EmphasisBlack), and no other run in a verse paragraph carries those styles (the appendix's divine names are Test 105's, 2026-12-06); built after step 2 styled the 645 places - CountDivineNamePlaceMismatches expected 0"
-    Case 107
-        GetTestDescription = "Rule: the Contents page numbers are right (FU-143, owner 2026-12-02) - each ContentsRef row ends with the displayed page of its target (the table ContentsTargets in basPageLists, written once: style and text of the target, a text box or group by its anchor; roman in the front matter), every target has a row, every row has a target and the rows stand in the order of the pages (Names of God after The New Testament); a document without a Contents has nothing to check - CountContentsPageMismatches expected 0"
-    Case 104
-        GetTestDescription = "Rule: no encoding damage (owner 2026-11-29) - no C1 control character U+0080 to U+009F and no replacement character U+FFFD in the body, footnotes or endnotes; these mark text that was decoded with the wrong encoding (for example a paste from a mis-read file) and are wrong in every language; measured 0 on docm 3d024139; CountEncodingDamage expected 0."
-    Case 109
-        GetTestDescription = "Rule: the six Historical Parallels timelines equal their data file (R1224-18, owner 2026-12-27) - the" & _
-            " bookmarks HP_Timeline_1 to HP_Timeline_6 each hold a 6-row table (per history: title and end label, six labels, a" & _
-            " baseline row of shaded cells) whose texts equal data/historical-parallels.<tag>.txt beside the docm, whose baseline is" & _
-            " black with segment n blue in both histories of timeline n, and no timeline drawing is left -" & _
-            " CountParallelsTimelineMismatches should return 0"
-    Case 7 To 78
-        GetTestDescription = ""
-    Case Else
-        GetTestDescription = ""
-    End Select
+    GetTestDescription = TestText(CStr(num))
 End Function
 
 Private Function GetPassFail(TestNum As Long) As Boolean
@@ -1488,309 +1182,7 @@ Private Function GetPassFail(TestNum As Long) As Boolean
     m_ErrorArray(TestNum) = ""
     m_lastHint = ""             ' reset hint before calling any Count function
 
-    Select Case TestNum
-    Case 1
-        ResultArray(TestNum) = CountDoubleSpaces
-        m_HintArray(TestNum) = m_lastHint
-    Case 2
-        ResultArray(TestNum) = CountDoubleSpacesInShapes
-        m_HintArray(TestNum) = m_lastHint
-    Case 3
-        ResultArray(TestNum) = CountSpaceFollowedByCarriageReturn
-        m_HintArray(TestNum) = m_lastHint
-    Case 4
-        ResultArray(TestNum) = CountDoubleTabs
-        m_HintArray(TestNum) = m_lastHint
-    Case 5
-        ResultArray(TestNum) = CountApprovedStylesInGallery
-        m_HintArray(TestNum) = m_lastHint
-        m_HintArray(TestNum) = m_lastHint
-    Case 6
-        ResultArray(TestNum) = CountConsecutiveEmptyParagraphsNotPrecedingBreak
-        m_HintArray(TestNum) = m_lastHint
-    Case 7
-        ResultArray(TestNum) = CountStyleWithSpaceAndNumber
-        m_HintArray(TestNum) = m_lastHint
-    Case 8
-        ResultArray(TestNum) = CountStyleWithNumberAndSpace
-        m_HintArray(TestNum) = m_lastHint
-    Case 9
-        ResultArray(TestNum) = CountPeriodSpaceLeftParenthesis
-        m_HintArray(TestNum) = m_lastHint
-    Case 10
-        ResultArray(TestNum) = CountNonBreakingSpaces
-        m_HintArray(TestNum) = m_lastHint
-    Case 11
-        ResultArray(TestNum) = CountFindNumberDashNumber
-        m_HintArray(TestNum) = m_lastHint
-    Case 12
-        ResultArray(TestNum) = CountNumberDashNumberInFootnotes
-        m_HintArray(TestNum) = m_lastHint
-    Case 13
-        ResultArray(TestNum) = CountEmptyParasWithNoThemeColor
-        m_HintArray(TestNum) = m_lastHint
-    Case 14
-        ResultArray(TestNum) = CountWhiteParagraphMarks
-        m_HintArray(TestNum) = m_lastHint
-    Case 15
-        ResultArray(TestNum) = CountSectionsWithDifferentFirstPage
-        m_HintArray(TestNum) = m_lastHint
-    Case 16
-        ResultArray(TestNum) = CountTotalParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 17
-        ResultArray(TestNum) = CountActiveHyperlinks
-        m_HintArray(TestNum) = m_lastHint
-    Case 18
-        ResultArray(TestNum) = CountHeading1
-        m_HintArray(TestNum) = m_lastHint
-    Case 19
-        ResultArray(TestNum) = CountEmptyParasAfterH2
-        m_HintArray(TestNum) = m_lastHint
-    Case 20
-        ResultArray(TestNum) = CountFootnotesFollowedByDigit
-        m_HintArray(TestNum) = m_lastHint
-    Case 21
-        ResultArray(TestNum) = CountNotSpacesAfterFootnoteReferences
-        m_HintArray(TestNum) = m_lastHint
-    Case 22
-        ResultArray(TestNum) = CountWhitespacePaddedEmptyParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 23
-        ResultArray(TestNum) = CountDeleteEmptyParagraphsBeforeHeading2
-        m_HintArray(TestNum) = m_lastHint
-    Case 24
-        ResultArray(TestNum) = CountFootnoteReferences
-        m_HintArray(TestNum) = m_lastHint
-    Case 25
-        ResultArray(TestNum) = CountFootnoteReferenceColors
-        m_HintArray(TestNum) = m_lastHint
-    Case 26
-        ResultArray(TestNum) = CheckAllHeaders("Empty")
-        m_HintArray(TestNum) = m_lastHint
-    Case 27
-        ResultArray(TestNum) = CheckAllHeaders("NotEmpty")
-        m_HintArray(TestNum) = m_lastHint
-    Case 28
-        ResultArray(TestNum) = CountTabFollowedByParagraphMarkInHeaders
-        m_HintArray(TestNum) = m_lastHint
-    Case 29
-        ResultArray(TestNum) = CountParagraphsWithoutTabInHeaders
-        m_HintArray(TestNum) = m_lastHint
-    Case 30
-        ResultArray(TestNum) = CountHeaderStyleUsage
-        m_HintArray(TestNum) = m_lastHint
-    Case 31
-        ResultArray(TestNum) = CountParagraphMarksPerHeaderSection
-        m_HintArray(TestNum) = m_lastHint
-    Case 32
-        ResultArray(TestNum) = CountLinefeed
-        m_HintArray(TestNum) = m_lastHint
-    Case 33
-        ResultArray(TestNum) = CountLinefeed(" ")
-        m_HintArray(TestNum) = m_lastHint
-    Case 34
-        ResultArray(TestNum) = CountManualLineBreaksAndWithSpace
-        m_HintArray(TestNum) = m_lastHint
-    Case 35
-        ResultArray(TestNum) = CountManualLineBreaksAndWithSpace(" ")
-        m_HintArray(TestNum) = m_lastHint
-    Case 36
-        ResultArray(TestNum) = CountFooterParagraphsWithFooterStyle
-        m_HintArray(TestNum) = m_lastHint
-    Case 37
-        ResultArray(TestNum) = CountDocTabOnlyParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 38
-        ResultArray(TestNum) = CountEmptyParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 39
-        ResultArray(TestNum) = CountParagraphMarks_ArialBlack
-        m_HintArray(TestNum) = m_lastHint
-    Case 40
-        ResultArray(TestNum) = CountParagraphMarks_ArialBlackDarkRed
-        m_HintArray(TestNum) = m_lastHint
-    Case 41
-        ResultArray(TestNum) = Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
-        m_HintArray(TestNum) = m_lastHint
-    Case 42
-        ResultArray(TestNum) = CountBoldFootnotesWordLevel
-        m_HintArray(TestNum) = m_lastHint
-    Case 43
-        ResultArray(TestNum) = CountParagraphMarksWithDarkRedFormatting
-        m_HintArray(TestNum) = m_lastHint
-    Case 44
-        ResultArray(TestNum) = AuditNonPaletteStyleColors
-        m_HintArray(TestNum) = m_lastHint
-    Case 45
-        ResultArray(TestNum) = CountUnapprovedVisibleStyles
-        m_HintArray(TestNum) = m_lastHint
-    Case 46
-        ResultArray(TestNum) = AuditBookHyperlinkStyling
-        m_HintArray(TestNum) = m_lastHint
-    Case 47
-        ResultArray(TestNum) = CountTabOnlyParagraphs("Footer")
-        m_HintArray(TestNum) = m_lastHint
-    Case 48
-        ResultArray(TestNum) = AuditLiberationSansNarrowStyleDetails
-        m_HintArray(TestNum) = m_lastHint
-    Case 49
-        ResultArray(TestNum) = CountAuditStyles_ToFile
-        m_HintArray(TestNum) = m_lastHint
-    Case 50
-        ResultArray(TestNum) = SummarizeHeaderFooterAuditToFile
-        m_HintArray(TestNum) = m_lastHint
-    Case 51
-        ResultArray(TestNum) = CountHeading2
-        m_HintArray(TestNum) = m_lastHint
-    Case 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
-        contra = ContractionArrayU(TestNum - CARTS + 1)
-        ResultArray(TestNum) = CountContraction(contra)
-        m_HintArray(TestNum) = m_lastHint
-    Case 66
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H20, &H2019))            ' Space U+0020 followed by RSQM U+2019
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 67
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H20, &H201D))            ' Space U+0020 followed by RDQM U+201D
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 68
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H202F, &H2019))          ' NNBSP U+202F followed by RSQM U+2019
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 69
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H202F, &H201D))          ' NNBSP U+202F followed by RDQM U+201D
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 70
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H201C, &H2018, &H201C))  ' Double Opening Quote, Single Opening Quote, Double Opening Quote
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 71
-        UnicodeString = ProcessUnicode(MakeUnicodeSeq(&H201D, &H2019, &H201D))  ' Double Closing Quote, Single Closing Quote, Double Closing Quote
-        ResultArray(TestNum) = CountContraction(UnicodeString)
-        m_HintArray(TestNum) = m_lastHint
-    Case 72
-        If OneVersePerPara Then
-            ResultArray(TestNum) = CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
-        m_HintArray(TestNum) = m_lastHint
-        End If
-    Case 73
-        ResultArray(TestNum) = CountInvisibleCharacters()
-        m_HintArray(TestNum) = m_lastHint
-    Case 74
-        ResultArray(TestNum) = CountEmptyParagraphsWithInlineContent
-        m_HintArray(TestNum) = m_lastHint
-    Case 75
-        ResultArray(TestNum) = CountApprovedStylesWithListParagraphRisk
-        m_HintArray(TestNum) = m_lastHint
-    Case 76
-        ResultArray(TestNum) = CountApprovedStylesWithAutoUpdateOn
-        m_HintArray(TestNum) = m_lastHint
-    Case 77
-        ResultArray(TestNum) = CountApprovedStylesWithUnhideWhenUsedOn
-        m_HintArray(TestNum) = m_lastHint
-    Case 78
-        ResultArray(TestNum) = CountApprovedStylesWithWrongPriority
-        m_HintArray(TestNum) = m_lastHint
-    Case 79
-        ResultArray(TestNum) = CountNumericOrdinals
-        m_HintArray(TestNum) = m_lastHint
-    Case 80
-        ResultArray(TestNum) = CountBareEmptyParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 81
-        ResultArray(TestNum) = CountAuditCharacterStyles_ToFile
-        m_HintArray(TestNum) = m_lastHint
-    Case 82
-        ResultArray(TestNum) = CountVerseMarker
-        m_HintArray(TestNum) = m_lastHint
-    Case 83
-        ResultArray(TestNum) = CountChapterVerseMarker
-        m_HintArray(TestNum) = m_lastHint
-    Case 84
-        ResultArray(TestNum) = CountHeaderFooterStyleViolations
-        m_HintArray(TestNum) = m_lastHint
-    Case 85
-        ResultArray(TestNum) = CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)
-        m_HintArray(TestNum) = m_lastHint
-    Case 86
-        ResultArray(TestNum) = CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)
-        m_HintArray(TestNum) = m_lastHint
-    Case 87
-        ResultArray(TestNum) = CountMarkerStyleOutsideVerseText
-        m_HintArray(TestNum) = m_lastHint
-    Case 88
-        ResultArray(TestNum) = AuditColorConstants
-        m_HintArray(TestNum) = m_lastHint
-    Case 89
-        ResultArray(TestNum) = CountBuiltInHyperlinkStyleRuns
-        m_HintArray(TestNum) = m_lastHint
-    Case 90
-        ResultArray(TestNum) = CountSpaceBeforePunctuation
-        m_HintArray(TestNum) = m_lastHint
-    Case 91
-        ResultArray(TestNum) = CountSequentialVerseNumberViolations
-        m_HintArray(TestNum) = m_lastHint
-    Case 92
-        ResultArray(TestNum) = CountPlainTextStyleParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 93
-        ResultArray(TestNum) = CountNormalStyleParagraphs
-        m_HintArray(TestNum) = m_lastHint
-    Case 94
-        ResultArray(TestNum) = AuditVerseMarkerStructureIssueCount
-        m_HintArray(TestNum) = "see rpt\VerseStructureAudit.txt"
-    Case 95
-        ResultArray(TestNum) = CountFontRunsOutsideAllowlist
-        m_HintArray(TestNum) = "run FontRunAudit (basFontRunAudit) for the list"
-    Case 96
-        ResultArray(TestNum) = CountVerseRunsNotEnglish
-        m_HintArray(TestNum) = "run ListVerseRunsNotEnglish (basDocmHygiene) for the list"
-    Case 97
-        ResultArray(TestNum) = CountThemeAndStyleSlotFontsOutsideAllowlist
-        m_HintArray(TestNum) = "run ListThemeFonts and ListStyleSlotFonts (basDocmHygiene) for the list"
-    Case 98
-        ResultArray(TestNum) = CountStrayDirectFormattingRuns
-        m_HintArray(TestNum) = "run ListStrayVerseFormatting (basDocmHygiene) for the list"
-    Case 99
-        ResultArray(TestNum) = CountFrontMatterSeparationViolations
-        m_HintArray(TestNum) = "run ListFrontMatterSeparation (basRwbFrontMatter) for the list"
-    Case 100
-        ResultArray(TestNum) = basFormalVoice.CountContractions
-        m_HintArray(TestNum) = "run ListContractions (basFormalVoice) for the list; FixContractions writes the full forms"
-    Case 101
-        ResultArray(TestNum) = CountNoteDoubleSpaces
-        m_HintArray(TestNum) = "search the footnotes for two spaces (Find in the footnote pane); Test 1 covers the main story"
-    Case 102
-        ResultArray(TestNum) = CountSoftHyphens
-        m_HintArray(TestNum) = "optional hyphens " & m_softHyphenSplit & "; a changed count means a word edit added or lost one (py/docm_front_softhyphens.py for the front matter)"
-    Case 103
-        ResultArray(TestNum) = CountSpacedEmDashes
-        m_HintArray(TestNum) = "find "" ^+"" and ""^+ "" (Word: ^+ is the em dash) in the body and the footnotes"
-    Case 105
-        ResultArray(TestNum) = CountBackMatterMismatches
-        m_HintArray(TestNum) = "run ListBackMatterMismatches (basRwbFrontMatter) for the list; the text file is frontmatter/rwb-back-matter.txt"
-    Case 106
-        ResultArray(TestNum) = CountBibleIndexPageMismatches
-        m_HintArray(TestNum) = "run ListPageListMismatches (basPageLists) for the list; fix with RegeneratePageListsInDocm, then save"
-    Case 108
-        ResultArray(TestNum) = CountDivineNamePlaceMismatches
-        m_HintArray(TestNum) = "run ListDivineNamePlaces (basDivineNameStyle): rpt\DivineNamePlaces.txt lists every place (to do / done / PROBLEM)"
-    Case 107
-        ResultArray(TestNum) = CountContentsPageMismatches
-        m_HintArray(TestNum) = "run ListPageListMismatches (basPageLists) for the list; fix with RegeneratePageListsInDocm, then save"
-    Case 104
-        ResultArray(TestNum) = CountEncodingDamage
-        m_HintArray(TestNum) = "find ^u65533 (U+FFFD) and the C1 characters ^u128 to ^u159 in the body and the footnotes; the text around them was decoded with the wrong encoding"
-    Case 109
-        ResultArray(TestNum) = CountParallelsTimelineMismatches
-        m_HintArray(TestNum) = "the Immediate window lists each difference; rebuild with RebuildParallelsTimelinesInDocm" & _
-            " (basParallelsTimeline), the data file is data/historical-parallels.en-US.txt"
-    Case Else
-        Debug.Print "TestNum = " & TestNum & " >The test number is outside the accepted range"
-    End Select
+    RunTestFunction TestNum
 
     ' If any Count function errored, override Result with sentinel so test shows FAIL
     If m_lastFuncError Then
@@ -1814,6 +1206,230 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "GetPassFail"
     Resume PROC_EXIT
+End Function
+
+' Runs the test's function (unless its condition is off) and keeps its First-hit hint: the function's own, or the fixed
+' hint of tests.<tag>.txt (Tests 94 to 109; {split} is the main and footnote counts of Test 102).
+Private Sub RunTestFunction(ByVal TestNum As Long)
+    Dim sHint As String
+    If TestNum < 1 Or TestNum > MaxTests Then
+        Debug.Print "TestNum = " & TestNum & " >The test number is outside the accepted range"
+        Exit Sub
+    End If
+    If Not TestApplies(TestNum) Then Exit Sub
+    DispatchTest TestNum
+    m_HintArray(TestNum) = m_lastHint
+    sHint = TestText(TestNum & HINT_SUFFIX)
+    If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, m_softHyphenSplit)
+End Sub
+
+' The one place that names each test's function (R1217-19 MP-2, owner decision MPD-1 A): one line per test. The column
+' "call" of data/tests.tsv names the same expression (tools/check-test-list.mjs); the VBA ratchet counts a one-line Case
+' as table data, not as procedure length.
+Private Sub DispatchTest(ByVal TestNum As Long)
+    Select Case TestNum
+    Case 1: ResultArray(TestNum) = CountDoubleSpaces
+    Case 2: ResultArray(TestNum) = CountDoubleSpacesInShapes
+    Case 3: ResultArray(TestNum) = CountSpaceFollowedByCarriageReturn
+    Case 4: ResultArray(TestNum) = CountDoubleTabs
+    Case 5: ResultArray(TestNum) = CountApprovedStylesInGallery
+    Case 6: ResultArray(TestNum) = CountConsecutiveEmptyParagraphsNotPrecedingBreak
+    Case 7: ResultArray(TestNum) = CountStyleWithSpaceAndNumber
+    Case 8: ResultArray(TestNum) = CountStyleWithNumberAndSpace
+    Case 9: ResultArray(TestNum) = CountPeriodSpaceLeftParenthesis
+    Case 10: ResultArray(TestNum) = CountNonBreakingSpaces
+    Case 11: ResultArray(TestNum) = CountFindNumberDashNumber
+    Case 12: ResultArray(TestNum) = CountNumberDashNumberInFootnotes
+    Case 13: ResultArray(TestNum) = CountEmptyParasWithNoThemeColor
+    Case 14: ResultArray(TestNum) = CountWhiteParagraphMarks
+    Case 15: ResultArray(TestNum) = CountSectionsWithDifferentFirstPage
+    Case 16: ResultArray(TestNum) = CountTotalParagraphs
+    Case 17: ResultArray(TestNum) = CountActiveHyperlinks
+    Case 18: ResultArray(TestNum) = CountHeading1
+    Case 19: ResultArray(TestNum) = CountEmptyParasAfterH2
+    Case 20: ResultArray(TestNum) = CountFootnotesFollowedByDigit
+    Case 21: ResultArray(TestNum) = CountNotSpacesAfterFootnoteReferences
+    Case 22: ResultArray(TestNum) = CountWhitespacePaddedEmptyParagraphs
+    Case 23: ResultArray(TestNum) = CountDeleteEmptyParagraphsBeforeHeading2
+    Case 24: ResultArray(TestNum) = CountFootnoteReferences
+    Case 25: ResultArray(TestNum) = CountFootnoteReferenceColors
+    Case 26: ResultArray(TestNum) = CheckAllHeaders("Empty")
+    Case 27: ResultArray(TestNum) = CheckAllHeaders("NotEmpty")
+    Case 28: ResultArray(TestNum) = CountTabFollowedByParagraphMarkInHeaders
+    Case 29: ResultArray(TestNum) = CountParagraphsWithoutTabInHeaders
+    Case 30: ResultArray(TestNum) = CountHeaderStyleUsage
+    Case 31: ResultArray(TestNum) = CountParagraphMarksPerHeaderSection
+    Case 32: ResultArray(TestNum) = CountLinefeed
+    Case 33: ResultArray(TestNum) = CountLinefeed(" ")
+    Case 34: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace
+    Case 35: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace(" ")
+    Case 36: ResultArray(TestNum) = CountFooterParagraphsWithFooterStyle
+    Case 37: ResultArray(TestNum) = CountDocTabOnlyParagraphs
+    Case 38: ResultArray(TestNum) = CountEmptyParagraphs
+    Case 39: ResultArray(TestNum) = CountParagraphMarks_ArialBlack
+    Case 40: ResultArray(TestNum) = CountParagraphMarks_ArialBlackDarkRed
+    Case 41: ResultArray(TestNum) = Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
+    Case 42: ResultArray(TestNum) = CountBoldFootnotesWordLevel
+    Case 43: ResultArray(TestNum) = CountParagraphMarksWithDarkRedFormatting
+    Case 44: ResultArray(TestNum) = AuditNonPaletteStyleColors
+    Case 45: ResultArray(TestNum) = CountUnapprovedVisibleStyles
+    Case 46: ResultArray(TestNum) = AuditBookHyperlinkStyling
+    Case 47: ResultArray(TestNum) = CountTabOnlyParagraphs("Footer")
+    Case 48: ResultArray(TestNum) = AuditLiberationSansNarrowStyleDetails
+    Case 49: ResultArray(TestNum) = CountAuditStyles_ToFile
+    Case 50: ResultArray(TestNum) = SummarizeHeaderFooterAuditToFile
+    Case 51: ResultArray(TestNum) = CountHeading2
+    Case 52: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 53: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 54: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 55: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 56: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 57: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 58: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 59: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 60: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 61: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 62: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 63: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 64: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 65: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
+    Case 66: ResultArray(TestNum) = CountUnicodeSequence(&H20, &H2019)
+    Case 67: ResultArray(TestNum) = CountUnicodeSequence(&H20, &H201D)
+    Case 68: ResultArray(TestNum) = CountUnicodeSequence(&H202F, &H2019)
+    Case 69: ResultArray(TestNum) = CountUnicodeSequence(&H202F, &H201D)
+    Case 70: ResultArray(TestNum) = CountUnicodeSequence(&H201C, &H2018, &H201C)
+    Case 71: ResultArray(TestNum) = CountUnicodeSequence(&H201D, &H2019, &H201D)
+    Case 72: ResultArray(TestNum) = CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
+    Case 73: ResultArray(TestNum) = CountInvisibleCharacters()
+    Case 74: ResultArray(TestNum) = CountEmptyParagraphsWithInlineContent
+    Case 75: ResultArray(TestNum) = CountApprovedStylesWithListParagraphRisk
+    Case 76: ResultArray(TestNum) = CountApprovedStylesWithAutoUpdateOn
+    Case 77: ResultArray(TestNum) = CountApprovedStylesWithUnhideWhenUsedOn
+    Case 78: ResultArray(TestNum) = CountApprovedStylesWithWrongPriority
+    Case 79: ResultArray(TestNum) = CountNumericOrdinals
+    Case 80: ResultArray(TestNum) = CountBareEmptyParagraphs
+    Case 81: ResultArray(TestNum) = CountAuditCharacterStyles_ToFile
+    Case 82: ResultArray(TestNum) = CountVerseMarker
+    Case 83: ResultArray(TestNum) = CountChapterVerseMarker
+    Case 84: ResultArray(TestNum) = CountHeaderFooterStyleViolations
+    Case 85: ResultArray(TestNum) = CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)
+    Case 86: ResultArray(TestNum) = CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)
+    Case 87: ResultArray(TestNum) = CountMarkerStyleOutsideVerseText
+    Case 88: ResultArray(TestNum) = AuditColorConstants
+    Case 89: ResultArray(TestNum) = CountBuiltInHyperlinkStyleRuns
+    Case 90: ResultArray(TestNum) = CountSpaceBeforePunctuation
+    Case 91: ResultArray(TestNum) = CountSequentialVerseNumberViolations
+    Case 92: ResultArray(TestNum) = CountPlainTextStyleParagraphs
+    Case 93: ResultArray(TestNum) = CountNormalStyleParagraphs
+    Case 94: ResultArray(TestNum) = AuditVerseMarkerStructureIssueCount
+    Case 95: ResultArray(TestNum) = CountFontRunsOutsideAllowlist
+    Case 96: ResultArray(TestNum) = CountVerseRunsNotEnglish
+    Case 97: ResultArray(TestNum) = CountThemeAndStyleSlotFontsOutsideAllowlist
+    Case 98: ResultArray(TestNum) = CountStrayDirectFormattingRuns
+    Case 99: ResultArray(TestNum) = CountFrontMatterSeparationViolations
+    Case 100: ResultArray(TestNum) = basFormalVoice.CountContractions
+    Case 101: ResultArray(TestNum) = CountNoteDoubleSpaces
+    Case 102: ResultArray(TestNum) = CountSoftHyphens
+    Case 103: ResultArray(TestNum) = CountSpacedEmDashes
+    Case 104: ResultArray(TestNum) = CountEncodingDamage
+    Case 105: ResultArray(TestNum) = CountBackMatterMismatches
+    Case 106: ResultArray(TestNum) = CountBibleIndexPageMismatches
+    Case 107: ResultArray(TestNum) = CountContentsPageMismatches
+    Case 108: ResultArray(TestNum) = CountDivineNamePlaceMismatches
+    Case 109: ResultArray(TestNum) = CountParallelsTimelineMismatches
+    End Select
+End Sub
+
+' Tests 66 to 71: count a sequence of up to three code points; UnicodeString and UnicodeLabelU keep it for the report line.
+Private Function CountUnicodeSequence(ByVal cp1 As Long, Optional ByVal cp2 As Long = 0, Optional ByVal cp3 As Long = 0) As Long
+    UnicodeString = ProcessUnicode(MakeUnicodeSeq(cp1, cp2, cp3))
+    CountUnicodeSequence = CountContraction(UnicodeString)
+End Function
+
+' The condition column of the test list: "-" always; OneVersePerPara only on the one-verse-per-paragraph branch (Test 72).
+Private Function TestApplies(ByVal num As Long) As Boolean
+    Select Case m_TestCondition(num)
+    Case NO_CONDITION: TestApplies = True
+    Case CONDITION_ONE_VERSE: TestApplies = OneVersePerPara
+    Case Else: Debug.Print "test list: unknown condition '" & m_TestCondition(num) & "' of Test " & num
+    End Select
+End Function
+
+' The function text of a test's report line: the label column, with the contraction (Tests 52 to 65) or the code points
+' (Tests 66 to 71) of this run filled in.
+Private Function TestLabel(ByVal num As Long) As String
+    Dim sLabel As String
+    sLabel = m_TestLabel(num)
+    If InStr(sLabel, LABEL_CONTRACTION) > 0 Then sLabel = Replace(sLabel, LABEL_CONTRACTION, ContractionArrayU(num - CARTS + 1))
+    sLabel = Replace(sLabel, LABEL_UNICODE_LABEL, UnicodeLabelU)
+    TestLabel = Replace(sLabel, LABEL_UNICODE_STRING, UnicodeString)
+End Function
+
+' A text of tests.<tag>.txt (a description, or a hint with the key <number>.hint); "" when there is none. Reads the file
+' on first use, so GetTestDescription works before a run too.
+Private Function TestText(ByVal sKey As String) As String
+    If m_TestText Is Nothing Then
+        If Len(ActiveDocument.Path) > 0 Then LoadTestTexts TestDataFolder(ActiveDocument.Path)
+    End If
+    If m_TestText Is Nothing Then Exit Function
+    If m_TestText.Exists(sKey) Then TestText = m_TestText(sKey)
+End Function
+
+' <docm folder>/data/ with its separator.
+Private Function TestDataFolder(ByVal sDocFolder As String) As String
+    TestDataFolder = sDocFolder & Application.PathSeparator & TEST_DATA_FOLDER & Application.PathSeparator
+End Function
+
+' Reads data/tests.tsv (one row per test, in order, TEST_LIST_COLUMNS columns each), then data/tests.<tag>.txt. False, with
+' the reason on the Immediate window, when either is missing or a row is wrong.
+Private Function LoadTestList(ByVal sDocFolder As String) As Boolean
+    Dim sFolder As String
+    Dim oRows As Collection
+    Dim sExpected() As String
+    Dim nTest As Long
+    sFolder = TestDataFolder(sDocFolder)
+    Set oRows = basDataFiles.ReadTsvRows(sFolder & TEST_LIST_FILE)
+    If oRows Is Nothing Then
+        Debug.Print "HALT - no test list: " & sFolder & TEST_LIST_FILE
+        Exit Function
+    End If
+    If oRows.Count <> MaxTests Then
+        Debug.Print "HALT - the test list has " & oRows.Count & " rows; MaxTests is " & MaxTests
+        Exit Function
+    End If
+    ReDim sExpected(1 To MaxTests)
+    For nTest = 1 To MaxTests
+        If Not StoreTestRow(nTest, oRows(nTest), sExpected) Then Exit Function
+    Next nTest
+    oneBasedExpectedArray = sExpected
+    LoadTestList = LoadTestTexts(sFolder)
+End Function
+
+' One row of the test list into the arrays; False, with the reason, when it is not test nTest with TEST_LIST_COLUMNS columns.
+Private Function StoreTestRow(ByVal nTest As Long, ByVal vRow As Variant, ByRef sExpected() As String) As Boolean
+    Dim nColumns As Long
+    nColumns = UBound(vRow) - LBound(vRow) + 1
+    If nColumns <> TEST_LIST_COLUMNS Then
+        Debug.Print "HALT - test list row " & nTest & " has " & nColumns & " columns, not " & TEST_LIST_COLUMNS
+        Exit Function
+    End If
+    If vRow(COLUMN_NUMBER) <> CStr(nTest) Then
+        Debug.Print "HALT - test list row " & nTest & " is test " & vRow(COLUMN_NUMBER)
+        Exit Function
+    End If
+    sExpected(nTest) = vRow(COLUMN_EXPECTED)
+    m_TestCondition(nTest) = vRow(COLUMN_CONDITION)
+    m_TestLabel(nTest) = vRow(COLUMN_LABEL)
+    StoreTestRow = True
+End Function
+
+' Reads data/tests.<tag>.txt (key = value): the descriptions and the fixed First-hit hints.
+Private Function LoadTestTexts(ByVal sFolder As String) As Boolean
+    Dim sPath As String
+    sPath = sFolder & TEST_TEXT_STEM & TEST_TEXT_TAG & TEST_TEXT_EXTENSION
+    Set m_TestText = basDataFiles.ReadKeyValueFile(sPath)
+    If m_TestText Is Nothing Then Debug.Print "HALT - no test descriptions: " & sPath
+    LoadTestTexts = Not m_TestText Is Nothing
 End Function
 
 '=========================================================================
@@ -1859,196 +1475,11 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
     If OneTest = 0 Then ActiveDocument.Range(0, 0).Select
     GetPassFail (num)
 
-    Select Case num
-    Case 1
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDoubleSpaces"
-    Case 2
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDoubleSpacesInShapes"
-    Case 3
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSpaceFollowedByCarriageReturn"
-    Case 4
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDoubleTabs"
-    Case 5
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountApprovedStylesInGallery"
-    Case 6
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
-    Case 7
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStyleWithSpaceAndNumber"
-    Case 8
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStyleWithNumberAndSpace"
-    Case 9
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountPeriodSpaceLeftParenthesis"
-    Case 10
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNonBreakingSpaces"
-    Case 11
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFindNumberDashNumber"
-    Case 12
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNumberDashNumberInFootnotes"
-    Case 13
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEmptyParasWithNoThemeColor"
-    Case 14
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountWhiteParagraphMarks"
-    Case 15
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSectionsWithDifferentFirstPage"
-    Case 16
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountTotalParagraphs"
-    Case 17
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountActiveHyperlinks"
-    Case 18
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountHeading1"
-    Case 19
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEmptyParasAfterH2"
-    Case 20
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFootnotesFollowedByDigit"
-    Case 21
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNotSpacesAfterFootnoteReferences"
-    Case 22
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountWhitespacePaddedEmptyParagraphs"
-    Case 23
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDeleteEmptyParagraphsBeforeHeading2"
-    Case 24
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFootnoteReferences"
-    Case 25
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFootnoteReferenceColors"
-    Case 26
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CheckAllHeaders(" & "Empty" & ")"
-    Case 27
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CheckAllHeaders(" & "NotEmpty" & ")"
-    Case 28
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountTabFollowedByParagraphMarkInHeaders"
-    Case 29
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountParagraphsWithoutTabInHeaders"
-    Case 30
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountHeaderStyleUsage"
-    Case 31
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountParagraphMarksPerHeaderSection"
-    Case 32
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountLinefeed"
-    Case 33
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountLinefeed(" & """ """ & ")"
-    Case 34
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountManualLineBreaksAndWithSpace"
-    Case 35
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountManualLineBreaksAndWithSpace(" & """ """ & ")"
-    Case 36
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters"
-    Case 37
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDocTabOnlyParagraphs"
-    Case 38
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEmptyParagraphs"
-    Case 39
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountParagraphMarks_ArialBlack"
-    Case 40
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountParagraphMarks_ArialBlackDarkRed"
-    Case 41
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed"
-    Case 42
-        'Debug.Print ">> Expected Routine Runtime ~ 80 seconds"
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBoldFootnotesWordLevel"
-    Case 43
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountParagraphMarksWithDarkRedFormatting"
-    Case 44
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "AuditNonPaletteStyleColors"
-    Case 45
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountUnapprovedVisibleStyles"
-    Case 46
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "AuditBookHyperlinkStyling"
-    Case 47
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountTabOnlyParagraphs(" & """Footer""" & ")"
-    Case 48
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "AuditLiberationSansNarrowStyleDetails"
-    Case 49
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountAuditStyles_ToFile"
-    Case 50
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "SummarizeHeaderFooterAuditToFile"
-    Case 51
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountHeading2"
-    Case 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "U+2019 CountContraction(" & """" & ContractionArrayU(num - CARTS + 1) & """" & ")"
-    Case 66, 67, 68, 69, 70, 71
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), UnicodeLabelU & " CountContraction(" & """" & UnicodeString & """" & "])"    ' Using [] to delineate unicode string in test output
-    Case 72
-        If OneVersePerPara Then
-            Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStyleParagraphsNotAligned(VerseText, Justify)"
-        End If
-    Case 73
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountInvisibleCharacters"
-    Case 74
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEmptyParagraphsWithInlineContent"
-    Case 75
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountApprovedStylesWithListParagraphRisk"
-    Case 76
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountApprovedStylesWithAutoUpdateOn"
-    Case 77
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountApprovedStylesWithUnhideWhenUsedOn"
-    Case 78
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountApprovedStylesWithWrongPriority"
-    Case 79
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNumericOrdinals"
-    Case 80
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBareEmptyParagraphs"
-    Case 81
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountAuditCharacterStyles_ToFile"
-    Case 82
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountVerseMarker"
-    Case 83
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountChapterVerseMarker"
-    Case 84
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountHeaderFooterStyleViolations"
-    Case 85
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStyleParagraphsNotAligned(PsalmSuperscription, Left)"
-    Case 86
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStyleParagraphsNotAligned(Psalms BOOK, Left)"
-    Case 87
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountMarkerStyleOutsideVerseText"
-    Case 88
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "AuditColorConstants"
-    Case 89
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBuiltInHyperlinkStyleRuns"
-    Case 90
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSpaceBeforePunctuation"
-    Case 91
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSequentialVerseNumberViolations"
-    Case 92
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountPlainTextStyleParagraphs"
-    Case 93
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNormalStyleParagraphs"
-    Case 94
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "AuditVerseMarkerStructureIssueCount"
-    Case 95
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFontRunsOutsideAllowlist"
-    Case 96
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountVerseRunsNotEnglish"
-    Case 97
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountThemeAndStyleSlotFontsOutsideAllowlist"
-    Case 98
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountStrayDirectFormattingRuns"
-    Case 99
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountFrontMatterSeparationViolations"
-    Case 100
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountContractions"
-    Case 101
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountNoteDoubleSpaces"
-    Case 102
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSoftHyphens"
-    Case 103
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountSpacedEmDashes"
-    Case 105
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBackMatterMismatches"
-    Case 106
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountBibleIndexPageMismatches"
-    Case 108
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountDivineNamePlaceMismatches"
-    Case 107
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountContentsPageMismatches"
-    Case 104
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), "CountEncodingDamage"
-    Case 109
-        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), _
-            "CountParallelsTimelineMismatches"
-    Case Else
+    If num < 1 Or num > MaxTests Then
         Debug.Print "num = " & num & " >>The test number is outside the accepted range"
-    End Select
+    ElseIf TestApplies(num) Then
+        Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), TestLabel(num)
+    End If
 
     ' Unified First-hit emission on FAIL. Standard across all slots.
     ' Always emit on FAIL; placeholder text where the test function has
@@ -2116,196 +1547,12 @@ End Function
 Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As Boolean
     On Error GoTo PROC_ERR
     
-    Select Case num
-    Case 1
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDoubleSpaces"
-    Case 2
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDoubleSpacesInShapes"
-    Case 3
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSpaceFollowedByCarriageReturn"
-    Case 4
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDoubleTabs"
-    Case 5
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "TestSlotAvailable"
-    Case 6
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
-    Case 7
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStyleWithSpaceAndNumber"
-    Case 8
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStyleWithNumberAndSpace"
-    Case 9
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountPeriodSpaceLeftParenthesis"
-    Case 10
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNonBreakingSpaces"
-    Case 11
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFindNumberDashNumber"
-    Case 12
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNumberDashNumberInFootnotes"
-    Case 13
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEmptyParasWithNoThemeColor"
-    Case 14
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountWhiteParagraphMarks"
-    Case 15
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSectionsWithDifferentFirstPage"
-    Case 16
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountTotalParagraphs"
-    Case 17
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountActiveHyperlinks"
-    Case 18
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountHeading1"
-    Case 19
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEmptyParasAfterH2"
-    Case 20
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFootnotesFollowedByDigit"
-    Case 21
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNotSpacesAfterFootnoteReferences"
-    Case 22
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountWhitespacePaddedEmptyParagraphs"
-    Case 23
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDeleteEmptyParagraphsBeforeHeading2"
-    Case 24
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFootnoteReferences"
-    Case 25
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFootnoteReferenceColors"
-    Case 26
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CheckAllHeaders(" & "Empty" & ")"
-    Case 27
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CheckAllHeaders(" & "NotEmpty" & ")"
-    Case 28
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountTabFollowedByParagraphMarkInHeaders"
-    Case 29
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountParagraphsWithoutTabInHeaders"
-    Case 30
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountHeaderStyleUsage"
-    Case 31
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountParagraphMarksPerHeaderSection"
-    Case 32
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountLinefeed"
-    Case 33
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountLinefeed(" & """ """ & ")"
-    Case 34
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountManualLineBreaksAndWithSpace"
-    Case 35
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountManualLineBreaksAndWithSpace(" & """ """ & ")"
-    Case 36
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters"
-    Case 37
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDocTabOnlyParagraphs"
-    Case 38
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEmptyParagraphs"
-    Case 39
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountParagraphMarks_ArialBlack"
-    Case 40
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountParagraphMarks_ArialBlackDarkRed"
-    Case 41
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed"
-    Case 42
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBoldFootnotesWordLevel"
-    Case 43
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountParagraphMarksWithDarkRedFormatting"
-    Case 44
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "AuditNonPaletteStyleColors"
-    Case 45
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountUnapprovedVisibleStyles"
-    Case 46
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "AuditBookHyperlinkStyling"
-    Case 47
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountTabOnlyParagraphs(" & """Footer""" & ")"
-    Case 48
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "AuditLiberationSansNarrowStyleDetails"
-    Case 49
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountAuditStyles_ToFile"
-    Case 50
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "SummarizeHeaderFooterAuditToFile"
-    Case 51
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountHeading2"
-    Case 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "U+2019 CountContraction(" & """" & ContractionArrayU(num - CARTS + 1) & """" & ")"
-    Case 66, 67, 68, 69, 70, 71
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & UnicodeLabelU & " CountContraction([" & """" & UnicodeString & """" & "])"    ' Using [] to delineate unicode string in test output
-    Case 72
-        If OneVersePerPara Then
-            BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStyleParagraphsNotAligned(VerseText, Justify)"
-        End If
-    Case 73
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountInvisibleCharacters"
-    Case 74
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEmptyParagraphsWithInlineContent"
-    Case 75
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountApprovedStylesWithListParagraphRisk"
-    Case 76
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountApprovedStylesWithAutoUpdateOn"
-    Case 77
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountApprovedStylesWithUnhideWhenUsedOn"
-    Case 78
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountApprovedStylesWithWrongPriority"
-    Case 79
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNumericOrdinals"
-    Case 80
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBareEmptyParagraphs"
-    Case 81
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountAuditCharacterStyles_ToFile"
-    Case 82
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountVerseMarker"
-    Case 83
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountChapterVerseMarker"
-    Case 84
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountHeaderFooterStyleViolations"
-    Case 85
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStyleParagraphsNotAligned(PsalmSuperscription, Left)"
-    Case 86
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStyleParagraphsNotAligned(Psalms BOOK, Left)"
-    Case 87
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountMarkerStyleOutsideVerseText"
-    Case 88
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "AuditColorConstants"
-    Case 89
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBuiltInHyperlinkStyleRuns"
-    Case 90
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSpaceBeforePunctuation"
-    Case 91
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSequentialVerseNumberViolations"
-    Case 92
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountPlainTextStyleParagraphs"
-    Case 93
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNormalStyleParagraphs"
-    Case 94
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "AuditVerseMarkerStructureIssueCount"
-    Case 95
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFontRunsOutsideAllowlist"
-    Case 96
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountVerseRunsNotEnglish"
-    Case 97
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountThemeAndStyleSlotFontsOutsideAllowlist"
-    Case 98
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountStrayDirectFormattingRuns"
-    Case 99
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountFrontMatterSeparationViolations"
-    Case 100
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountContractions"
-    Case 101
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountNoteDoubleSpaces"
-    Case 102
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSoftHyphens"
-    Case 103
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountSpacedEmDashes"
-    Case 105
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBackMatterMismatches"
-    Case 106
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountBibleIndexPageMismatches"
-    Case 108
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountDivineNamePlaceMismatches"
-    Case 107
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountContentsPageMismatches"
-    Case 104
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & "CountEncodingDamage"
-    Case 109
-        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & _
-            Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & _
-            "CountParallelsTimelineMismatches"
-    Case Else
+    If num < 1 Or num > MaxTests Then
         Debug.Print "num = " & num & " >>>The test number is outside the accepted range"
-    End Select
+    ElseIf TestApplies(num) Then
+        BufAppend GetPassFailArray(num) & Space(10) & "Copy ()" & Space(7) & Fixed14Str("Test = " & num) & _
+            Fixed14Str(CStr(ResultArray(num))) & Fixed14Str(CStr(oneBasedExpectedArray(num))) & TestLabel(num)
+    End If
 
     ' Unified First-hit emission on FAIL. Standard across all slots.
     ' Always emit on FAIL; placeholder text where the test function has

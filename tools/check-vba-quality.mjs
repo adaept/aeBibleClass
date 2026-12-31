@@ -2,7 +2,9 @@
 // check-vba-quality.mjs - the quality ratchet for the VBA source (R1217-8, aeBibleAddin review 2026-12-17). For every tracked
 // src/*.bas|cls|frm and aeRibbon/src/*.bas|cls|frm (src/Module1.bas, the owner's scratch module, is left out) it counts:
 //   columns     a line longer than MAX_COLUMNS (140) characters
-//   length      a procedure (Sub, Function, Property) longer than MAX_PROCEDURE_LINES (40) lines
+//   length      a procedure (Sub, Function, Property) longer than MAX_PROCEDURE_LINES (40) lines; a one-line Case
+//               ("Case 7: total = Count7") is table data, not length (owner decision MPD-1 A, R1217-19 MP-2, 2026-12-31:
+//               the test dispatch is one line per test, so its length grows with the tests and says nothing about its reading)
 //   resumeNext  an On Error Resume Next in code (an error after it is skipped without a word until On Error GoTo 0)
 //   msgbox      a MsgBox in code (owner rule 2026-12-02: new VBA reports with Debug.Print, never MsgBox)
 //   paths       a string literal that starts with a drive ("C:\..." or "C:/..."): a path of one machine
@@ -30,6 +32,7 @@ const SKIPPED = new Set(['src/Module1.bas']);
 const PROCEDURE_START = /^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function|Property\s+(?:Get|Let|Set))\s+(\w+)/i;
 const PROCEDURE_END = /^\s*End\s+(?:Sub|Function|Property)\b/i;
 const DECLARATION = /^\s*(?:Dim|Static|ReDim(?:\s+Preserve)?)\s+(.+)$/i;
+const ONE_LINE_CASE = /^\s*Case\s+[^:]+:\s*\S/i;
 const LOOP_VARIABLE = /^\s*For\s+(?:Each\s+)?(\w+)\b/i;
 const DRIVE_PATH = /"[A-Za-z]:[\\/]/;
 const ABOUT = 'R1217-8 (2026-12-17): the most faults of each kind each VBA module may have, counted with tools/check-vba-quality.mjs. ' +
@@ -68,9 +71,10 @@ export function faultsOf(text) {
     if (DRIVE_PATH.test(withoutComment(raw))) add('paths', line, 'a drive path in a string');
     const code = codeOf(raw);
     const started = PROCEDURE_START.exec(code);
-    if (started && !procedure) procedure = { name: started[1], line };
+    if (started && !procedure) procedure = { name: started[1], line, tableLines: 0 };
+    if (procedure && ONE_LINE_CASE.test(code)) procedure.tableLines += 1;
     if (procedure && PROCEDURE_END.test(code)) {
-      const lines = line - procedure.line + 1;
+      const lines = line - procedure.line + 1 - procedure.tableLines;
       if (lines > MAX_PROCEDURE_LINES) add('length', procedure.line, `${procedure.name}: ${lines} lines`);
       procedure = null;
     }
