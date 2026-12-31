@@ -156,56 +156,17 @@ PROC_ERR:
 End Sub
 
 Public Property Get TheBibleClassTests(Optional ByVal varDebug As Variant) As Long
+    Dim bFullSuite As Boolean
     On Error GoTo PROC_ERR
-
-    ' Keep Windows awake for the whole run (full suite or single test); released at PROC_EXIT.
-    Debug.Print "keep-awake: " & IIf(StartKeepAwake, "ON", "FAILED (the machine may sleep on its idle timer)")
-    ' keep-awake does not stop Modern Standby on battery: 2026-10-18 an unattended full run on battery
-    ' entered standby three times (one stall of 9,140 s) and ran about 3x slower. Plug in for long runs.
-    If InStr(PowerStateLabel, "BATTERY") > 0 Then Debug.Print "WARNING: running on BATTERY (" & PowerStateLabel & ") - the screen turns off and Windows enters Modern Standby despite keep-awake, and the CPU is throttled; plug in AC for a full run."
-    
-    If Not CheckShowHideStatus Then
-        ' Make sure all hidden characters are visible
-        Debug.Print "Show/Hide is NOT set!"; " ["; "HALT!"; "]"
-        Stop
+    PrepareTestSession
+    ' A full suite: no argument, or one that is not a test number (a single test is an Integer).
+    bFullSuite = IsMissing(varDebug)
+    If Not bFullSuite Then bFullSuite = (VarType(varDebug) <> vbInteger)
+    If Not SuiteMayStart(bFullSuite) Then
+        TheBibleClassTests = -1
+        GoTo PROC_EXIT
     End If
 
-    ' A full-suite run takes 15-20+ minutes, but an approved-style
-    ' Priority/UnhideWhenUsed drift (Tests 77/78, "Default Paragraph
-    ' Font" re-surfacing after any run touches it - see
-    ' CountApprovedStylesWithUnhideWhenUsedOn's header comment) is only
-    ' ever discovered at Test 77, near the end. Check it here instead,
-    ' using the exact same Count functions Tests 77/78 use, so a run
-    ' that would fail those two bails in seconds, not after the full
-    ' suite. Skipped for single-test runs (RUN_THE_TESTS(77) etc.) -
-    ' gating those would make it impossible to debug 77/78 directly.
-    If IsMissing(varDebug) Or (Not IsMissing(varDebug) And VarType(varDebug) <> vbInteger) Then
-        ' Full suite refuses to start on battery (owner decision 2026-10-18): on battery the screen and
-        ' Windows go to Modern Standby despite keep-awake (a 9,140 s stall in one run) and the CPU is
-        ' throttled (about 3x slower), so the run is slow and its timings are meaningless. Single-test
-        ' runs are still allowed (they print the warning above).
-        If InStr(PowerStateLabel, "BATTERY") > 0 Then
-            Debug.Print "HALT - full suite refused: running on BATTERY (" & PowerStateLabel & "). Plug in AC and run again."
-            Debug.Print "Running on battery (" & PowerStateLabel & ")." & vbCrLf & vbCrLf & _
-                   "A full run takes up to an hour: on battery Windows enters Modern Standby despite keep-awake " & _
-                   "and the CPU is throttled, so the run stalls or crawls and its timings are meaningless." & vbCrLf & vbCrLf & _
-                   "Plug in AC power and run again."; " ["; "HALT - full suite refused (battery)"; "]"
-            TheBibleClassTests = -1
-            GoTo PROC_EXIT
-        End If
-        If Not CheckApprovedStylesReady Then
-            Debug.Print "HALT - full suite skipped: approved-style Priority/UnhideWhenUsed drift detected (would fail Tests 77/78):"
-            Debug.Print "  " & m_lastHint
-            Debug.Print "Approved-style Priority/UnhideWhenUsed drift detected - " & _
-                   "this would fail Tests 77/78." & vbCrLf & vbCrLf & _
-                   m_lastHint & vbCrLf & vbCrLf & _
-                   "(Full suite skipped)"; " ["; "HALT - full suite skipped"; "]"
-            TheBibleClassTests = -1
-            GoTo PROC_EXIT
-        End If
-    End If
-
-    'MsgBox "TheBibleClassTests"
     If IsMissing(varDebug) Then
         Debug.Print "Get TheBibleClassTests"
         Debug.Print , "varDebug IS missing so no parameter is passed to RunBibleClassTests"
@@ -234,6 +195,57 @@ PROC_ERR:
     NoteFunctionError "TheBibleClassTests"
     Resume PROC_EXIT
 End Property
+
+' The start of every run (full suite or single test): keep Windows awake (released at the PROC_EXIT of TheBibleClassTests),
+' warn on battery, and stop when Show/Hide is off.
+Private Sub PrepareTestSession()
+    Debug.Print "keep-awake: " & IIf(StartKeepAwake, "ON", "FAILED (the machine may sleep on its idle timer)")
+    ' keep-awake does not stop Modern Standby on battery: 2026-10-18 an unattended full run on battery
+    ' entered standby three times (one stall of 9,140 s) and ran about 3x slower. Plug in for long runs.
+    If InStr(PowerStateLabel, "BATTERY") > 0 Then Debug.Print "WARNING: running on BATTERY (" & PowerStateLabel & _
+        ") - the screen turns off and Windows enters Modern Standby despite keep-awake, and the CPU is throttled; " & _
+        "plug in AC for a full run."
+    If Not CheckShowHideStatus Then
+        ' Make sure all hidden characters are visible
+        Debug.Print "Show/Hide is NOT set!"; " ["; "HALT!"; "]"
+        Stop
+    End If
+End Sub
+
+' False, with the reason on the Immediate window, when a full suite must not start; always True for a single test.
+' A full-suite run takes 15-20+ minutes, but an approved-style Priority/UnhideWhenUsed drift (Tests 77/78, "Default Paragraph
+' Font" re-surfacing after any run touches it - see CountApprovedStylesWithUnhideWhenUsedOn's header comment) is only ever
+' discovered at Test 77, near the end. Check it here instead, using the exact same Count functions Tests 77/78 use, so a run
+' that would fail those two bails in seconds, not after the full suite. Skipped for single-test runs (RUN_THE_TESTS(77) etc.) -
+' gating those would make it impossible to debug 77/78 directly.
+Private Function SuiteMayStart(ByVal bFullSuite As Boolean) As Boolean
+    If Not bFullSuite Then
+        SuiteMayStart = True
+        Exit Function
+    End If
+    ' Full suite refuses to start on battery (owner decision 2026-10-18): on battery the screen and
+    ' Windows go to Modern Standby despite keep-awake (a 9,140 s stall in one run) and the CPU is
+    ' throttled (about 3x slower), so the run is slow and its timings are meaningless. Single-test
+    ' runs are still allowed (they print the warning of PrepareTestSession).
+    If InStr(PowerStateLabel, "BATTERY") > 0 Then
+        Debug.Print "HALT - full suite refused: running on BATTERY (" & PowerStateLabel & "). Plug in AC and run again."
+        Debug.Print "Running on battery (" & PowerStateLabel & ")." & vbCrLf & vbCrLf & _
+               "A full run takes up to an hour: on battery Windows enters Modern Standby despite keep-awake " & _
+               "and the CPU is throttled, so the run stalls or crawls and its timings are meaningless." & vbCrLf & vbCrLf & _
+               "Plug in AC power and run again."; " ["; "HALT - full suite refused (battery)"; "]"
+        Exit Function
+    End If
+    If Not CheckApprovedStylesReady Then
+        Debug.Print "HALT - full suite skipped: approved-style Priority/UnhideWhenUsed drift detected (would fail Tests 77/78):"
+        Debug.Print "  " & m_lastHint
+        Debug.Print "Approved-style Priority/UnhideWhenUsed drift detected - " & _
+               "this would fail Tests 77/78." & vbCrLf & vbCrLf & _
+               m_lastHint & vbCrLf & vbCrLf & _
+               "(Full suite skipped)"; " ["; "HALT - full suite skipped"; "]"
+        Exit Function
+    End If
+    SuiteMayStart = True
+End Function
 
 Private Function CheckShowHideStatus() As Boolean
     CheckShowHideStatus = ActiveWindow.View.ShowAll
@@ -843,18 +855,10 @@ End Function
 
 Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boolean
     Dim startTime As Double
-    Dim endTime As Double
-    Dim runTime As Double
-    
-    ' Record the start time
-    startTime = Timer
-
-    'MsgBox "RunBibleClassTests"
-    On Error GoTo PROC_ERR
-
     Dim objComponent As Object
+    startTime = Timer           ' the start time of the run
+    On Error GoTo PROC_ERR
     Set objComponent = ThisDocument.VBProject.VBComponents
-
     Debug.Print "RunBibleClassTests"
     If IsMissing(varDebug) Then
         Debug.Print , "varDebug IS missing so blnDebug of RunBibleClassTests is set to False"
@@ -863,249 +867,24 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
         Debug.Print , "varDebug = " & """varDebug""" & " and IS NOT missing so blnDebug is set to True"
         Debug.Print , "NOW DEBUGGING..."
     ElseIf VarType(varDebug) = vbInteger And OneTest <> 0 Then
-        Debug.Print ">>Running Test " '& OneTest, "varDebug = " & varDebug
-    Else
+        Debug.Print ">>Running Test "
     End If
-    
-    Dim response As VbMsgBoxResult
-    
-    ' Display the message box with "Yes" and "No" buttons
-    response = MsgBox("Run Bible Class Tests", vbYesNo + vbQuestion, "RunBibleClassTests")
-    Select Case response
-        Case vbYes
-            'MsgBox "You chose Yes.", vbInformation, "Response"
-            Debug.Print ">>>RunBibleClassTests = YES"
-                        
-            ' Set up arrays for actual and expected results
-            Call InitializeGlobalResultArrayToMinusOne
-            Call MakeSkipTestArray
-            If Not Expected1BasedArray Then Exit Function
-            ' Set up array of contractions
-            Call CreateContractionArray
-            
-            If OneTest <> 0 Then
-                DebugAndReportHeader
-                m_lapRunStart = Timer   ' single test: lap appended to rpt\TestLaps.txt, file not restarted
-                Call RunTest(OneTest)
-                Exit Function
-            End If
-            
-            DebugAndReportHeader
-            Call StartTestLaps
-            If TestReportFlag And OneTest = 0 Then BufAppend "1234567890123412345678901234123456789012341234567890123412345678901234"
-            If TestReportFlag And OneTest = 0 Then BufAppend "Pass/Fail" & Space(5) & "Copy ()" & Space(7) & "Test Num" & Space(6) & "Result" & Space(8) & "Expected" & Space(6) & "Function"
-            Debug.Print TestedDocumentLine
-            If TestReportFlag And OneTest = 0 Then BufAppend TestedDocumentLine
-            
-            RunTest (1)
-            RunTest (2)
-            RunTest (3)
-            RunTest (4)
-            RunTest (5)
-            RunTest (6)
-            RunTest (7)
-            RunTest (8)
-            RunTest (9)
-            RunTest (10)
-            RunTest (11)
-            RunTest (12)
-            RunTest (13)
-            RunTest (14)
-            RunTest (15)
-            RunTest (16)
-            RunTest (17)
-            RunTest (18)
-            RunTest (19)
-            RunTest (20)
-            RunTest (21)
-            RunTest (22)
-            RunTest (23)
-            RunTest (24)
-            RunTest (25)
-            RunTest (26)
-            RunTest (27)
-            RunTest (28)
-            RunTest (29)
-            RunTest (30)
-            RunTest (31)
-            RunTest (32)
-            RunTest (33)
-            RunTest (34)
-            RunTest (35)
-            RunTest (36)
-            RunTest (37)
-            RunTest (38)
-            RunTest (39)
-            RunTest (40)
-            RunTest (41)
-            If IsSkipTest(42) Then
-                Call RunTest(42, "SKIP")
-            Else
-                RunTest (42)
-            End If
-            RunTest (43)
-            RunTest (44)
-            RunTest (45)
-            RunTest (46)
-            RunTest (47)
-            RunTest (48)
-            RunTest (49)
-            RunTest (50)
-            If IsSkipTest(51) Then
-                Call RunTest(51, "SKIP")
-            Else
-                RunTest (51)
-            End If
-            RunTest (52)
-            RunTest (53)
-            RunTest (54)
-            RunTest (55)
-            RunTest (56)
-            RunTest (57)
-            RunTest (58)
-            RunTest (59)
-            RunTest (60)
-            RunTest (61)
-            RunTest (62)
-            RunTest (63)
-            RunTest (64)
-            RunTest (65)
-            RunTest (66)
-            RunTest (67)
-            RunTest (68)
-            RunTest (69)
-            RunTest (70)
-            RunTest (71)
-            RunTest (72)
-            RunTest (73)
-            ' Tests 74-86 run together in a full suite for the first time as
-            ' of this fix (they were previously unreachable - see the
-            ' 2026-09-13 review). DoEvents between them lets Word's message
-            ' pump and COM cleanup keep up across this newly-activated,
-            ' COM-heavy tail instead of letting pressure build unchecked.
-            RunTest (74)
-            DoEvents
-            RunTest (75)
-            DoEvents
-            RunTest (76)
-            DoEvents
-            RunTest (77)
-            DoEvents
-            RunTest (78)
-            DoEvents
-            RunTest (79)
-            DoEvents
-            RunTest (80)
-            DoEvents
-            RunTest (81)
-            DoEvents
-            RunTest (82)
-            DoEvents
-            RunTest (83)
-            DoEvents
-            RunTest (84)
-            DoEvents
-            RunTest (85)
-            DoEvents
-            RunTest (86)
-            DoEvents
-            RunTest (87)
-            DoEvents
-            RunTest (88)
-            RunTest (89)
-            RunTest (90)
-            RunTest (91)
-            RunTest (92)
-            RunTest (93)
-            RunTest (94)
-            DoEvents
-            RunTest (95)
-            DoEvents
-            RunTest (96)
-            DoEvents
-            RunTest (97)
-            DoEvents
-            RunTest (98)
-            DoEvents
-            RunTest (99)
-            DoEvents
-            RunTest (100)
-            DoEvents
-            RunTest (101)
-            DoEvents
-            RunTest (102)
-            DoEvents
-            RunTest (103)
-            DoEvents
-            RunTest (104)
-            DoEvents
-            RunTest (105)
-            DoEvents
-            RunTest (106)
-            DoEvents
-            RunTest (107)
-            DoEvents
-            RunTest (108)
-            DoEvents
-            RunTest (109)
-        Case vbNo
-            'MsgBox "You chose No.", vbInformation, "Response"
-            Debug.Print ">>>RunBibleClassTests = NO"
-            Exit Function
-    End Select
-
-    ' Record the end time
-    endTime = Timer
-    
-    ' Calculate the runtime
-    runTime = endTime - startTime
-    
-    ' Output the runtime in seconds and hundredths of a second
-    'MsgBox "Runtime: " & Format(runTime, "0.00") & " seconds"
-    Dim TheTotalRuntime As String
-    TheTotalRuntime = Format(runTime, "0.00")
-    Debug.Print "The Total Runtime: " & TheTotalRuntime & " seconds"
-    If TestReportFlag And OneTest = 0 Then Call RunTotalTimeTestSession(TheTotalRuntime)
-    
-    If TestReportFlag And OneTest = 0 Then BufAppend "The Total Runtime: " & TheTotalRuntime & " seconds"
-    Debug.Print ResultSummaryLine
-    If TestReportFlag And OneTest = 0 Then BufAppend ResultSummaryLine
-    If Len(FailedTestsLines) > 0 Then Debug.Print FailedTestsLines
-    If Len(FailedTestsLines) > 0 And TestReportFlag And OneTest = 0 Then BufAppend FailedTestsLines
-    Debug.Print LapWriteSummaryLine
-    If TestReportFlag And OneTest = 0 Then BufAppend LapWriteSummaryLine
-    Debug.Print TestedDocumentLine
-    If TestReportFlag And OneTest = 0 Then BufAppend TestedDocumentLine
-    
-    Debug.Print LogMessage("Completed")
-    If TestReportFlag And OneTest = 0 Then BufAppend LogMessage("Completed")
-
-    Debug.Print "BibleClass VERSION: " & BibleClassVERSION
-    If TestReportFlag And OneTest = 0 Then BufAppend "BibleClass VERSION: " & BibleClassVERSION
-    
-    Debug.Print "BibleClass VERSION_DATE: " & BibleClassVERSION_DATE
-    If TestReportFlag And OneTest = 0 Then BufAppend "BibleClass VERSION_DATE: " & BibleClassVERSION_DATE
-
-    Debug.Print LogWordBuildInfo
-    If TestReportFlag And OneTest = 0 Then BufAppend LogWordBuildInfo
-    If TestReportFlag And OneTest = 0 Then FlushReportBuf
-
-    ' Full-suite-only reminder (2026-09-16, still valid after adding Test 87
-    ' the same day) - AuditVerseMarkerStructure (basVerseStructureAudit.bas)
-    ' is NOT one of the 87 tests just run: it does a canonical per-chapter
-    ' B/C/V check RUN_THE_TESTS cannot. Tests 82/83 only sum whole-document
-    ' totals, and the new Test 87 (CountMarkerStyleOutsideVerseText) only
-    ' catches a marker-styled run parented under the wrong paragraph style -
-    ' neither is a substitute for AuditVerseMarkerStructure's per-chapter
-    ' canonical cross-reference (see
-    ' rvw/Bug_docm_verse_export_skip_duplicate_2026-09-16.md). Release
-    ' process: adaept5tudio/docs/aeBibleClass-word-addin-conversion-plan.md
-    ' section 10.5/6a. This block only runs once, after RunTest(87), for a
-    ' full-suite call - not per individual test.
-    Debug.Print "Note: AuditVerseMarkerStructure is Test 94 (automated 2026-10-16); Tests 82/83 run in the full suite (un-skipped 2026-10-17), so a complete RUN_THE_TESTS covers them."
-
+    If MsgBox("Run Bible Class Tests", vbYesNo + vbQuestion, "RunBibleClassTests") = vbNo Then
+        Debug.Print ">>>RunBibleClassTests = NO"
+        Exit Function
+    End If
+    Debug.Print ">>>RunBibleClassTests = YES"
+    If Not PrepareTestArrays Then Exit Function
+    DebugAndReportHeader
+    If OneTest <> 0 Then
+        m_lapRunStart = Timer   ' single test: lap appended to rpt/TestLaps.txt, file not restarted
+        Call RunTest(OneTest)
+        Exit Function
+    End If
+    StartFullRunReport
+    RunAllTests
+    FinishFullRun startTime
     RunBibleClassTests = True
-
 PROC_EXIT:
     Exit Function
 PROC_ERR:
@@ -1114,6 +893,93 @@ PROC_ERR:
     NoteFunctionError "RunBibleClassTests"
     Resume PROC_EXIT
 End Function
+
+' The arrays of a run: results at -1, the skip list, the test list (False when it cannot be read: the run stops) and the
+' contractions of Tests 52 to 65.
+Private Function PrepareTestArrays() As Boolean
+    Call InitializeGlobalResultArrayToMinusOne
+    Call MakeSkipTestArray
+    If Not Expected1BasedArray Then Exit Function
+    Call CreateContractionArray
+    PrepareTestArrays = True
+End Function
+
+' A line to the Immediate window and, in a full run, to the report.
+Private Sub PrintAndReport(ByVal sLine As String)
+    Debug.Print sLine
+    If TestReportFlag And OneTest = 0 Then BufAppend sLine
+End Sub
+
+' The head of the report of a full run: the lap file restarted, the column ruler, the column names, the tested document.
+Private Sub StartFullRunReport()
+    Call StartTestLaps
+    If TestReportFlag And OneTest = 0 Then BufAppend "1234567890123412345678901234123456789012341234567890123412345678901234"
+    If TestReportFlag And OneTest = 0 Then BufAppend "Pass/Fail" & Space(5) & "Copy ()" & Space(7) & "Test Num" & Space(6) & _
+        "Result" & Space(8) & "Expected" & Space(6) & "Function"
+    PrintAndReport TestedDocumentLine
+End Sub
+
+' Every test in number order. Tests 42 and 51 keep their old skip check (SkipTestArray). Tests 74-86 ran together in a full
+' suite for the first time as of the 2026-09-13 fix (they were previously unreachable - see the 2026-09-13 review). DoEvents
+' after them lets Word's message pump and COM cleanup keep up across this COM-heavy tail instead of letting pressure build
+' unchecked; the same after Tests 87 and 94 to 108.
+Private Sub RunAllTests()
+    Dim TestNum As Long
+    For TestNum = 1 To MaxTests
+        If TestHasSkipCheck(TestNum) And IsSkipTest(TestNum) Then
+            Call RunTest(TestNum, "SKIP")
+        Else
+            RunTest (TestNum)
+        End If
+        If TestYieldsAfter(TestNum) Then DoEvents
+    Next TestNum
+End Sub
+
+Private Function TestHasSkipCheck(ByVal TestNum As Long) As Boolean
+    Select Case TestNum
+    Case 42, 51: TestHasSkipCheck = True
+    End Select
+End Function
+
+Private Function TestYieldsAfter(ByVal TestNum As Long) As Boolean
+    Select Case TestNum
+    Case 74 To 87, 94 To 108: TestYieldsAfter = True
+    End Select
+End Function
+
+' The tail of the report of a full run: the runtime, the summary, the failed tests, the lap log state, the tested document, the
+' time, the class version and the Word build; then the report is written.
+Private Sub FinishFullRun(ByVal startTime As Double)
+    Dim TheTotalRuntime As String
+    Dim sFailed As String
+    ' The runtime in seconds and hundredths of a second
+    TheTotalRuntime = Format(Timer - startTime, "0.00")
+    Debug.Print "The Total Runtime: " & TheTotalRuntime & " seconds"
+    If TestReportFlag And OneTest = 0 Then Call RunTotalTimeTestSession(TheTotalRuntime)
+    If TestReportFlag And OneTest = 0 Then BufAppend "The Total Runtime: " & TheTotalRuntime & " seconds"
+    PrintAndReport ResultSummaryLine
+    sFailed = FailedTestsLines
+    If Len(sFailed) > 0 Then PrintAndReport sFailed
+    PrintAndReport LapWriteSummaryLine
+    PrintAndReport TestedDocumentLine
+    PrintAndReport LogMessage("Completed")
+    PrintAndReport "BibleClass VERSION: " & BibleClassVERSION
+    PrintAndReport "BibleClass VERSION_DATE: " & BibleClassVERSION_DATE
+    PrintAndReport LogWordBuildInfo
+    If TestReportFlag And OneTest = 0 Then FlushReportBuf
+    PrintAuditReminder
+End Sub
+
+' Full-suite-only reminder (2026-09-16, still valid after adding Test 87 the same day) - AuditVerseMarkerStructure
+' (basVerseStructureAudit.bas) is NOT one of the tests just run: it does a canonical per-chapter B/C/V check RUN_THE_TESTS
+' cannot. Tests 82/83 only sum whole-document totals, and Test 87 (CountMarkerStyleOutsideVerseText) only catches a
+' marker-styled run parented under the wrong paragraph style - neither is a substitute for AuditVerseMarkerStructure's
+' per-chapter canonical cross-reference (see rvw/Bug_docm_verse_export_skip_duplicate_2026-09-16.md). Release process:
+' adaept5tudio/docs/aeBibleClass-word-addin-conversion-plan.md section 10.5/6a.
+Private Sub PrintAuditReminder()
+    Debug.Print "Note: AuditVerseMarkerStructure is Test 94 (automated 2026-10-16); Tests 82/83 run in the full suite " & _
+        "(un-skipped 2026-10-17), so a complete RUN_THE_TESTS covers them."
+End Sub
 
 Private Function LogWordBuildInfo() As String
     On Error GoTo PROC_ERR
@@ -1458,12 +1324,7 @@ End Function
 
 Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
     Dim startTime As Double
-    Dim endTime As Double
-    Dim runTime As Double
-    
-    ' Record the start timer for each test
-    startTime = Timer
-
+    startTime = Timer           ' the start time of this test
     On Error GoTo PROC_ERR
 
     Debug.Print ">> Starting Test " & num
@@ -1474,13 +1335,34 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
     ' docm, same session; only the selection differed). A single-test run keeps the jump to its first hit.
     If OneTest = 0 Then ActiveDocument.Range(0, 0).Select
     GetPassFail (num)
+    PrintTestResult num
+    If TestReportFlag And OneTest = 0 And IsMissing(SkipTest) Then
+        Call OutputTestReport(num)
+    ElseIf TestReportFlag And OneTest = 0 And Not IsMissing(SkipTest) Then
+        Call OutputTestReport(num, SkipTest)
+    End If
+    LogTestTime num, startTime
 
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Dim answer As Long
+    answer = MsgBox("Err = " & Err.Number & " " & Err.Description & vbCrLf & "Do you want to continue?", vbQuestion + vbYesNo, _
+        "Continue or Stop")
+    If answer = vbYes Then Resume
+    Debug.Print "!!! Error in Test num = " & num, "Function RunTest !!!"
+    If num = 1 Then PrintTestOneState num
+    NoteFunctionError "RunTest"
+    Resume PROC_EXIT
+End Function
+
+' The Immediate-window lines of one test: its result line, its First hit on FAIL and its description.
+Private Sub PrintTestResult(ByVal num As Long)
     If num < 1 Or num > MaxTests Then
         Debug.Print "num = " & num & " >>The test number is outside the accepted range"
     ElseIf TestApplies(num) Then
         Debug.Print GetPassFailArray(num), "Copy ()", "Test = " & num, ResultArray(num), oneBasedExpectedArray(num), TestLabel(num)
     End If
-
     ' Unified First-hit emission on FAIL. Standard across all slots.
     ' Always emit on FAIL; placeholder text where the test function has
     ' not populated m_lastHint flags the gap as a future enrichment TODO
@@ -1492,57 +1374,31 @@ Private Function RunTest(num As Long, Optional SkipTest As Variant) As Boolean
             Debug.Print , , , "  >> First hit: (no hint provided by test function)"
         End If
     End If
-
     ' Per-slot description (SSOT: GetTestDescription). Emitted on every
     ' run, parallel to First hit, only when the slot has been authored.
     If GetTestDescription(num) <> "" Then
         Debug.Print , , , "  " & GetTestDescription(num)
     End If
-    'Debug.Print "!!! OneTest = " & OneTest, "num = " & num
+End Sub
 
-    If TestReportFlag And OneTest = 0 And IsMissing(SkipTest) Then
-        'Debug.Print "A>", "num = " & num
-        Call OutputTestReport(num)
-    ElseIf TestReportFlag And OneTest = 0 And Not IsMissing(SkipTest) Then
-        'Debug.Print "B>", "num = " & num, "SkipTest = " & SkipTest
-        Call OutputTestReport(num, SkipTest)
-        'Stop
-    End If
-
-    endTime = Timer
-    runTime = endTime - startTime
-    
-    ' Output the runtime in seconds and hundredths of a second
-    'MsgBox "Routine Runtime: " & Format(runTime, "0.00") & " seconds"
+' The runtime of one test in seconds and hundredths, to the Immediate window and the lap file (a run past midnight adds a day).
+Private Sub LogTestTime(ByVal num As Long, ByVal startTime As Double)
+    Dim runTime As Double
+    runTime = Timer - startTime
     If bTimeAllTests Then Debug.Print "Routine Runtime: " & Format(runTime, "0.00") & " seconds"
     If runTime < 0 Then runTime = runTime + 86400
     LogTestLap num, runTime
+End Sub
 
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Dim answer As Long
-    answer = MsgBox("Err = " & Err.Number & " " & Err.Description & vbCrLf & "Do you want to continue?", vbQuestion + vbYesNo, "Continue or Stop")
-    If answer = vbYes Then
-        'MsgBox "You chose to continue.", vbInformation, "Continue"
-        Resume
-    Else
-        'MsgBox "You chose to stop.", vbInformation, "Stop"
-        'Exit Sub
-        'Stop
-    End If
-    Debug.Print "!!! Error in Test num = " & num, "Function RunTest !!!"
-    If num = 1 Then
-        Debug.Print ">(1)"
-        Debug.Print GetPassFail(1)
-        Debug.Print "num = " & num
-        Debug.Print "ResultArray(1) = " & ResultArray(1)
-        Debug.Print "oneBasedExpectedArray(1) = " & oneBasedExpectedArray
-        Debug.Print GetPassFail(1), "Copy ()", "Test = " & num, ResultArray(1), oneBasedExpectedArray(1), "CountDoubleSpaces"
-    End If
-    NoteFunctionError "RunTest"
-    Resume PROC_EXIT
-End Function
+' RunTest's error path for Test 1: the state of the test, to the Immediate window.
+Private Sub PrintTestOneState(ByVal num As Long)
+    Debug.Print ">(1)"
+    Debug.Print GetPassFail(1)
+    Debug.Print "num = " & num
+    Debug.Print "ResultArray(1) = " & ResultArray(1)
+    Debug.Print "oneBasedExpectedArray(1) = " & oneBasedExpectedArray
+    Debug.Print GetPassFail(1), "Copy ()", "Test = " & num, ResultArray(1), oneBasedExpectedArray(1), "CountDoubleSpaces"
+End Sub
 
 Private Function OutputTestReport(num As Long, Optional SkipTest As Variant) As Boolean
     On Error GoTo PROC_ERR

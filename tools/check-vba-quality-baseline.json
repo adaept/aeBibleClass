@@ -64,8 +64,8 @@
       "names": 65
     },
     "src/aeBibleClass.cls": {
-      "columns": 9,
-      "length": 41,
+      "columns": 5,
+      "length": 38,
       "resumeNext": 9,
       "msgbox": 3,
       "names": 61
