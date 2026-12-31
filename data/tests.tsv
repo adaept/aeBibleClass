@@ -84,7 +84,7 @@
 2	0	-	CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
 3	0	-	CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
 4	0	-	CountDoubleTabs	CountDoubleTabs
-5	0	-	CountApprovedStylesInGallery	TestSlotAvailable
+5	0	-	CountApprovedStylesInGallery	CountApprovedStylesInGallery
 6	0	-	CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
 7	0	-	CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
 8	0	-	CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace

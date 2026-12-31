@@ -3109,20 +3109,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function TestSlotAvailable() As Long
-    On Error GoTo PROC_ERR
-
-    TestSlotAvailable = -1
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.TestSlotAvailable | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "TestSlotAvailable"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountParagraphMarksWithDarkRedFormatting()
     On Error GoTo PROC_ERR
 
