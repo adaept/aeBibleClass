@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // check-ascii.mjs - the ASCII rule for VBA source (RT-166, owner 2026-12-05). Every byte of a tracked src/*.bas and src/*.cls
-// file must be ASCII:
+// file, and since R1217-17 (2026-12-30) of aeRibbon/src/*.bas and *.cls too, must be ASCII:
 // the VBA editor shows other characters badly, and Word's code export plus py/normalize_vba.py (which read the files as UTF-8 with
 // errors='replace') turn them into U+FFFD without notice. A test that names a special character must do it as ChrW(<named constant>),
 // never as the literal character: a literal could be corrupted into U+FFFD and the test would then search for the wrong character and pass.
@@ -8,6 +8,8 @@
 // The six files that held non-ASCII bytes on 2026-12-05 are allowed up to their count of that day (tools/check-ascii-baseline.json, a
 // ceiling that only comes down: the clean-up of RT-166 lowers it to nothing). A file above its ceiling, or any other file with a non-ASCII
 // byte, is an ERROR and names the file, the line and the character. Run by .githooks/pre-commit after check-eol.mjs.
+// aeRibbon/src is frozen for aeRibbon 1.0.1 (FU-180), so its two comment lines with an arrow and a section sign
+// (aeRibbonClass.cls lines 865 and 984, 5 bytes) are held by a ceiling instead of being cleaned; they go when that file is next changed.
 //   node tools/check-ascii.mjs            check the repository that holds the current folder
 //   node tools/check-ascii.mjs --update   lower the ceiling to today's counts (never raises it)
 // Exit 0 = clean, 1 = violations (listed), 2 = usage.
@@ -17,7 +19,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const BASELINE_NAME = join('tools', 'check-ascii-baseline.json');
-const VBA_SOURCE = /^src\/[^/]+\.(?:bas|cls)$/i;
+export const VBA_SOURCE = /^(?:aeRibbon\/)?src\/[^/]+\.(?:bas|cls)$/i;
 const ASCII_LIMIT = 0x7f;
 const SHOWN_PER_FILE = 5;
 
@@ -84,7 +86,7 @@ function main(argv) {
   }
   for (const line of lower) console.log(`NOTE  ${line}`);
   for (const line of problems) console.log(`ERROR ${line}`);
-  const verdict = problems.length ? 'FAILED (RT-166: VBA source must be ASCII)' : 'OK (no new non-ASCII byte in src)';
+  const verdict = problems.length ? 'FAILED (RT-166: VBA source must be ASCII)' : 'OK (no new non-ASCII byte in src or aeRibbon/src)';
   console.log(`check-ascii: ${verdict}`);
   return problems.length ? 1 : 0;
 }

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkFiles, nonAsciiBytes, nonAsciiOf } from './check-ascii.mjs';
+import { VBA_SOURCE, checkFiles, nonAsciiBytes, nonAsciiOf } from './check-ascii.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const file = (path, text) => ({ path, bytes: Buffer.from(text, 'utf8') });
@@ -25,6 +25,15 @@ test('mutation check: a new non-ASCII file and a file above its ceiling are refu
   const better = checkFiles([file('src/a.cls', 'clean')], baseline);
   assert.deepEqual(better.problems, []);
   assert.match(better.lower.join(' '), /src\/a\.cls: 0 non-ASCII byte\(s\), ceiling 3/);
+});
+
+test('R1217-17: the rule measures src and aeRibbon/src, and nothing else', () => {
+  for (const path of ['src/aeBibleClass.cls', 'src/basUIStrings.bas', 'aeRibbon/src/aeRibbonClass.cls', 'aeRibbon/src/basUIStrings.bas']) {
+    assert.ok(VBA_SOURCE.test(path), path);
+  }
+  for (const path of ['aeRibbon/other/a.bas', 'tools/src/a.bas', 'src/sub/a.bas', 'aeRibbon/src/a.txt']) {
+    assert.ok(!VBA_SOURCE.test(path), path);
+  }
 });
 
 test('the repository today: no VBA source file above its ceiling', () => {

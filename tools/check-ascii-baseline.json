@@ -1,4 +1,6 @@
 {
-  "about": "RT-166 (owner 2026-12-05): the most non-ASCII bytes each VBA source file may hold, counted 2026-12-05. A ceiling that only comes down (node tools/check-ascii.mjs --update); the clean-up of RT-166 removes every entry. A file not listed must be pure ASCII.",
-  "ceilings": {}
+  "about": "RT-166 (owner 2026-12-05): the most non-ASCII bytes each VBA source file may hold, counted 2026-12-05. A ceiling that only comes down (node tools/check-ascii.mjs --update); the clean-up of RT-166 removes every entry. A file not listed must be pure ASCII. aeRibbon/src is measured since R1217-17 (2026-12-30); its one entry is two comment lines of the frozen aeRibbon 1.0.1 copy (FU-180).",
+  "ceilings": {
+    "aeRibbon/src/aeRibbonClass.cls": 5
+  }
 }
