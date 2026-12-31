@@ -10,6 +10,7 @@
 // Comments and string literals are not code: a MsgBox in a comment is not counted. The counts of 2026-12-17 are the ceiling
 // (tools/check-vba-quality-baseline.json): a count may fall but never rise, so new code adds no fault; --update writes a clean-up down.
 // Run by .githooks/pre-commit after check-eol.mjs.
+// The shared rules and why (one note for all four ratchets, R1217-18): adaept5tudio/docs/quality-rules.md.
 //   node tools/check-vba-quality.mjs            check (exit 0 nothing got worse, 1 a count rose)
 //   node tools/check-vba-quality.mjs --report   every fault with its file and line
 //   node tools/check-vba-quality.mjs --update   lower the ceiling to today's counts (refuses if a count rose)
