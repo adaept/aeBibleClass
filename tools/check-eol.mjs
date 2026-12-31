@@ -32,25 +32,34 @@ export function parseEolEntry(entry) {
   return { index, work, attr: attr.trim(), path: entry.slice(tab + 1) };
 }
 
+/** A file git keeps byte for byte (-text or binary): no line-ending rule applies to it. */
+const isBytesExact = (entry) => entry.index === '-text' || entry.work === '-text'
+  || /(^|\s)-text(\s|$)|(^|\s)binary(\s|$)/.test(entry.attr);
+/** Line endings that git must never store. */
+const BAD_INDEX = new Set(['crlf', 'mixed', 'lone-cr']);
+/** What `ls-files --eol` says about an empty working file. */
+const EMPTY_WORK = new Set(['', 'none']);
+
+/** The working-tree problem of an entry that has a rule, or null. */
+function workingProblem(entry, want, exempt) {
+  if (exempt(entry.path) || EMPTY_WORK.has(entry.work) || entry.work === want) return null;
+  return { path: entry.path, kind: 'working', want, why: `working file is ${entry.work}, the rule says ${want}` };
+}
+
+/** The problem of one entry, or null: the index first, then the rule, then the working file. */
+function problemOf(entry, exempt) {
+  if (isBytesExact(entry)) return null;
+  if (BAD_INDEX.has(entry.index)) {
+    return { path: entry.path, kind: 'index', why: `committed with ${entry.index} line endings (git must store LF)` };
+  }
+  const want = (entry.attr.match(/eol=(lf|crlf)/) || [])[1];
+  if (!want) return { path: entry.path, kind: 'rule', why: 'no explicit eol rule in .gitattributes' };
+  return workingProblem(entry, want, exempt);
+}
+
 /** The violations among parsed entries. `exempt(path)` says whether the working-tree check is skipped for a path. */
 export function findProblems(entries, exempt = () => false) {
-  const out = [];
-  for (const entry of entries) {
-    const bytesExact = entry.index === '-text' || entry.work === '-text' || /(^|\s)-text(\s|$)|(^|\s)binary(\s|$)/.test(entry.attr);
-    if (bytesExact) continue;
-    if (entry.index === 'crlf' || entry.index === 'mixed' || entry.index === 'lone-cr') {
-      out.push({ path: entry.path, kind: 'index', why: `committed with ${entry.index} line endings (git must store LF)` });
-      continue;
-    }
-    const want = (entry.attr.match(/eol=(lf|crlf)/) || [])[1];
-    if (!want) { out.push({ path: entry.path, kind: 'rule', why: 'no explicit eol rule in .gitattributes' }); continue; }
-    if (exempt(entry.path)) continue;
-    if (entry.work === '' || entry.work === 'none') continue; // empty file
-    if (entry.work !== want) {
-      out.push({ path: entry.path, kind: 'working', want, why: `working file is ${entry.work}, the rule says ${want}` });
-    }
-  }
-  return out;
+  return entries.map((entry) => problemOf(entry, exempt)).filter(Boolean);
 }
 
 /** The largest output read from one git command (256 MiB: `ls-files --eol` of a big repository is a few MB). */
