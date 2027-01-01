@@ -85,7 +85,7 @@
 3	0	-	basTestsText.CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
 4	0	-	basTestsText.CountDoubleTabs	CountDoubleTabs
 5	0	-	CountApprovedStylesInGallery	CountApprovedStylesInGallery
-6	0	-	CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
+6	0	-	basTestsParagraphs.CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
 7	0	-	CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
 8	0	-	CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace
 9	7	-	basTestsText.CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
@@ -98,11 +98,11 @@
 16	34079	-	CountTotalParagraphs	CountTotalParagraphs
 17	0	-	CountActiveHyperlinks	CountActiveHyperlinks
 18	66	-	CountHeading1	CountHeading1
-19	0	-	CountEmptyParasAfterH2	CountEmptyParasAfterH2
+19	0	-	basTestsParagraphs.CountEmptyParasAfterH2	CountEmptyParasAfterH2
 20	0	-	basTestsNotes.CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
 21	3	-	basTestsNotes.CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
-22	0	-	CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
-23	0	-	CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
+22	0	-	basTestsParagraphs.CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
+23	0	-	basTestsParagraphs.CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
 24	1000	-	basTestsNotes.CountFootnoteReferences	CountFootnoteReferences
 25	1	-	basTestsNotes.CountFootnoteReferenceColors	CountFootnoteReferenceColors
 26	0	-	basTestsHeaders.CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
@@ -117,7 +117,7 @@
 35	0	-	basTestsText.CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
 36	0	-	basTestsHeaders.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
 37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
-38	145	-	CountEmptyParagraphs	CountEmptyParagraphs
+38	145	-	basTestsParagraphs.CountEmptyParagraphs	CountEmptyParagraphs
 39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
 40	0	-	CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
 41	0	-	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
@@ -153,13 +153,13 @@
 71	63	-	CountUnicodeSequence(&H201D, &H2019, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
 72	0	OneVersePerPara	CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)	CountStyleParagraphsNotAligned(VerseText, Justify)
 73	0	-	basTestsText.CountInvisibleCharacters()	CountInvisibleCharacters
-74	0	-	CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
+74	0	-	basTestsParagraphs.CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
 75	0	-	CountApprovedStylesWithListParagraphRisk	CountApprovedStylesWithListParagraphRisk
 76	0	-	CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
 77	0	-	CountApprovedStylesWithUnhideWhenUsedOn	CountApprovedStylesWithUnhideWhenUsedOn
 78	0	-	CountApprovedStylesWithWrongPriority	CountApprovedStylesWithWrongPriority
 79	0	-	CountNumericOrdinals	CountNumericOrdinals
-80	0	-	CountBareEmptyParagraphs	CountBareEmptyParagraphs
+80	0	-	basTestsParagraphs.CountBareEmptyParagraphs	CountBareEmptyParagraphs
 81	0	-	CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
 82	31102	-	CountVerseMarker	CountVerseMarker
 83	31102	-	CountChapterVerseMarker	CountChapterVerseMarker

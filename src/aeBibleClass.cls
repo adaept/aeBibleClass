@@ -808,18 +808,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
-' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
-Private Function AnsiSafe(ByVal sText As String) As String
-    Dim charIndex As Long
-    Dim oneChar As String
-    For charIndex = 1 To Len(sText)
-        oneChar = Mid$(sText, charIndex, 1)
-        If Chr$(Asc(oneChar)) <> oneChar Then oneChar = "U+" & Right$("000" & Hex$(AscW(oneChar) And &HFFFF&), 4)
-        AnsiSafe = AnsiSafe & oneChar
-    Next charIndex
-End Function
-
 ' One line per failed test, after the summary line, so the end of the run says which test to rerun and why; "" when none failed
 ' (a clean report keeps its format: the release gate reads it).
 Private Function FailedTestsLines() As String
@@ -1081,7 +1069,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 3: ResultArray(TestNum) = basTestsText.CountSpaceFollowedByCarriageReturn
     Case 4: ResultArray(TestNum) = basTestsText.CountDoubleTabs
     Case 5: ResultArray(TestNum) = CountApprovedStylesInGallery
-    Case 6: ResultArray(TestNum) = CountConsecutiveEmptyParagraphsNotPrecedingBreak
+    Case 6: ResultArray(TestNum) = basTestsParagraphs.CountConsecutiveEmptyParagraphsNotPrecedingBreak
     Case 7: ResultArray(TestNum) = CountStyleWithSpaceAndNumber
     Case 8: ResultArray(TestNum) = CountStyleWithNumberAndSpace
     Case 9: ResultArray(TestNum) = basTestsText.CountPeriodSpaceLeftParenthesis
@@ -1094,11 +1082,11 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 16: ResultArray(TestNum) = CountTotalParagraphs
     Case 17: ResultArray(TestNum) = CountActiveHyperlinks
     Case 18: ResultArray(TestNum) = CountHeading1
-    Case 19: ResultArray(TestNum) = CountEmptyParasAfterH2
+    Case 19: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParasAfterH2
     Case 20: ResultArray(TestNum) = basTestsNotes.CountFootnotesFollowedByDigit
     Case 21: ResultArray(TestNum) = basTestsNotes.CountNotSpacesAfterFootnoteReferences
-    Case 22: ResultArray(TestNum) = CountWhitespacePaddedEmptyParagraphs
-    Case 23: ResultArray(TestNum) = CountDeleteEmptyParagraphsBeforeHeading2
+    Case 22: ResultArray(TestNum) = basTestsParagraphs.CountWhitespacePaddedEmptyParagraphs
+    Case 23: ResultArray(TestNum) = basTestsParagraphs.CountDeleteEmptyParagraphsBeforeHeading2
     Case 24: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferences
     Case 25: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferenceColors
     Case 26: ResultArray(TestNum) = basTestsHeaders.CheckAllHeaders("Empty")
@@ -1113,7 +1101,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 35: ResultArray(TestNum) = basTestsText.CountManualLineBreaksAndWithSpace(" ")
     Case 36: ResultArray(TestNum) = basTestsHeaders.CountFooterParagraphsWithFooterStyle
     Case 37: ResultArray(TestNum) = CountDocTabOnlyParagraphs
-    Case 38: ResultArray(TestNum) = CountEmptyParagraphs
+    Case 38: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParagraphs
     Case 39: ResultArray(TestNum) = CountParagraphMarks_ArialBlack
     Case 40: ResultArray(TestNum) = CountParagraphMarks_ArialBlackDarkRed
     Case 41: ResultArray(TestNum) = Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
@@ -1149,13 +1137,13 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 71: ResultArray(TestNum) = CountUnicodeSequence(&H201D, &H2019, &H201D)
     Case 72: ResultArray(TestNum) = CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
     Case 73: ResultArray(TestNum) = basTestsText.CountInvisibleCharacters()
-    Case 74: ResultArray(TestNum) = CountEmptyParagraphsWithInlineContent
+    Case 74: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParagraphsWithInlineContent
     Case 75: ResultArray(TestNum) = CountApprovedStylesWithListParagraphRisk
     Case 76: ResultArray(TestNum) = CountApprovedStylesWithAutoUpdateOn
     Case 77: ResultArray(TestNum) = CountApprovedStylesWithUnhideWhenUsedOn
     Case 78: ResultArray(TestNum) = CountApprovedStylesWithWrongPriority
     Case 79: ResultArray(TestNum) = CountNumericOrdinals
-    Case 80: ResultArray(TestNum) = CountBareEmptyParagraphs
+    Case 80: ResultArray(TestNum) = basTestsParagraphs.CountBareEmptyParagraphs
     Case 81: ResultArray(TestNum) = CountAuditCharacterStyles_ToFile
     Case 82: ResultArray(TestNum) = CountVerseMarker
     Case 83: ResultArray(TestNum) = CountChapterVerseMarker
@@ -2782,229 +2770,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountEmptyParagraphs() As Long
-    On Error GoTo PROC_ERR
-
-    ' "Empty" here = paragraph range text is exactly Chr(13) (the pilcrow),
-    ' length = 1. This is a baseline-style test (expected > 0), so a single
-    ' first-hit hint is not diagnostic. Instead, emit one row per occurrence
-    ' to rpt\EmptyParagraphs.txt (overwrite each run) so the operator can
-    ' git-diff the file to find the new entry when the Count drifts.
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim idx As Long
-    Dim prevText As String
-    Dim folderPath As String
-    Dim finalPath As String
-    Dim oFSO As Object
-    Dim oStream As Object
-
-    folderPath = ActiveDocument.Path & "\rpt"
-    If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
-    finalPath = folderPath & "\EmptyParagraphs.txt"
-    ' Use FSO.CreateTextFile instead of VBA "Open For Output" to avoid
-    ' Err 55 ("File already open") when a previous run leaked a handle
-    ' or another reader (WSL/editor/sync agent) holds an advisory share.
-    ' FSO writes \r\n line terminators on Windows; ASCII (unicode=False)
-    ' matches the byte layout of the prior Open-mode output, so the file
-    ' diffs cleanly across the transition.
-    Set oFSO = CreateObject("Scripting.FileSystemObject")
-    Set oStream = oFSO.CreateTextFile(finalPath, True, False)
-    oStream.WriteLine "page" & vbTab & "paragraph_idx" & vbTab & "kind" & vbTab & "prev_snippet"
-
-    Dim kind As String
-    Dim prevChar As String
-    Dim docEnd As Long
-    docEnd = ActiveDocument.Content.End
-
-    ' Pre-build section start position -> SectionStart enum map. Used to
-    ' resolve the subtype when an empty paragraph is followed by Chr(12)
-    ' (the section/page break character). A Chr(12) whose position+1 hits
-    ' a section's Range.Start is a section break; otherwise a plain page
-    ' break.
-    Dim secCount As Long
-    Dim secStartPos() As Long
-    Dim secStartType() As Long
-    Dim si As Long
-    secCount = ActiveDocument.Sections.Count
-    ReDim secStartPos(1 To secCount)
-    ReDim secStartType(1 To secCount)
-    For si = 1 To secCount
-        secStartPos(si) = ActiveDocument.Sections(si).Range.Start
-        secStartType(si) = ActiveDocument.Sections(si).PageSetup.SectionStart
-    Next si
-
-    ' Speed-up 2026-10-19: read each paragraph's Range/Text once (was Range.Text twice per paragraph) and carry the
-    ' previous paragraph's text forward instead of ActiveDocument.Paragraphs(idx - 1), an O(idx) lookup per empty
-    ' paragraph. Output (rpt\EmptyParagraphs.txt) is unchanged.
-    Dim paraRng As Object
-    Dim paraText As String
-    Dim lastParaText As String
-    Count = 0
-    idx = 0
-    For Each para In ActiveDocument.Paragraphs
-        idx = idx + 1
-        Set paraRng = para.Range
-        paraText = paraRng.Text
-        If Len(paraText) = 1 And paraText = vbCr Then
-            Count = Count + 1
-            If idx > 1 Then
-                prevText = Left(lastParaText, 60)
-            Else
-                prevText = "(start of document)"
-            End If
-            ' Sanitize snippet: strip embedded CR/LF/TAB so the TSV format
-            ' stays one row per occurrence and lines end cleanly with CRLF.
-            prevText = Replace(prevText, vbCr, " ")
-            prevText = Replace(prevText, vbLf, " ")
-            prevText = Replace(prevText, vbTab, " ")
-            prevText = RTrim$(prevText)
-
-            ' Classify - priority: PBB > Chr(12)-after (section vs page) >
-            ' Chr(14)-after (column break) > Bare. Detection driven by the
-            ' character at position para.Range.End (the byte after the
-            ' paragraph's pilcrow), cross-referenced with section start
-            ' positions to distinguish section breaks from plain page
-            ' breaks. Labels match Word's Layout > Breaks menu:
-            '   SBNP = Section Break (Next Page)        wdSectionNewPage
-            '   SBC  = Section Break (Continuous)       wdSectionContinuous
-            '   SBEP = Section Break (Even Page)        wdSectionEvenPage
-            '   SBOP = Section Break (Odd Page)         wdSectionOddPage
-            '   SBNC = Section Break (New Column)       wdSectionNewColumn
-            '   PBB  = ParagraphFormat.PageBreakBefore = True
-            '   PB   = followed by Chr(12) that is NOT a section boundary
-            '   CB   = followed by Chr(14) column break
-            '   Bare = none of the above
-            Dim nxCode As Long
-            Dim secMatch As Long
-            kind = ""
-            If para.Range.ParagraphFormat.PageBreakBefore Then
-                kind = "PBB"
-            ElseIf para.Range.End < docEnd Then
-                nxCode = AscW(ActiveDocument.Range(para.Range.End, _
-                                                   para.Range.End + 1).Text)
-                If nxCode = 12 Then
-                    secMatch = 0
-                    For si = 2 To secCount
-                        If secStartPos(si) = para.Range.End + 1 Then
-                            secMatch = si
-                            Exit For
-                        End If
-                    Next si
-                    If secMatch > 0 Then
-                        Select Case secStartType(secMatch)
-                            Case wdSectionNewPage:    kind = "SBNP"
-                            Case wdSectionContinuous: kind = "SBC"
-                            Case wdSectionEvenPage:   kind = "SBEP"
-                            Case wdSectionOddPage:    kind = "SBOP"
-                            Case wdSectionNewColumn:  kind = "SBNC"
-                            Case Else:                kind = "SB?"
-                        End Select
-                    Else
-                        kind = "PB"
-                    End If
-                ElseIf nxCode = 14 Then
-                    kind = "CB"
-                Else
-                    kind = "Bare"
-                End If
-            Else
-                kind = "Bare"
-            End If
-
-            oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
-                              vbTab & idx & vbTab & kind & vbTab & AnsiSafe(prevText)
-        End If
-        lastParaText = paraText
-    Next para
-    oStream.Close
-
-    TestHint = Count & " empty paragraphs - see rpt\EmptyParagraphs.txt"
-    CountEmptyParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountEmptyParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    ' Close the FSO stream defensively, after the report (closing resets Err). Safe if oStream is Nothing or already closed.
-    CloseStreamQuietly oStream
-    NoteFunctionError "CountEmptyParagraphs"
-    Resume PROC_EXIT
-End Function
-
-'====================================================================
-' Function: CountBareEmptyParagraphs
-'
-' Purpose:
-'   Counts the truly-bare subset of Test 38 - empty paragraphs whose
-'   .Range.Text is Chr(13) AND which do NOT host any structural break
-'   (Section break / Page break / Column break / PageBreakBefore).
-'   Test 38 includes structural carriers in its baseline (~145+);
-'   this test isolates the residual that warrants editorial cleanup.
-'
-' Classification predicate (matches the kind column in
-' rpt\EmptyParagraphs.txt, Bare branch only):
-'   - ParagraphFormat.PageBreakBefore = False
-'   - Character at Range.End is neither Chr(12) nor Chr(14)
-'   - Equivalently: nothing structural attaches to this paragraph.
-'
-' Returns:
-'   Long - Count of bare empty paragraphs. Expected 0.
-'
-' Test: RUN_THE_TESTS(80)
-'====================================================================
-Private Function CountBareEmptyParagraphs() As Long
-    On Error GoTo PROC_ERR
-
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim idx As Long
-    Dim docEnd As Long
-    Dim nxCode As Long
-    Count = 0
-    idx = 0
-    docEnd = ActiveDocument.Content.End
-
-    For Each para In ActiveDocument.Paragraphs
-        idx = idx + 1
-        If Len(para.Range.Text) = 1 And para.Range.Text = vbCr Then
-            If Not para.Range.ParagraphFormat.PageBreakBefore Then
-                If para.Range.End < docEnd Then
-                    nxCode = AscW(ActiveDocument.Range(para.Range.End, _
-                                                       para.Range.End + 1).Text)
-                    If nxCode <> 12 And nxCode <> 14 Then
-                        Count = Count + 1
-                        If TestHint = "" Then
-                            TestHint = "page " & _
-                                para.Range.Information(wdActiveEndPageNumber) & _
-                                " : paragraph #" & idx
-                        End If
-                    End If
-                Else
-                    ' At end-of-document, no following char to inspect.
-                    Count = Count + 1
-                    If TestHint = "" Then
-                        TestHint = "page " & _
-                            para.Range.Information(wdActiveEndPageNumber) & _
-                            " : paragraph #" & idx & " (EOD)"
-                    End If
-                End If
-            End If
-        End If
-    Next para
-
-    CountBareEmptyParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountBareEmptyParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountBareEmptyParagraphs"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountDocTabOnlyParagraphs() As Long
     On Error GoTo PROC_ERR
 
@@ -3298,229 +3063,6 @@ PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountNormalStyleParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CountNormalStyleParagraphs"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountDeleteEmptyParagraphsBeforeHeading2() As Long
-    On Error GoTo PROC_ERR
-
-' Avoids indexing (.Item(i)) - slow in Word.
-' Does not call .Style unless needed.
-' Only trims the text once per loop.
-' Dramatically faster!
-    Dim para As Word.Paragraph
-    Dim prevText As String
-    Dim prevIsEmpty As Boolean
-    Dim Count As Long
-    Dim paraCount As Long
-
-    Count = 0
-    paraCount = 0
-    prevIsEmpty = False
-
-    Application.ScreenUpdating = False
-    ' Loop through paragraphs only once
-    For Each para In ActiveDocument.Range.Paragraphs
-        paraCount = paraCount + 1
-        If para.Style = "Heading 2" Then
-            If prevIsEmpty Then
-                Count = Count + 1
-            End If
-        End If
-
-        ' Determine if current paragraph is empty (ignoring whitespace)
-        prevText = Trim(para.Range.Text)
-        prevIsEmpty = (prevText = "" Or prevText = Chr(13)) ' Chr(13) is vbCr
-        ' Keep Word responsive every 500 paragraphs
-        If paraCount Mod 500 = 0 Then DoEvents
-    Next para
-    Application.ScreenUpdating = True
-
-    'MsgBox "Fast Count of 'Heading 2' paragraphs preceded by an empty paragraph: " & Count, vbInformation
-    'Debug.Print "Fast Count of 'Heading 2' paragraphs preceded by an empty paragraph: " & Count
-    CountDeleteEmptyParagraphsBeforeHeading2 = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountDeleteEmptyParagraphsBeforeHeading2 | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDeleteEmptyParagraphsBeforeHeading2"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountWhitespacePaddedEmptyParagraphs  (Test 22)
-'
-' Counts paragraphs that are visually empty but carry leading/trailing
-' spaces (Chr(32)) around the pilcrow. Mechanically: Range.Text length
-' > 1 (so not the bare pilcrow case owned by Test 38) and
-' Trim$(Replace(text, vbCr, "")) yields "".
-'
-' Editorial signal: cosmetic noise left by paste or hand-editing. The
-' bare-pilcrow case is owned by Test 38 (CountEmptyParagraphs); the
-' integrity case (visually-empty paragraphs carrying inline shapes,
-' fields, or bookmarks) is owned by Test 74
-' (CountEmptyParagraphsWithInlineContent). Together those three are
-' disjoint over the population formerly bundled here as
-' CountEmptyParagraphsWithFormatting.
-'
-' Speed: guard on Len(Range.Text) <= 16 - cheap (Word can return text
-' length without materializing the BSTR) and skips the Replace/Trim
-' chain for the ~30K long paragraphs that cannot possibly be
-' whitespace-only. Tabs (Chr(9)) are NOT considered whitespace here
-' because Trim only strips Chr(32); tab-only paragraphs are a parked
-' question (could be intentional separators).
-'=========================================================================
-Private Function CountWhitespacePaddedEmptyParagraphs() As Long
-    On Error GoTo PROC_ERR
-
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim paraCount As Long
-    Dim txtLen As Long
-
-    Count = 0
-    Application.ScreenUpdating = False
-    For Each para In ActiveDocument.Paragraphs
-        paraCount = paraCount + 1
-        txtLen = Len(para.Range.Text)
-        If txtLen > 1 And txtLen <= 16 Then
-            If LenB(Trim$(Replace(para.Range.Text, vbCr, ""))) = 0 Then
-                Count = Count + 1
-            End If
-        End If
-        If paraCount Mod 500 = 0 Then DoEvents
-    Next para
-    Application.ScreenUpdating = True
-
-    CountWhitespacePaddedEmptyParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountWhitespacePaddedEmptyParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountWhitespacePaddedEmptyParagraphs"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountEmptyParagraphsWithInlineContent  (Test 74)
-'
-' Integrity check: counts paragraphs whose visible text trims to empty
-' but that carry inline objects (InlineShapes), fields (Fields), or
-' bookmarks (Bookmarks). Such paragraphs are often artifacts:
-'   - orphaned SEQ/REF/HYPERLINK fields whose target was deleted
-'   - dangling bookmark anchors left after a content move
-'   - tracked-deletion husks awaiting Accept
-'   - inline shape anchors whose shape was removed
-'
-' Expected: 0. A non-zero Count indicates content-integrity drift, not
-' spacing-discipline drift - the visually-empty paragraph is hiding a
-' broken structure that would not be obvious in normal editing view.
-'
-' Disjoint from Test 22 (whitespace-padded) and Test 38 (bare empty):
-' those predicates require text content to be only whitespace + CR,
-' which excludes paragraphs carrying inline structures (those would
-' have non-whitespace chars in Range.Text).
-'=========================================================================
-Private Function CountEmptyParagraphsWithInlineContent() As Long
-    On Error GoTo PROC_ERR
-
-' Performance: iterate the typically-small Fields / Bookmarks /
-' InlineShapes collections once each, rather than asking every paragraph
-' "do you contain any". The per-paragraph approach forces Word to scope
-' each collection by Range, which is O(N x layout) on long docs.
-    Dim Doc As Word.Document
-    Dim para As Word.Paragraph
-    Dim candidates As Object  ' dict keyed by paragraph Range.Start to dedup
-    Dim fld As Word.Field
-    Dim bm As Word.Bookmark
-    Dim shp As Word.InlineShape
-    Dim Count As Long
-    Dim key As Variant
-
-    Set Doc = ActiveDocument
-    Set candidates = CreateObject("Scripting.Dictionary")
-
-    For Each fld In Doc.Fields
-        Set para = fld.Code.Paragraphs(1)
-        If Not candidates.Exists(CStr(para.Range.Start)) Then
-            candidates.Add CStr(para.Range.Start), para
-        End If
-    Next fld
-
-    For Each bm In Doc.Bookmarks
-        Set para = bm.Range.Paragraphs(1)
-        If Not candidates.Exists(CStr(para.Range.Start)) Then
-            candidates.Add CStr(para.Range.Start), para
-        End If
-    Next bm
-
-    For Each shp In Doc.InlineShapes
-        Set para = shp.Range.Paragraphs(1)
-        If Not candidates.Exists(CStr(para.Range.Start)) Then
-            candidates.Add CStr(para.Range.Start), para
-        End If
-    Next shp
-
-    Count = 0
-    For Each key In candidates.Keys
-        Set para = candidates(key)
-        If LenB(Trim$(Replace(para.Range.Text, vbCr, ""))) = 0 Then
-            Count = Count + 1
-        End If
-    Next key
-
-    CountEmptyParagraphsWithInlineContent = Count
-
-PROC_EXIT:
-    Set candidates = Nothing
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountEmptyParagraphsWithInlineContent | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEmptyParagraphsWithInlineContent"
-    CountEmptyParagraphsWithInlineContent = -1
-    Resume PROC_EXIT
-End Function
-
-Private Function CountEmptyParasAfterH2() As Long
-    On Error GoTo PROC_ERR
-
-    Dim para As Word.Paragraph
-    Dim emptyParaCount As Long
-    Dim NextPara As Word.Paragraph
-
-    ' Initialize the Count
-    emptyParaCount = 0
-    
-    ' Loop through each paragraph in the document
-    For Each para In ActiveDocument.Paragraphs
-        ' Check if the paragraph style is Heading 2
-        If para.Style = ActiveDocument.Styles("Heading 2") Then
-            ' Check the next paragraph
-            Set NextPara = para.Range.Next(Unit:=wdParagraph, Count:=1).Paragraphs(1)
-            If Not NextPara Is Nothing Then
-                ' Check if the next paragraph is empty
-                If Len(Trim(NextPara.Range.Text)) = 1 Then ' Adjusted to check for a single paragraph mark
-                    emptyParaCount = emptyParaCount + 1
-                End If
-            End If
-        End If
-    Next para
-    
-    ' Print the Count to the console
-    'Debug.Print "Number of empty paragraphs immediately after Heading 2: " & emptyParaCount
-    CountEmptyParasAfterH2 = emptyParaCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountEmptyParasAfterH2 | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEmptyParasAfterH2"
     Resume PROC_EXIT
 End Function
 
@@ -3878,112 +3420,6 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CountStyleWithSpaceAndNumber"
     Resume PROC_EXIT
-End Function
-
-'====================================================================
-' Function: CountConsecutiveEmptyParagraphsNotPrecedingBreak
-'
-' Rule: An empty paragraph followed by a break (page / column /
-' section) is permitted vertical spacing. Anything else - two or
-' more consecutive empty paragraphs in a row not terminating in a
-' break - is a violation introduced by an author using CRLF as
-' vertical spacing.
-'
-' Detection: walk Document.Paragraphs, find runs of consecutive
-' empty paragraphs (Range.Text length 1, paragraph mark only).
-' For each run of length >= 2 ending at a content paragraph, allow
-' the run iff any of the following exceptions holds:
-'   1. The next content paragraph has PageBreakBefore = True.
-'   2. The last empty paragraph in the run contains Chr(12) (page
-'      break) or Chr(14) (column break) inline.
-'   3. The last empty paragraph terminates a section (its
-'      wdActiveEndSectionNumber differs from the next paragraph's).
-' A run trailing the document end is always counted (no following
-' content to justify it).
-'
-' Returns: Count of offending runs. 0 = clean.
-' On first violation: TestHint records page and line of the run
-' start, plus run length, so the FAIL line is actionable.
-'
-' Test: RUN_THE_TESTS(6)
-'====================================================================
-Private Function CountConsecutiveEmptyParagraphsNotPrecedingBreak() As Long
-    On Error GoTo PROC_ERR
-
-    Dim p As Word.Paragraph
-    Dim runStartPara As Word.Paragraph
-    Dim runLastPara As Word.Paragraph
-    Dim runLen As Long
-    Dim Count As Long
-
-    runLen = 0
-    Count = 0
-
-    ' For Each over Paragraphs is O(n); indexed Paragraphs(i) access
-    ' is O(n) per lookup and would make this loop O(n^2) - never use
-    ' indexed access here on Bible-sized documents.
-    For Each p In ActiveDocument.Paragraphs
-        If Len(p.Range.Text) = 1 Then
-            If runLen = 0 Then Set runStartPara = p
-            Set runLastPara = p
-            runLen = runLen + 1
-        Else
-            If runLen >= 2 Then
-                If Not HasBreakAtRunBoundary(runLastPara, p) Then
-                    Count = Count + 1
-                    If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen)
-                End If
-            End If
-            runLen = 0
-        End If
-    Next p
-
-    ' Trailing run at document end - no next content to justify it.
-    If runLen >= 2 Then
-        Count = Count + 1
-        If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen) & " (document end)"
-    End If
-
-    CountConsecutiveEmptyParagraphsNotPrecedingBreak = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountConsecutiveEmptyParagraphsNotPrecedingBreak | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
-    Resume PROC_EXIT
-End Function
-
-Private Function HasBreakAtRunBoundary(lastEmpty As Word.Paragraph, nextContent As Word.Paragraph) As Boolean
-    Dim t As String
-
-    If nextContent.PageBreakBefore Then
-        HasBreakAtRunBoundary = True
-        Exit Function
-    End If
-
-    t = lastEmpty.Range.Text
-    If InStr(t, Chr(12)) > 0 Or InStr(t, Chr(14)) > 0 Then
-        HasBreakAtRunBoundary = True
-        Exit Function
-    End If
-
-    If lastEmpty.Range.Information(wdActiveEndSectionNumber) <> _
-       nextContent.Range.Information(wdActiveEndSectionNumber) Then
-        HasBreakAtRunBoundary = True
-        Exit Function
-    End If
-
-    HasBreakAtRunBoundary = False
-End Function
-
-Private Function FormatEmptyRunHint(runStartPara As Word.Paragraph, runLen As Long) As String
-    Dim r As Word.Range
-    Set r = runStartPara.Range
-    FormatEmptyRunHint = "Page " & r.Information(wdActiveEndAdjustedPageNumber) _
-        & ", line " & r.Information(wdFirstCharacterLineNumber) _
-        & ": " & runLen & " consecutive empty paragraphs"
 End Function
 
 '=========================================================================

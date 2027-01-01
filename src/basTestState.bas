@@ -53,3 +53,15 @@ Public Sub ClearTestState()
     m_hint = ""
     m_softHyphenSplit = ""
 End Sub
+
+' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
+' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
+Public Function AnsiSafe(ByVal sText As String) As String
+    Dim charIndex As Long
+    Dim oneChar As String
+    For charIndex = 1 To Len(sText)
+        oneChar = Mid$(sText, charIndex, 1)
+        If Chr$(Asc(oneChar)) <> oneChar Then oneChar = "U+" & Right$("000" & Hex$(AscW(oneChar) And &HFFFF&), 4)
+        AnsiSafe = AnsiSafe & oneChar
+    Next charIndex
+End Function
