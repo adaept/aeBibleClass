@@ -6,9 +6,9 @@ Option Private Module
 ' Classification: QA / test (RUN_THE_TESTS). Not used by runtime ribbon navigation.
 '
 ' basTestsNotes - the footnote family of the aeBibleClass tests (R1217-19 MP-3b batch 1, 2026-12-31): Tests 12, 20, 21, 24, 25
-' and 42, moved from aeBibleClass.cls unchanged in what they count. aeBibleClass.DispatchTest calls them by module name (owner
-' decision 2026-12-31: a one-line Case naming the module); their expected values, labels and descriptions stay in data/tests.tsv
-' and data/tests.<tag>.txt. A First-hit hint and a function error go to basTestState.
+' and 42, moved from aeBibleClass.cls unchanged in what they count (Test 42 then fixed, FU-185). aeBibleClass.DispatchTest
+' calls them by module name (owner decision 2026-12-31: a one-line Case naming the module); their expected values, labels and
+' descriptions stay in data/tests.tsv and data/tests.<tag>.txt. A First-hit hint and a function error go to basTestState.
 
 Private Const ASC_CARRIAGE_RETURN As Long = 13
 Private Const ASC_SPACE As Long = 32
@@ -163,28 +163,26 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-' Test 42: footnotes in the style Footnote Text with a bold word. On a hit it prints the count and stops (Stop), as before the move.
-Public Function CountBoldFootnotesWordLevel()
+' Test 42: footnotes in the style Footnote Text with a bold word, one per footnote; the First-hit hint names the first one.
+' FU-185 (owner 2026-12-31): a hit is counted, so the test FAILs like every other test. Before, a hit printed the count and ran
+' Stop, and the function (no return type) then returned Empty, which the report showed as 0 = PASS. The JS port has returned
+' the count since 2026-09-22 (countBoldFootnotesWordLevelLive).
+Public Function CountBoldFootnotesWordLevel() As Long
     On Error GoTo PROC_ERR
     Dim oNote As footnote
-    Dim oWord As Word.Range
+    Dim boldWord As String
     Dim boldCount As Long
     For Each oNote In ActiveDocument.Footnotes
         If oNote.Range.Style = "Footnote Text" Then
-            For Each oWord In oNote.Range.words
-                If oWord.Font.Bold = True Then
-                    boldCount = boldCount + 1
-                    Exit For
-                End If
-            Next oWord
+            boldWord = FirstBoldWord(oNote)
+            If Len(boldWord) > 0 Then
+                boldCount = boldCount + 1
+                If TestHint = "" Then TestHint = "footnote " & oNote.index & " has the bold word '" & Trim$(boldWord) & "'"
+            End If
         End If
     Next oNote
-    If boldCount > 0 Then
-        Debug.Print boldCount & " footnotes contain bold words in 'Footnote Text' style."
-        Stop
-    Else
-        CountBoldFootnotesWordLevel = 0
-    End If
+    If boldCount > 0 Then Debug.Print boldCount & " footnotes contain bold words in 'Footnote Text' style."
+    CountBoldFootnotesWordLevel = boldCount
 
 PROC_EXIT:
     Exit Function
@@ -193,4 +191,15 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CountBoldFootnotesWordLevel"
     Resume PROC_EXIT
+End Function
+
+' The first bold word of a footnote (Test 42); "" when it has none.
+Private Function FirstBoldWord(ByVal oNote As footnote) As String
+    Dim oWord As Word.Range
+    For Each oWord In oNote.Range.words
+        If oWord.Font.Bold = True Then
+            FirstBoldWord = oWord.Text
+            Exit Function
+        End If
+    Next oWord
 End Function

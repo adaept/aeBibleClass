@@ -1107,17 +1107,17 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 23: ResultArray(TestNum) = CountDeleteEmptyParagraphsBeforeHeading2
     Case 24: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferences
     Case 25: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferenceColors
-    Case 26: ResultArray(TestNum) = CheckAllHeaders("Empty")
-    Case 27: ResultArray(TestNum) = CheckAllHeaders("NotEmpty")
-    Case 28: ResultArray(TestNum) = CountTabFollowedByParagraphMarkInHeaders
-    Case 29: ResultArray(TestNum) = CountParagraphsWithoutTabInHeaders
-    Case 30: ResultArray(TestNum) = CountHeaderStyleUsage
-    Case 31: ResultArray(TestNum) = CountParagraphMarksPerHeaderSection
+    Case 26: ResultArray(TestNum) = basTestsHeaders.CheckAllHeaders("Empty")
+    Case 27: ResultArray(TestNum) = basTestsHeaders.CheckAllHeaders("NotEmpty")
+    Case 28: ResultArray(TestNum) = basTestsHeaders.CountTabFollowedByParagraphMarkInHeaders
+    Case 29: ResultArray(TestNum) = basTestsHeaders.CountParagraphsWithoutTabInHeaders
+    Case 30: ResultArray(TestNum) = basTestsHeaders.CountHeaderStyleUsage
+    Case 31: ResultArray(TestNum) = basTestsHeaders.CountParagraphMarksPerHeaderSection
     Case 32: ResultArray(TestNum) = CountLinefeed
     Case 33: ResultArray(TestNum) = CountLinefeed(" ")
     Case 34: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace
     Case 35: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace(" ")
-    Case 36: ResultArray(TestNum) = CountFooterParagraphsWithFooterStyle
+    Case 36: ResultArray(TestNum) = basTestsHeaders.CountFooterParagraphsWithFooterStyle
     Case 37: ResultArray(TestNum) = CountDocTabOnlyParagraphs
     Case 38: ResultArray(TestNum) = CountEmptyParagraphs
     Case 39: ResultArray(TestNum) = CountParagraphMarks_ArialBlack
@@ -1128,10 +1128,10 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 44: ResultArray(TestNum) = AuditNonPaletteStyleColors
     Case 45: ResultArray(TestNum) = CountUnapprovedVisibleStyles
     Case 46: ResultArray(TestNum) = AuditBookHyperlinkStyling
-    Case 47: ResultArray(TestNum) = CountTabOnlyParagraphs("Footer")
+    Case 47: ResultArray(TestNum) = basTestsHeaders.CountTabOnlyParagraphs("Footer")
     Case 48: ResultArray(TestNum) = AuditLiberationSansNarrowStyleDetails
     Case 49: ResultArray(TestNum) = CountAuditStyles_ToFile
-    Case 50: ResultArray(TestNum) = SummarizeHeaderFooterAuditToFile
+    Case 50: ResultArray(TestNum) = basTestsHeaders.SummarizeHeaderFooterAuditToFile
     Case 51: ResultArray(TestNum) = CountHeading2
     Case 52: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
     Case 53: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
@@ -1165,7 +1165,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 81: ResultArray(TestNum) = CountAuditCharacterStyles_ToFile
     Case 82: ResultArray(TestNum) = CountVerseMarker
     Case 83: ResultArray(TestNum) = CountChapterVerseMarker
-    Case 84: ResultArray(TestNum) = CountHeaderFooterStyleViolations
+    Case 84: ResultArray(TestNum) = basTestsHeaders.CountHeaderFooterStyleViolations
     Case 85: ResultArray(TestNum) = CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)
     Case 86: ResultArray(TestNum) = CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)
     Case 87: ResultArray(TestNum) = CountMarkerStyleOutsideVerseText
@@ -1641,204 +1641,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-'=========================================================================
-' Function: SummarizeHeaderFooterAuditToFile
-'
-' Purpose:
-'   Write a clean audit summary of all header/footer results
-'   to the shared diagnostics file: rpt\HeaderFooterAudit.txt.
-'
-'   This file is overwritten only on failure and remains stable
-'   across passing runs to avoid Git churn or session ID noise.
-'
-'   The audit contains linewise status of each header/footer
-'   region, tracking anomalies such As Word.Style drift, legacy font
-'   usage, or unexpected layout artifacts.
-'
-' Behavior:
-'   - Overwrites the target file only if failure is detected
-'   - Sorts output by section and header/footer type
-'   - Skips export entirely if diagnostics are clean
-'
-' Output Format:
-'   [FAIL] Section 3 Footer - Legacy font detected: TimesNewRoman
-'   [PASS] Section 3 Header - Styles consistent
-'
-'   File: rpt\HeaderFooterAudit.txt
-'
-' References:
-'   See commit changelog #270 for rationale
-'
-' Visibility:
-'   Exported in diagnostics mode; safe for GitHub.io surfacing
-'=========================================================================
-Private Function SummarizeHeaderFooterAuditToFile()
-    On Error GoTo PROC_ERR
-
-    Dim sec As Word.Section, hf As HeaderFooter, p As Word.Paragraph
-    Dim paraText As String, paraStyle As String
-    Dim asciiVal As Long
-    Dim headerOk As Boolean, footerOk As Boolean
-    Dim dictAsciiCount As Object, dictAsciiDesc As Object
-    Dim dictAllStyles As Object
-    Dim dictBadHeaderStyles As Object, dictBadFooterStyles As Object
-    Dim totalSections As Long
-    Dim fs As Object, ts As Object
-    Dim rptPath As String
-
-    ' Create dictionary objects
-    Set dictAsciiCount = CreateObject("Scripting.Dictionary")
-    Set dictAsciiDesc = CreateObject("Scripting.Dictionary")
-    Set dictAllStyles = CreateObject("Scripting.Dictionary")
-    Set dictBadHeaderStyles = CreateObject("Scripting.Dictionary")
-    Set dictBadFooterStyles = CreateObject("Scripting.Dictionary")
-
-    headerOk = True: footerOk = True
-    totalSections = ActiveDocument.Sections.Count
-
-    ' Prepare folder and file
-    rptPath = ActiveDocument.Path & "\rpt"
-    If Dir(rptPath, vbDirectory) = "" Then MkDir rptPath
-    Set fs = CreateObject("Scripting.FileSystemObject")
-    Set ts = fs.CreateTextFile(rptPath & "\HeaderFooterAudit.txt", True)
-
-    ts.WriteLine "=== Header/Footer ASCII Audit Summary ==="
-    ts.WriteLine "Total Sections: " & totalSections
-    'Debug.Print "Total Sections: " & totalSections
-
-    For Each sec In ActiveDocument.Sections
-        For Each hf In sec.Headers
-            If hf.Exists Then
-                For Each p In hf.Range.Paragraphs
-                    paraText = p.Range.Text
-                    asciiVal = AscW(Left(paraText, 1))
-                    paraStyle = p.Style.NameLocal
-                    If paraStyle <> "TheHeaders" Then
-                        headerOk = False
-                        dictBadHeaderStyles("SECTION " & sec.index & " = " & paraStyle) = ""
-                    End If
-
-                    If Not dictAsciiCount.Exists(asciiVal) Then dictAsciiCount(asciiVal) = 0
-                    dictAsciiCount(asciiVal) = dictAsciiCount(asciiVal) + 1
-
-                    If Not dictAsciiDesc.Exists(asciiVal) Then
-                        If asciiVal >= 32 And asciiVal <= 126 Then
-                            dictAsciiDesc(asciiVal) = ChrW(asciiVal)
-                        ElseIf asciiVal = 9 Then
-                            dictAsciiDesc(asciiVal) = "[Tab]"
-                        ElseIf asciiVal = 13 Then
-                            dictAsciiDesc(asciiVal) = "[CR]"
-                        Else
-                            dictAsciiDesc(asciiVal) = "[Non-printable]"
-                        End If
-                    End If
-
-                    If Not dictAllStyles.Exists(paraStyle) Then dictAllStyles(paraStyle) = "Header"
-                Next p
-            End If
-        Next hf
-
-        For Each hf In sec.Footers
-            If hf.Exists Then
-                For Each p In hf.Range.Paragraphs
-                    paraText = p.Range.Text
-                    asciiVal = AscW(Left(paraText, 1))
-                    paraStyle = p.Style.NameLocal
-                    If paraStyle <> "TheFooters" Then
-                        footerOk = False
-                        dictBadFooterStyles("SECTION " & sec.index & " = " & paraStyle) = ""
-                    End If
-
-                    If Not dictAsciiCount.Exists(asciiVal) Then dictAsciiCount(asciiVal) = 0
-                    dictAsciiCount(asciiVal) = dictAsciiCount(asciiVal) + 1
-
-                    If Not dictAsciiDesc.Exists(asciiVal) Then
-                        If asciiVal >= 32 And asciiVal <= 126 Then
-                            dictAsciiDesc(asciiVal) = ChrW(asciiVal)
-                        ElseIf asciiVal = 9 Then
-                            dictAsciiDesc(asciiVal) = "[Tab]"
-                        ElseIf asciiVal = 13 Then
-                            dictAsciiDesc(asciiVal) = "[CR]"
-                        Else
-                            dictAsciiDesc(asciiVal) = "[Non-printable]"
-                        End If
-                    End If
-
-                    If Not dictAllStyles.Exists(paraStyle) Then dictAllStyles(paraStyle) = "Footer"
-                Next p
-            End If
-        Next hf
-    Next sec
-
-    ' Output to file based on validation
-    If headerOk And footerOk Then
-        ts.WriteLine "--- ASCII Value Counts and Descriptions ---"
-        Dim key As Variant
-        For Each key In dictAsciiCount.Keys
-            ts.WriteLine "ASCII=" & key & _
-                " | Count=" & dictAsciiCount(key) & _
-                " | Desc=" & dictAsciiDesc(key)
-        Next key
-        
-        Dim styleKey As Variant
-        Dim allGoodStyles As Boolean
-        Dim tempDict As Object
-        Set tempDict = CreateObject("Scripting.Dictionary")
-
-        ' Build tempDict from dictAllStyles keys
-        For Each styleKey In dictAllStyles.Keys
-            tempDict(styleKey) = 1
-        Next styleKey
-
-        allGoodStyles = (tempDict.Count = 2) _
-                        And tempDict.Exists("TheHeaders") _
-                        And tempDict.Exists("TheFooters")
-
-        If allGoodStyles Then
-            ts.WriteLine "--- Validated Styles ---"
-            ts.WriteLine "Expected Header Style: TheHeaders"
-            ts.WriteLine "Expected Footer Style: TheFooters"
-        End If
-        ts.WriteLine "Style Check: PASS"
-        'Debug.Print "Style Check: PASS"
-        SummarizeHeaderFooterAuditToFile = totalSections
-    Else
-        ts.WriteLine "Style Check: FAIL"
-        'Debug.Print "Style Check: FAIL"
-        SummarizeHeaderFooterAuditToFile = -1
-        ts.WriteLine "--- Encountered Styles ---"
-        For Each key In dictAllStyles.Keys
-            ts.WriteLine "STYLE=" & key & " | LOCATION=" & dictAllStyles(key)
-        Next key
-        ts.WriteLine "--- Style Mismatches by Section ---"
-        For Each key In dictBadHeaderStyles.Keys
-            ts.WriteLine "[HEADER] " & key
-        Next key
-        For Each key In dictBadFooterStyles.Keys
-            ts.WriteLine "[FOOTER] " & key
-        Next key
-    End If
-
-    ts.WriteLine "=== Summary Complete ==="
-    ts.Close
-    Set ts = Nothing
-    Set fs = Nothing
-    Set tempDict = Nothing
-    Set dictAsciiCount = Nothing
-    Set dictAsciiDesc = Nothing
-    Set dictAllStyles = Nothing
-    Set dictBadHeaderStyles = Nothing
-    Set dictBadFooterStyles = Nothing
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.SummarizeHeaderFooterAuditToFile | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "SummarizeHeaderFooterAuditToFile"
-    Resume PROC_EXIT
-End Function
-
 '==============================================================
 ' CountAuditStyles_ToFile
 ' -------------------------------------------------------------
@@ -2089,34 +1891,6 @@ PROC_ERR:
     NoteFunctionError "CountMarkerStyleOutsideVerseText"
 End Function
 
-'==============================================================
-' CountHeaderFooterStyleViolations  (test slot 84)
-' Returns the Count of header/footer paragraphs NOT on the approved
-' style (header <> "TheHeaders" OR footer <> "TheFooters"), across
-' every header/footer story including orphaned first-page/even-page
-' stories. Backs into basVerseStructureAudit.GetHeaderFooterStyleTotals
-' (StoryRanges/NextStoryRange walk, same basis as the Style Usage
-' Distribution). Expected baseline 0.
-'
-' Activated 2026-06-01 after the front-matter orphans were remediated
-' and the live audit reconciled with the distribution at 0 violations
-' (Headers 136 / Footers 4). See rvw/Code_review 2026-05-28.md.
-'==============================================================
-Private Function CountHeaderFooterStyleViolations() As Long
-    On Error GoTo PROC_ERR
-    Dim hP As Long, hV As Long, fP As Long, fV As Long
-    GetHeaderFooterStyleTotals hP, hV, fP, fV
-    If TestHint = "" Then TestHint = _
-        "header viol=" & hV & " footer viol=" & fV & _
-        " - see rpt\HeaderFooterStyleAudit.txt"
-    CountHeaderFooterStyleViolations = hV + fV
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountHeaderFooterStyleViolations | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountHeaderFooterStyleViolations"
-End Function
-
 Private Function AuditLiberationSansNarrowStyleDetails() As Long
     On Error GoTo PROC_ERR
 
@@ -2158,63 +1932,6 @@ PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.AuditLiberationSansNarrowStyleDetails | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "AuditLiberationSansNarrowStyleDetails"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountTabOnlyParagraphs(areaType As String) As Long
-    On Error GoTo PROC_ERR
-
-    Dim sec As Word.Section
-    Dim hdrFtr As HeaderFooter
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim paraText As String
-
-    Dim targetType As WdHeaderFooterIndex
-    Select Case LCase(areaType)
-        Case "header": targetType = wdHeaderFooterPrimary
-        Case "footer": targetType = wdHeaderFooterPrimary
-        Case Else
-            Debug.Print "Invalid parameter. Use 'Header' or 'Footer'."
-            Exit Function
-    End Select
-
-    For Each sec In ActiveDocument.Sections
-        If LCase(areaType) = "header" Then
-            Set hdrFtr = sec.Headers(targetType)
-        Else
-            Set hdrFtr = sec.Footers(targetType)
-        End If
-
-        If hdrFtr.Exists Then
-            For Each para In hdrFtr.Range.Paragraphs
-
-                ' No para.Range.Select here (removed 2026-10-17): the test only reads text, and
-                ' selecting a footer paragraph left Word in Draft view with the selection in the
-                ' last footer (Section 141) for every later test, which made style reads 2.5x slower
-                ' from Test 47 on (see the TestLaps.txt canary, review section 28).
-
-                paraText = Replace(para.Range.Text, vbCr, "")
-                paraText = Replace(paraText, vbLf, "")
-                paraText = Trim(paraText)
-
-                If paraText = vbTab Then
-                    Count = Count + 1
-                    If TestHint = "" Then _
-                        TestHint = areaType & " Section " & sec.index
-                End If
-            Next para
-        End If
-    Next sec
-
-    CountTabOnlyParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountTabOnlyParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountTabOnlyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -3651,43 +3368,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountFooterParagraphsWithFooterStyle() As Long
-    On Error GoTo PROC_ERR
-
-    Dim sec As Word.Section
-    Dim hdrFtr As HeaderFooter
-    Dim para As Word.Paragraph
-    Dim Count As Long
-
-    Count = 0
-
-    ' Loop through all sections in the document
-    For Each sec In ActiveDocument.Sections
-        ' Only check footers
-        For Each hdrFtr In sec.Footers
-            If hdrFtr.Exists Then
-                For Each para In hdrFtr.Range.Paragraphs
-                    If para.Style = "Footer" Then
-                        Count = Count + 1
-                    End If
-                Next para
-            End If
-        Next hdrFtr
-    Next sec
-
-    'MsgBox "Number of paragraphs in footers with the style 'Footer': " & Count, vbInformation
-    'Debug.Print "Number of paragraphs in footers with the style 'Footer': " & Count
-    CountFooterParagraphsWithFooterStyle = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountFooterParagraphsWithFooterStyle | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFooterParagraphsWithFooterStyle"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountManualLineBreaksAndWithSpace(Optional space As Variant) As Long
     On Error GoTo PROC_ERR
 
@@ -3834,311 +3514,6 @@ PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountLinefeed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CountLinefeed"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountParagraphMarksPerHeaderSection() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim sectionIndex As Long
-    Dim headerRange As Word.Range
-    Dim paraCount As Long
-
-    ' Set the document
-    Set Doc = ActiveDocument
-    paraCount = 1
-    
-    ' Loop through all sections
-    For sectionIndex = 1 To Doc.Sections.Count
-        ' Get the range of the header in the current section
-        Set headerRange = Doc.Sections(sectionIndex).Headers(wdHeaderFooterPrimary).Range
-        
-        ' Count the number of paragraphs in the header
-        paraCount = headerRange.Paragraphs.Count
-        
-        ' Print the Result to the console
-        'Debug.Print "Section " & sectionIndex & " header has " & paraCount & " paragraph(s)."
-        
-        ' Check if the paragraph Count is more than one
-        If paraCount > 1 Then
-            Debug.Print "Section " & sectionIndex & " header has more than one paragraph mark. Stopping at this section."
-            Exit Function
-        End If
-    Next sectionIndex
-    
-    ' Display a message indicating the Count is complete
-    'MsgBox "Count of paragraph marks per header section is " & paraCount
-    'Debug.Print "Count of paragraph marks per header section is " & paraCount
-    CountParagraphMarksPerHeaderSection = paraCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountParagraphMarksPerHeaderSection | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountParagraphMarksPerHeaderSection"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountHeaderStyleUsage() As Long
-    On Error GoTo PROC_ERR
-
-    ' Counts header paragraphs whose style is NOT "TheHeaders".
-    ' Expected = 0: every paragraph in every primary header must use "TheHeaders".
-    ' Searches header stories (not Doc.Content, which excludes headers/footers).
-
-    Dim Doc As Document
-    Dim sec As Word.Section
-    Dim hdr As HeaderFooter
-    Dim para As Word.Paragraph
-    Dim Count As Long
-
-    Set Doc = ActiveDocument
-    Count = 0
-
-    For Each sec In Doc.Sections
-        Set hdr = sec.Headers(wdHeaderFooterPrimary)
-        If hdr.Exists Then
-            For Each para In hdr.Range.Paragraphs
-                If para.Style.NameLocal <> "TheHeaders" Then
-                    Count = Count + 1
-                    If TestHint = "" Then _
-                        TestHint = "Section " & sec.index & ": style='" & para.Style.NameLocal & "'"
-                End If
-            Next para
-        End If
-    Next sec
-
-    CountHeaderStyleUsage = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountHeaderStyleUsage | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountHeaderStyleUsage"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountParagraphsWithoutTabInHeaders() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim sectionIndex As Long
-    Dim headerRange As Word.Range
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim totalCount As Long
-
-    ' Set the document
-    Set Doc = ActiveDocument
-    
-    ' Initialize the total Count
-    totalCount = 0
-    
-    ' Loop through all sections
-    For sectionIndex = 1 To Doc.Sections.Count
-        ' Get the range of the header in the current section
-        Set headerRange = Doc.Sections(sectionIndex).Headers(wdHeaderFooterPrimary).Range
-        
-        ' Initialize the Count for the current header
-        Count = 0
-        
-        ' Loop through each paragraph in the header range
-        For Each para In headerRange.Paragraphs
-            ' Check if the paragraph does not contain a tab
-            If InStr(para.Range.Text, vbTab) = 0 Then
-                Count = Count + 1
-            End If
-        Next para
-
-        ' Update the total Count
-        totalCount = totalCount + Count
-
-        ' Display the Count for the current header
-        'MsgBox "Section " & sectionIndex & " header has " & Count & " paragraphs without a tab."
-        'Debug.Print "Section " & sectionIndex & " header has " & Count & " paragraphs without a tab."
-    Next sectionIndex
-
-    ' A per-match "first hit" hint is not diagnostic here - a title-only
-    ' header without a tab is the expected/normal case (see Tests 27/28's
-    ' identical fix), so a drift against baseline is a Count-level fact,
-    ' not a single anomalous instance. Report the totals instead, so a
-    ' shortfall is traceable to Doc.Sections.Count (sections added/removed -
-    ' see Test 27) rather than requiring a hunt through individual headers.
-    TestHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
-        ", no-tab matches = " & totalCount & _
-        " - if this is below the expected baseline, check whether Test 27's " & _
-        "section-Count drift accounts for the shortfall"
-
-    ' Display the total Count
-    'MsgBox "Total paragraphs without a tab in all headers: " & totalCount
-    'Debug.Print "Total paragraphs without a tab in all headers: " & totalCount
-    CountParagraphsWithoutTabInHeaders = totalCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountParagraphsWithoutTabInHeaders | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountParagraphsWithoutTabInHeaders"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountTabFollowedByParagraphMarkInHeaders() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim sectionIndex As Long
-    Dim headerRange As Word.Range
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim totalCount As Long
-
-    ' Set the document
-    Set Doc = ActiveDocument
-    
-    ' Initialize the total Count
-    totalCount = 0
-    
-    ' Loop through all sections
-    For sectionIndex = 1 To Doc.Sections.Count
-        ' Get the range of the header in the current section
-        Set headerRange = Doc.Sections(sectionIndex).Headers(wdHeaderFooterPrimary).Range
-        
-        ' Initialize the Count for the current header
-        Count = 0
-        
-        ' Loop through each paragraph in the header range
-        For Each para In headerRange.Paragraphs
-            ' Check if the paragraph contains a tab followed by a paragraph mark
-            If InStr(para.Range.Text, vbTab & vbCr) > 0 Then
-                Count = Count + 1
-            End If
-        Next para
-
-        ' Update the total Count
-        totalCount = totalCount + Count
-
-        ' Display the Count for the current header
-        'MsgBox "Section " & sectionIndex & " header has " & Count & " paragraphs with a tab followed by a paragraph mark."
-        'Debug.Print "Section " & sectionIndex & " header has " & Count & " paragraphs with a tab followed by a paragraph mark."
-    Next sectionIndex
-
-    ' A per-match "first hit" hint is not diagnostic here - a real match is
-    ' the expected/normal case (see Test 27's identical fix), so a drift
-    ' against baseline is a Count-level fact, not a single anomalous
-    ' instance. Report the totals instead, so a shortfall is traceable to
-    ' Doc.Sections.Count (sections added/removed - see Test 27) rather than
-    ' requiring a hunt through individual header paragraphs.
-    TestHint = "Doc.Sections.Count = " & Doc.Sections.Count & _
-        ", tab+CR matches = " & totalCount & _
-        " - if this is below the expected baseline, check whether Test 27's " & _
-        "section-Count drift accounts for the shortfall"
-
-    ' Display the total Count
-    'MsgBox "Total paragraphs with a tab followed by a paragraph mark in all headers: " & totalCount
-    'Debug.Print "Total paragraphs with a tab followed by a paragraph mark in all headers: " & totalCount
-    CountTabFollowedByParagraphMarkInHeaders = totalCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountTabFollowedByParagraphMarkInHeaders | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountTabFollowedByParagraphMarkInHeaders"
-    Resume PROC_EXIT
-End Function
-
-Private Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
-    On Error GoTo PROC_ERR
-
-' Identifies headers with only paragraph marks as empty. Checks if the header contains any visible text or characters beyond just paragraph marks.
-'1. Sets the active document.
-'2. Initializes counters for empty headers, not empty headers, and total headers.
-'3. Loops through all sections in the document.
-'4. Defines the range of the header in each section.
-'5. Checks if the header is empty by iterating through each paragraph in the header range and ensuring it contains more than just a paragraph mark.
-'6. Updates the counters based on whether the header is empty or not.
-'7. Displays a message box with the total number of headers, the number of empty headers, and the number of not empty headers.    Dim Doc As Document
-    Dim sectionIndex As Long
-    Dim headerRange As Word.Range
-    Dim para As Word.Paragraph
-    Dim IsEmpty As Boolean
-    Dim emptyCount As Long
-    Dim notEmptyCount As Long
-    Dim totalHeaders As Long
-
-    ' Set the document
-    Dim Doc As Document
-    Set Doc = ActiveDocument
-    
-    ' Initialize counters
-    emptyCount = 0
-    notEmptyCount = 0
-    totalHeaders = 0
-    
-    ' Loop through all sections
-    For sectionIndex = 1 To Doc.Sections.Count
-        ' Get the range of the header in the current section
-        Set headerRange = Doc.Sections(sectionIndex).Headers(wdHeaderFooterPrimary).Range
-        
-        ' Check if the header is empty
-        IsEmpty = True
-        For Each para In headerRange.Paragraphs
-            If Len(Trim(para.Range.Text)) > 1 Then ' Check if paragraph contains more than just a paragraph mark
-                IsEmpty = False
-                Exit For
-            End If
-        Next para
-        
-        ' Update counters
-        totalHeaders = totalHeaders + 1
-        If IsEmpty Then
-            emptyCount = emptyCount + 1
-            ' Always report the first empty header regardless of which mode is
-            ' running: an empty header is the diagnostic fact for both the
-            ' "Empty" test (its own violation) and the "NotEmpty" test (the
-            ' drift explanation - a section expected to be populated is not).
-            If TestHint = "" Then _
-                TestHint = "First empty header: Section " & sectionIndex & _
-                    " (page " & headerRange.Information(wdActiveEndAdjustedPageNumber) & ")"
-        Else
-            notEmptyCount = notEmptyCount + 1
-        End If
-    Next sectionIndex
-
-    'Debug.Print "Total headers: " & totalHeaders & vbCrLf & _
-    '       "Empty headers: " & emptyCount & vbCrLf & _
-    '       "Not empty headers: " & notEmptyCount
-
-    ' No empty header was found to explain a NotEmpty-Count drift against the
-    ' baseline - report the raw totals so a shortfall is traceable to a
-    ' changed section Count (sections added/removed) rather than emptied
-    ' headers, which the per-section loop above already ruled out.
-    If TestHint = "" Then _
-        TestHint = "No empty headers found - Doc.Sections.Count = " & totalHeaders & _
-            " (" & notEmptyCount & " non-empty, " & emptyCount & " empty) - " & _
-            "if this is below the expected baseline, the drift is from a changed section Count, not newly-empty headers"
-
-    If EmptyOrNotEmpty = "Empty" Then
-        CheckAllHeaders = emptyCount
-        GoTo PROC_EXIT
-    ElseIf EmptyOrNotEmpty = "NotEmpty" Then
-        CheckAllHeaders = notEmptyCount
-        GoTo PROC_EXIT
-    Else
-        Debug.Print "Parameter not valid"; " ["; "CheckAllHeaders"; "]"
-        Stop
-    End If
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CheckAllHeaders | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CheckAllHeaders"
     Resume PROC_EXIT
 End Function
 

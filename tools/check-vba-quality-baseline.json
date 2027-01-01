@@ -64,11 +64,11 @@
       "names": 65
     },
     "src/aeBibleClass.cls": {
-      "columns": 5,
-      "length": 35,
+      "columns": 2,
+      "length": 29,
       "resumeNext": 8,
       "msgbox": 3,
-      "names": 61
+      "names": 58
     },
     "src/aeLoggerClass.cls": {
       "names": 3

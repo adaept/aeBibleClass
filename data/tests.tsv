@@ -105,17 +105,17 @@
 23	0	-	CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
 24	1000	-	basTestsNotes.CountFootnoteReferences	CountFootnoteReferences
 25	1	-	basTestsNotes.CountFootnoteReferenceColors	CountFootnoteReferenceColors
-26	0	-	CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
-27	149	-	CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
-28	82	-	CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
-29	67	-	CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
-30	0	-	CountHeaderStyleUsage	CountHeaderStyleUsage
-31	1	-	CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
+26	0	-	basTestsHeaders.CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
+27	149	-	basTestsHeaders.CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
+28	82	-	basTestsHeaders.CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
+29	67	-	basTestsHeaders.CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
+30	0	-	basTestsHeaders.CountHeaderStyleUsage	CountHeaderStyleUsage
+31	1	-	basTestsHeaders.CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
 32	191	-	CountLinefeed	CountLinefeed
 33	191	-	CountLinefeed(" ")	CountLinefeed(" ")
 34	0	-	CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
 35	0	-	CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
-36	0	-	CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
+36	0	-	basTestsHeaders.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
 37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
 38	145	-	CountEmptyParagraphs	CountEmptyParagraphs
 39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
@@ -126,10 +126,10 @@
 44	0	-	AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
 45	0	-	CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
 46	0	-	AuditBookHyperlinkStyling	AuditBookHyperlinkStyling
-47	6	-	CountTabOnlyParagraphs("Footer")	CountTabOnlyParagraphs("Footer")
+47	6	-	basTestsHeaders.CountTabOnlyParagraphs("Footer")	CountTabOnlyParagraphs("Footer")
 48	0	-	AuditLiberationSansNarrowStyleDetails	AuditLiberationSansNarrowStyleDetails
 49	47	-	CountAuditStyles_ToFile	CountAuditStyles_ToFile
-50	149	-	SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
+50	149	-	basTestsHeaders.SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
 51	1189	-	CountHeading2	CountHeading2
 52	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
 53	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
@@ -163,7 +163,7 @@
 81	0	-	CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
 82	31102	-	CountVerseMarker	CountVerseMarker
 83	31102	-	CountChapterVerseMarker	CountChapterVerseMarker
-84	0	-	CountHeaderFooterStyleViolations	CountHeaderFooterStyleViolations
+84	0	-	basTestsHeaders.CountHeaderFooterStyleViolations	CountHeaderFooterStyleViolations
 85	0	-	CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(PsalmSuperscription, Left)
 86	0	-	CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(Psalms BOOK, Left)
 87	0	-	CountMarkerStyleOutsideVerseText	CountMarkerStyleOutsideVerseText
