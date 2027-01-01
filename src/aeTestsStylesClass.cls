@@ -19,7 +19,7 @@ Option Compare Text
 ' Immediate window (?AuditNonPaletteStyleColors True) through the delegate stubs of basStyleInspector, which make an instance
 ' of this class.
 
-Private m_state As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
 
 Private Const THEME_COLOR_NONE As Long = -1          ' wdThemeColorNone (Test 44)
 Private Const BOOK_LINK_STYLE As String = "BookHyperlink"   ' Test 46: the style, font and size every such run carries
@@ -45,7 +45,7 @@ Private Sub NoteStyleViolation(ByRef violations As Long, ByRef violationList As 
     violations = violations + 1
     violationList = violationList & "  - " & listLine & vbCrLf
     If hint <> "" Then
-        If m_state.TestHint = "" Then m_state.TestHint = hint
+        If m_sharedState.TestHint = "" Then m_sharedState.TestHint = hint
     End If
 End Sub
 
@@ -104,7 +104,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountApprovedStylesInGallery | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountApprovedStylesInGallery"
+    m_sharedState.NoteFunctionError "CountApprovedStylesInGallery"
     CountApprovedStylesInGallery = -1
     Resume PROC_EXIT
 End Function
@@ -138,7 +138,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountStyleWithSpaceAndNumber | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountStyleWithSpaceAndNumber"
+    m_sharedState.NoteFunctionError "CountStyleWithSpaceAndNumber"
     Resume PROC_EXIT
 End Function
 
@@ -174,7 +174,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountStyleWithNumberAndSpace | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountStyleWithNumberAndSpace"
+    m_sharedState.NoteFunctionError "CountStyleWithNumberAndSpace"
     Resume PROC_EXIT
 End Function
 
@@ -357,7 +357,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountUnapprovedVisibleStyles | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountUnapprovedVisibleStyles"
+    m_sharedState.NoteFunctionError "CountUnapprovedVisibleStyles"
     CountUnapprovedVisibleStyles = -1
     Resume PROC_EXIT
 End Function
@@ -507,7 +507,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.AuditLiberationSansNarrowStyleDetails | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "AuditLiberationSansNarrowStyleDetails"
+    m_sharedState.NoteFunctionError "AuditLiberationSansNarrowStyleDetails"
     Resume PROC_EXIT
 End Function
 
@@ -556,7 +556,7 @@ Public Function CountAuditStyles_ToFile() As Long
     Set styleDict = CreateObject("Scripting.Dictionary")
     paraCount = CountParagraphStyles(styleDict)
     keyCount = WriteStyleDistribution(styleDict, paraCount)
-    If m_state.TestHint = "" Then m_state.TestHint = keyCount & " styles - see rpt\Style Usage Distribution.txt"
+    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = keyCount & " styles - see rpt\Style Usage Distribution.txt"
     CountAuditStyles_ToFile = keyCount
 
 PROC_EXIT:
@@ -564,7 +564,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountAuditStyles_ToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountAuditStyles_ToFile"
+    m_sharedState.NoteFunctionError "CountAuditStyles_ToFile"
     Resume PROC_EXIT
 End Function
 
@@ -649,8 +649,8 @@ Public Function CountStyleParagraphsNotAligned( _
         If oPara.Style.NameLocal = StyleName Then
             If oPara.Alignment <> wantAlignment Then
                 Count = Count + 1
-                If m_state.TestHint = "" Then
-                    m_state.TestHint = "Page " & oPara.Range.Information(wdActiveEndAdjustedPageNumber) _
+                If m_sharedState.TestHint = "" Then
+                    m_sharedState.TestHint = "Page " & oPara.Range.Information(wdActiveEndAdjustedPageNumber) _
                         & ": " & Left(oPara.Range.Text, 60)
                 End If
             End If
@@ -664,7 +664,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountStyleParagraphsNotAligned | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountStyleParagraphsNotAligned"
+    m_sharedState.NoteFunctionError "CountStyleParagraphsNotAligned"
     Resume PROC_EXIT
 End Function
 
@@ -721,7 +721,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountApprovedStylesWithListParagraphRisk | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountApprovedStylesWithListParagraphRisk"
+    m_sharedState.NoteFunctionError "CountApprovedStylesWithListParagraphRisk"
     CountApprovedStylesWithListParagraphRisk = -1
     Resume PROC_EXIT
 End Function
@@ -816,7 +816,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountApprovedStylesWithAutoUpdateOn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountApprovedStylesWithAutoUpdateOn"
+    m_sharedState.NoteFunctionError "CountApprovedStylesWithAutoUpdateOn"
     CountApprovedStylesWithAutoUpdateOn = -1
     Resume PROC_EXIT
 End Function
@@ -868,7 +868,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountApprovedStylesWithUnhideWhenUsedOn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountApprovedStylesWithUnhideWhenUsedOn"
+    m_sharedState.NoteFunctionError "CountApprovedStylesWithUnhideWhenUsedOn"
     CountApprovedStylesWithUnhideWhenUsedOn = -1
     Resume PROC_EXIT
 End Function
@@ -923,7 +923,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountApprovedStylesWithWrongPriority | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountApprovedStylesWithWrongPriority"
+    m_sharedState.NoteFunctionError "CountApprovedStylesWithWrongPriority"
     CountApprovedStylesWithWrongPriority = -1
     Resume PROC_EXIT
 End Function
@@ -966,7 +966,7 @@ Public Function CountAuditCharacterStyles_ToFile() As Long
         Else
             line = oStyle.NameLocal & ": ABSENT"
             absent = absent + 1
-            If m_state.TestHint = "" Then m_state.TestHint = "first absent: " & oStyle.NameLocal
+            If m_sharedState.TestHint = "" Then m_sharedState.TestHint = "first absent: " & oStyle.NameLocal
         End If
         outFile.WriteLine line
     Next styleIndex
@@ -974,7 +974,7 @@ Public Function CountAuditCharacterStyles_ToFile() As Long
     outFile.Close
     Set outFile = Nothing
     Set fso = Nothing
-    If m_state.TestHint = "" Then m_state.TestHint = absent & " absent - see rpt\Character Style Usage.txt"
+    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = absent & " absent - see rpt\Character Style Usage.txt"
     CountAuditCharacterStyles_ToFile = absent
 
 PROC_EXIT:
@@ -982,7 +982,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountAuditCharacterStyles_ToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountAuditCharacterStyles_ToFile"
+    m_sharedState.NoteFunctionError "CountAuditCharacterStyles_ToFile"
     Resume PROC_EXIT
 End Function
 
@@ -1103,7 +1103,7 @@ Public Function CountPlainTextStyleParagraphs() As Long
     Dim Count As Long
 
     Count = StyleParagraphsToFile(TARGET_STYLE, "PlainTextStyleParagraphs.txt")
-    m_state.TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
+    m_sharedState.TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
                  """ - first occurrence now selected in Word; see also " & _
                  "rpt\PlainTextStyleParagraphs.txt"
     CountPlainTextStyleParagraphs = Count
@@ -1113,7 +1113,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountPlainTextStyleParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountPlainTextStyleParagraphs"
+    m_sharedState.NoteFunctionError "CountPlainTextStyleParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -1163,7 +1163,7 @@ Public Function CountNormalStyleParagraphs() As Long
     Dim Count As Long
 
     Count = StyleParagraphsToFile(TARGET_STYLE, "NormalStyleParagraphs.txt")
-    m_state.TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
+    m_sharedState.TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
                  """ - first occurrence now selected in Word. Run " & _
                  "ReplaceNormalWithBodyText (basFixDocxRoutines.bas) to fix, then re-run " & _
                  "RUN_THE_TESTS(93); see also rpt\NormalStyleParagraphs.txt"
@@ -1174,7 +1174,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsStylesClass.CountNormalStyleParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountNormalStyleParagraphs"
+    m_sharedState.NoteFunctionError "CountNormalStyleParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -1272,10 +1272,10 @@ End Function
 
 ' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.
 Private Sub Class_Initialize()
-    Set m_state = New aeTestStateClass
+    Set m_sharedState = New aeTestStateClass
 End Sub
 
 ' aeBibleClass: the hint and error of every test go to the runner's one aeTestStateClass.
 Friend Sub UseState(ByVal sharedState As aeTestStateClass)
-    Set m_state = sharedState
+    Set m_sharedState = sharedState
 End Sub

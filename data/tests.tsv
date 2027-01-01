@@ -92,12 +92,12 @@
 10	1	-	m_textTests.CountNonBreakingSpaces	CountNonBreakingSpaces
 11	0	-	m_textTests.CountFindNumberDashNumber	CountFindNumberDashNumber
 12	0	-	m_notesTests.CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
-13	0	-	CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
-14	0	-	CountWhiteParagraphMarks	CountWhiteParagraphMarks
-15	1	-	CountSectionsWithDifferentFirstPage	CountSectionsWithDifferentFirstPage
-16	34079	-	CountTotalParagraphs	CountTotalParagraphs
-17	0	-	CountActiveHyperlinks	CountActiveHyperlinks
-18	66	-	CountHeading1	CountHeading1
+13	0	-	m_paragraphsTests.CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
+14	0	-	m_paragraphsTests.CountWhiteParagraphMarks	CountWhiteParagraphMarks
+15	1	-	m_paragraphsTests.CountSectionsWithDifferentFirstPage	CountSectionsWithDifferentFirstPage
+16	34079	-	m_paragraphsTests.CountTotalParagraphs	CountTotalParagraphs
+17	0	-	m_paragraphsTests.CountActiveHyperlinks	CountActiveHyperlinks
+18	66	-	m_paragraphsTests.CountHeading1	CountHeading1
 19	0	-	m_paragraphsTests.CountEmptyParasAfterH2	CountEmptyParasAfterH2
 20	0	-	m_notesTests.CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
 21	3	-	m_notesTests.CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
@@ -116,13 +116,13 @@
 34	0	-	m_textTests.CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
 35	0	-	m_textTests.CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
 36	0	-	m_headersTests.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
-37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
+37	99	-	m_paragraphsTests.CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
 38	145	-	m_paragraphsTests.CountEmptyParagraphs	CountEmptyParagraphs
-39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
-40	0	-	CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
-41	0	-	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
+39	0	-	m_paragraphsTests.CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
+40	0	-	m_paragraphsTests.CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
+41	0	-	m_paragraphsTests.Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
 42	0	-	m_notesTests.CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
-43	0	-	CountParagraphMarksWithDarkRedFormatting	CountParagraphMarksWithDarkRedFormatting
+43	0	-	m_paragraphsTests.CountParagraphMarksWithDarkRedFormatting	CountParagraphMarksWithDarkRedFormatting
 44	0	-	m_stylesTests.AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
 45	0	-	m_stylesTests.CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
 46	0	-	m_stylesTests.AuditBookHyperlinkStyling	AuditBookHyperlinkStyling
@@ -130,7 +130,7 @@
 48	0	-	m_stylesTests.AuditLiberationSansNarrowStyleDetails	AuditLiberationSansNarrowStyleDetails
 49	47	-	m_stylesTests.CountAuditStyles_ToFile	CountAuditStyles_ToFile
 50	149	-	m_headersTests.SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
-51	1189	-	CountHeading2	CountHeading2
+51	1189	-	m_paragraphsTests.CountHeading2	CountHeading2
 52	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
 53	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
 54	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
@@ -158,7 +158,7 @@
 76	0	-	m_stylesTests.CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
 77	0	-	m_stylesTests.CountApprovedStylesWithUnhideWhenUsedOn	CountApprovedStylesWithUnhideWhenUsedOn
 78	0	-	m_stylesTests.CountApprovedStylesWithWrongPriority	CountApprovedStylesWithWrongPriority
-79	0	-	CountNumericOrdinals	CountNumericOrdinals
+79	0	-	m_paragraphsTests.CountNumericOrdinals	CountNumericOrdinals
 80	0	-	m_paragraphsTests.CountBareEmptyParagraphs	CountBareEmptyParagraphs
 81	0	-	m_stylesTests.CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
 82	31102	-	CountVerseMarker	CountVerseMarker

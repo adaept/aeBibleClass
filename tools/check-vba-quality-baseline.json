@@ -64,10 +64,10 @@
       "names": 65
     },
     "src/aeBibleClass.cls": {
-      "length": 7,
+      "length": 1,
       "resumeNext": 3,
-      "msgbox": 3,
-      "names": 20
+      "msgbox": 2,
+      "names": 15
     },
     "src/aeLoggerClass.cls": {
       "names": 3

@@ -17,7 +17,7 @@ Option Compare Text
 ' instance and its DispatchTest calls them (a one-line Case each, owner decision 2026-12-31); their expected values, labels and
 ' descriptions stay in data/tests.tsv and data/tests.<tag>.txt. A First-hit hint and a function error go to aeTestStateClass.
 
-Private m_state As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
 
 Private Const ASC_CARRIAGE_RETURN As Long = 13
 Private Const ASC_SPACE As Long = 32
@@ -45,7 +45,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountNumberDashNumberInFootnotes | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountNumberDashNumberInFootnotes"
+    m_sharedState.NoteFunctionError "CountNumberDashNumberInFootnotes"
     Resume PROC_EXIT
 End Function
 
@@ -66,7 +66,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountFootnotesFollowedByDigit | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountFootnotesFollowedByDigit"
+    m_sharedState.NoteFunctionError "CountFootnotesFollowedByDigit"
     Resume PROC_EXIT
 End Function
 
@@ -89,7 +89,8 @@ Public Function CountNotSpacesAfterFootnoteReferences() As Long
             End If
         End If
     Next oNote
-    If Not oFirstHit Is Nothing And m_state.TestHint = "" Then m_state.TestHint = NotSpaceHint(oFirstHit, firstHitAscii, notSpaceCount)
+    If Not oFirstHit Is Nothing And m_sharedState.TestHint = "" Then _
+        m_sharedState.TestHint = NotSpaceHint(oFirstHit, firstHitAscii, notSpaceCount)
     CountNotSpacesAfterFootnoteReferences = notSpaceCount
 
 PROC_EXIT:
@@ -97,7 +98,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountNotSpacesAfterFootnoteReferences | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountNotSpacesAfterFootnoteReferences"
+    m_sharedState.NoteFunctionError "CountNotSpacesAfterFootnoteReferences"
     Resume PROC_EXIT
 End Function
 
@@ -131,7 +132,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountFootnoteReferences | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountFootnoteReferences"
+    m_sharedState.NoteFunctionError "CountFootnoteReferences"
     Resume PROC_EXIT
 End Function
 
@@ -154,7 +155,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountFootnoteReferenceColors | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountFootnoteReferenceColors"
+    m_sharedState.NoteFunctionError "CountFootnoteReferenceColors"
     Resume PROC_EXIT
 End Function
 
@@ -168,7 +169,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.ColorToHex | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "ColorToHex"
+    m_sharedState.NoteFunctionError "ColorToHex"
     Resume PROC_EXIT
 End Function
 
@@ -186,7 +187,8 @@ Public Function CountBoldFootnotesWordLevel() As Long
             boldWord = FirstBoldWord(oNote)
             If Len(boldWord) > 0 Then
                 boldCount = boldCount + 1
-                If m_state.TestHint = "" Then m_state.TestHint = "footnote " & oNote.index & " has the bold word '" & Trim$(boldWord) & "'"
+                If m_sharedState.TestHint = "" Then _
+                    m_sharedState.TestHint = "footnote " & oNote.index & " has the bold word '" & Trim$(boldWord) & "'"
             End If
         End If
     Next oNote
@@ -198,7 +200,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsNotesClass.CountBoldFootnotesWordLevel | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountBoldFootnotesWordLevel"
+    m_sharedState.NoteFunctionError "CountBoldFootnotesWordLevel"
     Resume PROC_EXIT
 End Function
 
@@ -215,10 +217,10 @@ End Function
 
 ' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.
 Private Sub Class_Initialize()
-    Set m_state = New aeTestStateClass
+    Set m_sharedState = New aeTestStateClass
 End Sub
 
 ' aeBibleClass: the hint and error of every test go to the runner's one aeTestStateClass.
 Friend Sub UseState(ByVal sharedState As aeTestStateClass)
-    Set m_state = sharedState
+    Set m_sharedState = sharedState
 End Sub

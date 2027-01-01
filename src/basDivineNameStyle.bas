@@ -97,7 +97,7 @@ Private m_Nth() As Long
 Private m_Context() As String
 Private m_Start() As Long
 Private m_End() As Long
-Private m_state() As Long
+Private m_State() As Long
 Private m_Reason() As String
 ' The books: Heading 1 text (upper case) and start, in document order.
 Private m_BookCount As Long
@@ -344,7 +344,7 @@ NEXT_LINE:
     m_PlaceCount = n
     ReDim m_Start(1 To IIf(n > 0, n, 1))
     ReDim m_End(1 To IIf(n > 0, n, 1))
-    ReDim m_state(1 To IIf(n > 0, n, 1))
+    ReDim m_State(1 To IIf(n > 0, n, 1))
     ReDim m_Reason(1 To IIf(n > 0, n, 1))
     LoadEditList = n
 End Function
@@ -423,7 +423,7 @@ Private Sub ResolvePlace(ByVal oDoc As Word.Document, ByVal i As Long)
     Dim sStyle As String
     Dim sPrev As String
 
-    m_state(i) = STATE_PROBLEM
+    m_State(i) = STATE_PROBLEM
     For b = 1 To m_BookCount
         If m_BookName(b) = m_Book(i) Then nBook = b: Exit For
     Next b
@@ -495,11 +495,11 @@ Private Sub ResolvePlace(ByVal oDoc As Word.Document, ByVal i As Long)
     m_End(i) = rLord.End
     sStyle = CharStyleName(rLord)
     If sStyle = STYLE_DIVINE_NAME Or sStyle = STYLE_DIVINE_NAME_EMPHASIS Then
-        m_state(i) = STATE_DONE
+        m_State(i) = STATE_DONE
     ElseIf sStyle = BASE_CHARACTER_STYLE Then
-        m_state(i) = STATE_TO_DO
+        m_State(i) = STATE_TO_DO
     ElseIf sStyle = EMPHASIS_STYLE Then
-        m_state(i) = STATE_TO_DO_EMPHASIS
+        m_State(i) = STATE_TO_DO_EMPHASIS
     ElseIf Len(sStyle) = 0 Then
         m_Reason(i) = "the word mixes character styles"
     Else
@@ -525,7 +525,7 @@ Private Function ResolveAll(ByVal oDoc As Word.Document, ByRef sListPath As Stri
     nDone = 0
     For i = 1 To m_PlaceCount
         ResolvePlace oDoc, i
-        Select Case m_state(i)
+        Select Case m_State(i)
             Case STATE_TO_DO, STATE_TO_DO_EMPHASIS: nPending = nPending + 1
             Case STATE_DONE: nDone = nDone + 1
             Case Else: nProblems = nProblems + 1
@@ -557,13 +557,13 @@ Private Sub WritePlacesReport(ByVal oDoc As Word.Document, ByVal sListPath As St
     oOut.WriteLine "list " & sListPath & " | places " & m_PlaceCount & " | books " & m_BookCount & _
                    " | to do " & nPending & " | done " & nDone & " | problems " & nProblems
     For i = 1 To m_PlaceCount
-        Select Case m_state(i)
+        Select Case m_State(i)
             Case STATE_TO_DO: sState = "to do (" & STYLE_DIVINE_NAME & ")"
             Case STATE_TO_DO_EMPHASIS: sState = "to do (" & STYLE_DIVINE_NAME_EMPHASIS & ", the word is in " & EMPHASIS_STYLE & ")"
             Case STATE_DONE: sState = "done"
             Case Else: sState = "PROBLEM: " & m_Reason(i)
         End Select
-        oOut.WriteLine m_Ref(i) & " | Lord " & m_Nth(i) & " | " & sState & IIf(m_state(i) = STATE_PROBLEM, "", " | pos " & m_Start(i))
+        oOut.WriteLine m_Ref(i) & " | Lord " & m_Nth(i) & " | " & sState & IIf(m_State(i) = STATE_PROBLEM, "", " | pos " & m_Start(i))
     Next i
     oOut.Close
 End Sub
@@ -639,11 +639,11 @@ Public Function ApplyDivineNameStyle(Optional ByVal sDocName As String = "", Opt
     nLenBefore = Len(oDoc.Content.Text)
     ReDim sWant(1 To IIf(m_PlaceCount > 0, m_PlaceCount, 1))
     For i = 1 To m_PlaceCount
-        If m_state(i) = STATE_TO_DO Then
+        If m_State(i) = STATE_TO_DO Then
             StyleKeepingNoProofing oDoc, m_Start(i), m_End(i), oStyle
             sWant(i) = STYLE_DIVINE_NAME
             nStyled = nStyled + 1
-        ElseIf m_state(i) = STATE_TO_DO_EMPHASIS Then
+        ElseIf m_State(i) = STATE_TO_DO_EMPHASIS Then
             StyleKeepingNoProofing oDoc, m_Start(i), m_End(i), oEmphStyle
             sWant(i) = STYLE_DIVINE_NAME_EMPHASIS
             nStyled = nStyled + 1

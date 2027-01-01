@@ -17,7 +17,7 @@ Option Compare Text
 ' rpt/HeaderFooterAudit.txt). aeBibleClass makes one instance and its DispatchTest calls them; a First-hit hint and a function
 ' error go to aeTestStateClass.
 
-Private m_state As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
 
 Private Const HEADER_STYLE As String = "TheHeaders"
 Private Const FOOTER_STYLE As String = "TheFooters"
@@ -47,13 +47,13 @@ Public Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
         Set headerRange = ActiveDocument.Sections(sectionIndex).Headers(wdHeaderFooterPrimary).Range
         If HeaderIsEmpty(headerRange) Then
             emptyCount = emptyCount + 1
-            If m_state.TestHint = "" Then m_state.TestHint = "First empty header: Section " & sectionIndex & _
+            If m_sharedState.TestHint = "" Then m_sharedState.TestHint = "First empty header: Section " & sectionIndex & _
                 " (page " & headerRange.Information(wdActiveEndAdjustedPageNumber) & ")"
         Else
             notEmptyCount = notEmptyCount + 1
         End If
     Next sectionIndex
-    If m_state.TestHint = "" Then m_state.TestHint = NoEmptyHeaderHint(emptyCount + notEmptyCount, notEmptyCount, emptyCount)
+    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = NoEmptyHeaderHint(emptyCount + notEmptyCount, notEmptyCount, emptyCount)
     If EmptyOrNotEmpty = "Empty" Then
         CheckAllHeaders = emptyCount
     ElseIf EmptyOrNotEmpty = "NotEmpty" Then
@@ -68,7 +68,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CheckAllHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CheckAllHeaders"
+    m_sharedState.NoteFunctionError "CheckAllHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -98,7 +98,7 @@ Public Function CountTabFollowedByParagraphMarkInHeaders() As Long
     On Error GoTo PROC_ERR
     Dim matchCount As Long
     matchCount = CountHeaderParagraphs(vbTab & vbCr, True)
-    m_state.TestHint = "Doc.Sections.Count = " & ActiveDocument.Sections.Count & _
+    m_sharedState.TestHint = "Doc.Sections.Count = " & ActiveDocument.Sections.Count & _
         ", tab+CR matches = " & matchCount & _
         " - if this is below the expected baseline, check whether Test 27's " & _
         "section-Count drift accounts for the shortfall"
@@ -109,7 +109,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountTabFollowedByParagraphMarkInHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountTabFollowedByParagraphMarkInHeaders"
+    m_sharedState.NoteFunctionError "CountTabFollowedByParagraphMarkInHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -118,7 +118,7 @@ Public Function CountParagraphsWithoutTabInHeaders() As Long
     On Error GoTo PROC_ERR
     Dim matchCount As Long
     matchCount = CountHeaderParagraphs(vbTab, False)
-    m_state.TestHint = "Doc.Sections.Count = " & ActiveDocument.Sections.Count & _
+    m_sharedState.TestHint = "Doc.Sections.Count = " & ActiveDocument.Sections.Count & _
         ", no-tab matches = " & matchCount & _
         " - if this is below the expected baseline, check whether Test 27's " & _
         "section-Count drift accounts for the shortfall"
@@ -129,7 +129,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountParagraphsWithoutTabInHeaders | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountParagraphsWithoutTabInHeaders"
+    m_sharedState.NoteFunctionError "CountParagraphsWithoutTabInHeaders"
     Resume PROC_EXIT
 End Function
 
@@ -158,7 +158,8 @@ Public Function CountHeaderStyleUsage() As Long
             For Each oPara In oHeader.Range.Paragraphs
                 If oPara.Style.NameLocal <> HEADER_STYLE Then
                     matchCount = matchCount + 1
-                    If m_state.TestHint = "" Then m_state.TestHint = "Section " & oSection.index & ": style='" & oPara.Style.NameLocal & "'"
+                    If m_sharedState.TestHint = "" Then _
+                        m_sharedState.TestHint = "Section " & oSection.index & ": style='" & oPara.Style.NameLocal & "'"
                 End If
             Next oPara
         End If
@@ -170,7 +171,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountHeaderStyleUsage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountHeaderStyleUsage"
+    m_sharedState.NoteFunctionError "CountHeaderStyleUsage"
     Resume PROC_EXIT
 End Function
 
@@ -195,7 +196,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountParagraphMarksPerHeaderSection | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountParagraphMarksPerHeaderSection"
+    m_sharedState.NoteFunctionError "CountParagraphMarksPerHeaderSection"
     Resume PROC_EXIT
 End Function
 
@@ -222,7 +223,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountFooterParagraphsWithFooterStyle | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountFooterParagraphsWithFooterStyle"
+    m_sharedState.NoteFunctionError "CountFooterParagraphsWithFooterStyle"
     Resume PROC_EXIT
 End Function
 
@@ -249,7 +250,7 @@ Public Function CountTabOnlyParagraphs(areaType As String) As Long
             For Each oPara In oStory.Range.Paragraphs
                 If Trim(Replace(Replace(oPara.Range.Text, vbCr, ""), vbLf, "")) = vbTab Then
                     matchCount = matchCount + 1
-                    If m_state.TestHint = "" Then m_state.TestHint = areaType & " Section " & oSection.index
+                    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = areaType & " Section " & oSection.index
                 End If
             Next oPara
         End If
@@ -261,7 +262,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountTabOnlyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountTabOnlyParagraphs"
+    m_sharedState.NoteFunctionError "CountTabOnlyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -304,7 +305,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.SummarizeHeaderFooterAuditToFile | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "SummarizeHeaderFooterAuditToFile"
+    m_sharedState.NoteFunctionError "SummarizeHeaderFooterAuditToFile"
     Resume PROC_EXIT
 End Function
 
@@ -398,7 +399,7 @@ Public Function CountHeaderFooterStyleViolations() As Long
     On Error GoTo PROC_ERR
     Dim hdrParas As Long, hdrViolations As Long, ftrParas As Long, ftrViolations As Long
     GetHeaderFooterStyleTotals hdrParas, hdrViolations, ftrParas, ftrViolations
-    If m_state.TestHint = "" Then m_state.TestHint = _
+    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = _
         "header viol=" & hdrViolations & " footer viol=" & ftrViolations & _
         " - see rpt\HeaderFooterStyleAudit.txt"
     CountHeaderFooterStyleViolations = hdrViolations + ftrViolations
@@ -406,15 +407,15 @@ Public Function CountHeaderFooterStyleViolations() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeTestsHeadersClass.CountHeaderFooterStyleViolations | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    m_state.NoteFunctionError "CountHeaderFooterStyleViolations"
+    m_sharedState.NoteFunctionError "CountHeaderFooterStyleViolations"
 End Function
 
 ' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.
 Private Sub Class_Initialize()
-    Set m_state = New aeTestStateClass
+    Set m_sharedState = New aeTestStateClass
 End Sub
 
 ' aeBibleClass: the hint and error of every test go to the runner's one aeTestStateClass.
 Friend Sub UseState(ByVal sharedState As aeTestStateClass)
-    Set m_state = sharedState
+    Set m_sharedState = sharedState
 End Sub
