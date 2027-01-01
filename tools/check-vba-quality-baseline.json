@@ -64,11 +64,10 @@
       "names": 65
     },
     "src/aeBibleClass.cls": {
-      "columns": 1,
-      "length": 20,
-      "resumeNext": 6,
+      "length": 7,
+      "resumeNext": 3,
       "msgbox": 3,
-      "names": 45
+      "names": 20
     },
     "src/aeLoggerClass.cls": {
       "names": 3
@@ -188,7 +187,7 @@
       "length": 11,
       "resumeNext": 11,
       "msgbox": 1,
-      "names": 41
+      "names": 38
     },
     "src/basTEST_aeBibleCitationBlock.bas": {
       "length": 4,

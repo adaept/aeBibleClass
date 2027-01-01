@@ -994,7 +994,7 @@ End Function
 '==============================================================================
 ' AuditBookHyperlinkStyling  (delegate stub)
 '==============================================================================
-' Canonical body lives in aeBibleClass.cls (wired at RUN_THE_TESTS slot 46)
+' Canonical body lives in aeTestsStylesClass.cls (wired at RUN_THE_TESTS slot 46)
 ' per the class-encapsulation rule - see EDSG/12-module-vs-class.md.
 '
 ' This stub exists only so Immediate-window users can keep typing
@@ -1003,16 +1003,16 @@ End Function
 ' verbatim. Do not add logic here - change the class instead.
 '==============================================================================
 Public Function AuditBookHyperlinkStyling() As Long
-    Dim o As aeBibleClass
-    Set o = New aeBibleClass
-    AuditBookHyperlinkStyling = o.AuditBookHyperlinkStyling
-    Set o = Nothing
+    Dim styleTests As aeTestsStylesClass
+    Set styleTests = New aeTestsStylesClass
+    AuditBookHyperlinkStyling = styleTests.AuditBookHyperlinkStyling
+    Set styleTests = Nothing
 End Function
 
 '==============================================================================
 ' CountBuiltInHyperlinkStyleRuns  (delegate stub)
 '==============================================================================
-' Canonical body lives in aeBibleClass.cls (wired at RUN_THE_TESTS slot 89)
+' Canonical body lives in aeTestsStylesClass.cls (wired at RUN_THE_TESTS slot 89)
 ' per the class-encapsulation rule - see EDSG/12-module-vs-class.md.
 '
 ' This stub exists only so Immediate-window users can keep typing
@@ -1021,10 +1021,10 @@ End Function
 ' verbatim. Do not add logic here - change the class instead.
 '==============================================================================
 Public Function CountBuiltInHyperlinkStyleRuns() As Long
-    Dim o As aeBibleClass
-    Set o = New aeBibleClass
-    CountBuiltInHyperlinkStyleRuns = o.CountBuiltInHyperlinkStyleRuns
-    Set o = Nothing
+    Dim styleTests As aeTestsStylesClass
+    Set styleTests = New aeTestsStylesClass
+    CountBuiltInHyperlinkStyleRuns = styleTests.CountBuiltInHyperlinkStyleRuns
+    Set styleTests = Nothing
 End Function
 
 '==============================================================================
@@ -1067,7 +1067,7 @@ End Function
 '   ?AuditNonPaletteStyleColors           ' custom + linked only (typical)
 '   ?AuditNonPaletteStyleColors True      ' include built-ins too
 '
-' Canonical body lives in aeBibleClass.cls (wired at RUN_THE_TESTS slot 44)
+' Canonical body lives in aeTestsStylesClass.cls (wired at RUN_THE_TESTS slot 44)
 ' per the class-encapsulation rule - see EDSG/12-module-vs-class.md.
 ' This stub exists only so the Immediate-window usage above keeps
 ' working without manual class instantiation. Returns the class
@@ -1075,10 +1075,10 @@ End Function
 '==============================================================================
 Public Function AuditNonPaletteStyleColors( _
         Optional ByVal IncludeBuiltIn As Boolean = False) As Long
-    Dim o As aeBibleClass
-    Set o = New aeBibleClass
-    AuditNonPaletteStyleColors = o.AuditNonPaletteStyleColors(IncludeBuiltIn)
-    Set o = Nothing
+    Dim styleTests As aeTestsStylesClass
+    Set styleTests = New aeTestsStylesClass
+    AuditNonPaletteStyleColors = styleTests.AuditNonPaletteStyleColors(IncludeBuiltIn)
+    Set styleTests = Nothing
 End Function
 
 '==============================================================================

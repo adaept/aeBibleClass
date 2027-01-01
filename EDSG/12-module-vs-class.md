@@ -33,8 +33,13 @@ There are two reasons, in increasing order of importance:
 **1. Architectural.** Test code and coherent stateful workflow
 read better in one file. The `RUN_THE_TESTS` slot dispatcher in
 `aeBibleClass.cls` is easier to audit when every slot body lives
-in the same file - no hunting through `bas` modules to find what
-a slot is actually doing.
+in a class - no hunting through `bas` modules to find what
+a slot is actually doing. Since R1217-19 MP-3b (decision MPD-10,
+2026-12-31) the slot bodies are split by family into classes
+`aeTests<Family>Class.cls` (notes, headers, text, paragraphs,
+styles, ...), so no procedure is longer than 40 lines;
+`DispatchTest` names the family of each slot
+(`Case 24: ResultArray(TestNum) = m_notesTests.CountFootnoteReferences`).
 
 **2. Social (the bigger reason).** Most VBA contributors edit
 modules and treat classes as advanced territory. By concentrating
@@ -69,7 +74,15 @@ open a `.cls`, that is the signal to stop.
 **Classes (`.cls`) - ask-first stateful actors:**
 
 - `aeBibleClass` - top-level document workflow + RUN_THE_TESTS
-  dispatch. Test slot bodies live here.
+  dispatch. Test slot bodies live here and in its family test
+  classes.
+- `aeTests<Family>Class` (`aeTestsNotesClass`, `aeTestsHeadersClass`,
+  `aeTestsTextClass`, `aeTestsParagraphsClass`, `aeTestsStylesClass`,
+  ...) - the test slot bodies of one family; `aeBibleClass` makes one
+  instance of each (MPD-10, 2026-12-31)
+- `aeTestStateClass` - the First-hit hint and function error of the
+  current test, one instance shared by `aeBibleClass` and every
+  family class (`UseState`)
 - `aeAssertClass` - assertion sink
 - `aeLoggerClass` - structured logging
 - `aeBibleCitationClass` - citation parser
@@ -116,9 +129,17 @@ Anytime a `RUN_THE_TESTS` slot body or a stateful workflow lives
 in a module, that's a divergence. The fix is "body in class,
 delegate stub in module" - the class owns the behaviour, the
 module exposes a one-line wrapper for Immediate-window
-convenience. See `aeBibleClass.AuditBookHyperlinkStyling` (in
+convenience. See `aeTestsStylesClass.AuditBookHyperlinkStyling` (in
 class) paired with `basStyleInspector.AuditBookHyperlinkStyling`
-(stub) for the canonical template, established 2026-05-15.
+(stub) for the canonical template, established 2026-05-15 (the body
+was in `aeBibleClass` until MPD-10, 2026-12-31; the stub now makes
+an `aeTestsStylesClass`).
+
+R1217-19 MP-3b batches 1 to 4 first moved test families into
+`basTests*.bas` modules; the owner's decision MPD-10 (2026-12-31)
+turned them into the family classes above before batch 5, so this
+rule holds without an exception. A stateless helper the tests share
+(`basDataFiles.AnsiSafe`) stays in a module.
 
 ## Related
 

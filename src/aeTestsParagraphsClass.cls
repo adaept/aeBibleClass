@@ -1,13 +1,22 @@
-Attribute VB_Name = "basTestsParagraphs"
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "aeTestsParagraphsClass"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
 Option Compare Text
-Option Private Module
 
 ' Classification: QA / test (RUN_THE_TESTS). Not used by runtime ribbon navigation.
 '
-' basTestsParagraphs - the empty-paragraph family of the aeBibleClass tests (R1217-19 MP-3b batch 4, 2026-12-31): Tests 6, 19, 22,
-' 23, 38, 74 and 80, moved from aeBibleClass.cls unchanged in what they count and in the files they write. aeBibleClass.DispatchTest
-' calls them by module name; a First-hit hint and a function error go to basTestState.
+' aeTestsParagraphsClass - the empty-paragraph family of the aeBibleClass tests (R1217-19 MP-3b batch 4, 2026-12-31): Tests 6, 19, 22,
+' 23, 38, 74 and 80, moved from aeBibleClass.cls unchanged in what they count and in the files they write. aeBibleClass makes one
+' instance and its DispatchTest calls them; a First-hit hint and a function error go to aeTestStateClass.
+
+Private m_state As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
 
 Private Const SNIPPET_LENGTH As Long = 60      ' Test 38: characters of the paragraph before an empty one
 Private Const PAGE_BREAK_CODE As Long = 12     ' Chr(12): a page or section break
@@ -62,7 +71,7 @@ Public Function CountConsecutiveEmptyParagraphsNotPrecedingBreak() As Long
             If runLen >= 2 Then
                 If Not HasBreakAtRunBoundary(runLastPara, oPara) Then
                     runCount = runCount + 1
-                    If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen)
+                    If m_state.TestHint = "" Then m_state.TestHint = FormatEmptyRunHint(runStartPara, runLen)
                 End If
             End If
             runLen = 0
@@ -71,16 +80,16 @@ Public Function CountConsecutiveEmptyParagraphsNotPrecedingBreak() As Long
     ' Trailing run at document end - no next content to justify it.
     If runLen >= 2 Then
         runCount = runCount + 1
-        If TestHint = "" Then TestHint = FormatEmptyRunHint(runStartPara, runLen) & " (document end)"
+        If m_state.TestHint = "" Then m_state.TestHint = FormatEmptyRunHint(runStartPara, runLen) & " (document end)"
     End If
     CountConsecutiveEmptyParagraphsNotPrecedingBreak = runCount
 
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountConsecutiveEmptyParagraphsNotPrecedingBreak | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountConsecutiveEmptyParagraphsNotPrecedingBreak | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
+    m_state.NoteFunctionError "CountConsecutiveEmptyParagraphsNotPrecedingBreak"
     Resume PROC_EXIT
 End Function
 
@@ -116,9 +125,9 @@ Public Function CountEmptyParasAfterH2() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountEmptyParasAfterH2 | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountEmptyParasAfterH2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEmptyParasAfterH2"
+    m_state.NoteFunctionError "CountEmptyParasAfterH2"
     Resume PROC_EXIT
 End Function
 
@@ -172,9 +181,9 @@ Public Function CountWhitespacePaddedEmptyParagraphs() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountWhitespacePaddedEmptyParagraphs | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountWhitespacePaddedEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountWhitespacePaddedEmptyParagraphs"
+    m_state.NoteFunctionError "CountWhitespacePaddedEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -206,9 +215,9 @@ Public Function CountDeleteEmptyParagraphsBeforeHeading2() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountDeleteEmptyParagraphsBeforeHeading2 | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountDeleteEmptyParagraphsBeforeHeading2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDeleteEmptyParagraphsBeforeHeading2"
+    m_state.NoteFunctionError "CountDeleteEmptyParagraphsBeforeHeading2"
     Resume PROC_EXIT
 End Function
 
@@ -241,17 +250,17 @@ Public Function CountEmptyParagraphs() As Long
         lastParaText = paraText
     Next para
     oStream.Close
-    TestHint = emptyCount & " empty paragraphs - see rpt\EmptyParagraphs.txt"
+    m_state.TestHint = emptyCount & " empty paragraphs - see rpt\EmptyParagraphs.txt"
     CountEmptyParagraphs = emptyCount
 
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountEmptyParagraphs | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     ' Close the FSO stream defensively, after the report (closing resets Err). Safe if oStream is Nothing or already closed.
     CloseStreamQuietly oStream
-    NoteFunctionError "CountEmptyParagraphs"
+    m_state.NoteFunctionError "CountEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -393,9 +402,9 @@ PROC_EXIT:
     Set candidates = Nothing
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountEmptyParagraphsWithInlineContent | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountEmptyParagraphsWithInlineContent | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEmptyParagraphsWithInlineContent"
+    m_state.NoteFunctionError "CountEmptyParagraphsWithInlineContent"
     CountEmptyParagraphsWithInlineContent = -1
     Resume PROC_EXIT
 End Function
@@ -442,12 +451,12 @@ Public Function CountBareEmptyParagraphs() As Long
                     nxCode = AscW(ActiveDocument.Range(para.Range.End, para.Range.End + 1).Text)
                     If nxCode <> PAGE_BREAK_CODE And nxCode <> COLUMN_BREAK_CODE Then
                         bareCount = bareCount + 1
-                        If TestHint = "" Then TestHint = BareEmptyHint(para, idx, "")
+                        If m_state.TestHint = "" Then m_state.TestHint = BareEmptyHint(para, idx, "")
                     End If
                 Else
                     ' At end-of-document, no following char to inspect.
                     bareCount = bareCount + 1
-                    If TestHint = "" Then TestHint = BareEmptyHint(para, idx, " (EOD)")
+                    If m_state.TestHint = "" Then m_state.TestHint = BareEmptyHint(para, idx, " (EOD)")
                 End If
             End If
         End If
@@ -457,9 +466,9 @@ Public Function CountBareEmptyParagraphs() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsParagraphs.CountBareEmptyParagraphs | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsParagraphsClass.CountBareEmptyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountBareEmptyParagraphs"
+    m_state.NoteFunctionError "CountBareEmptyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -498,3 +507,13 @@ Private Function FormatEmptyRunHint(runStartPara As Word.Paragraph, runLen As Lo
         & ", line " & runStart.Information(wdFirstCharacterLineNumber) _
         & ": " & runLen & " consecutive empty paragraphs"
 End Function
+
+' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.
+Private Sub Class_Initialize()
+    Set m_state = New aeTestStateClass
+End Sub
+
+' aeBibleClass: the hint and error of every test go to the runner's one aeTestStateClass.
+Friend Sub UseState(ByVal sharedState As aeTestStateClass)
+    Set m_state = sharedState
+End Sub

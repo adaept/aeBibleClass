@@ -99,9 +99,20 @@ Private Const LABEL_UNICODE_STRING As String = "{unicodeString}"
 Private m_TestCondition(1 To MaxTests) As String
 Private m_TestLabel(1 To MaxTests) As String
 Private m_TestText As Object                         ' tests.<tag>.txt as a Scripting.Dictionary; Nothing until read
+
+' The test families (R1217-19 MP-3b; classes since MPD-10, owner 2026-12-31: test code stays in classes,
+' EDSG/12-module-vs-class.md). Made once in Class_Initialize (MakeTestFamilies); DispatchTest calls their tests, and all of
+' them write the hint and function error of a test into the one m_testState that GetPassFail reads.
+Private m_testState As aeTestStateClass
+Private m_notesTests As aeTestsNotesClass
+Private m_headersTests As aeTestsHeadersClass
+Private m_textTests As aeTestsTextClass
+Private m_paragraphsTests As aeTestsParagraphsClass
+Private m_stylesTests As aeTestsStylesClass
 '==================================================================
 
 Private Sub Class_Initialize()
+    MakeTestFamilies              ' first: every PROC_ERR below notes its error in m_testState
     On Error GoTo PROC_ERR
     'MsgBox Application.VBE.ActiveVBProject.Name
     'MsgBox Application.Caption
@@ -126,8 +137,23 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Class_Initialize | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "Class_Initialize"
+    m_testState.NoteFunctionError "Class_Initialize"
     Resume PROC_EXIT
+End Sub
+
+' The shared test state and one instance of every test family, each told to use that state.
+Private Sub MakeTestFamilies()
+    Set m_testState = New aeTestStateClass
+    Set m_notesTests = New aeTestsNotesClass
+    m_notesTests.UseState m_testState
+    Set m_headersTests = New aeTestsHeadersClass
+    m_headersTests.UseState m_testState
+    Set m_textTests = New aeTestsTextClass
+    m_textTests.UseState m_testState
+    Set m_paragraphsTests = New aeTestsParagraphsClass
+    m_paragraphsTests.UseState m_testState
+    Set m_stylesTests = New aeTestsStylesClass
+    m_stylesTests.UseState m_testState
 End Sub
 
 Private Sub Class_Terminate()
@@ -142,7 +168,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Class_Terminate | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "Class_Terminate"
+    m_testState.NoteFunctionError "Class_Terminate"
     Resume PROC_EXIT
 End Sub
 
@@ -183,7 +209,7 @@ PROC_EXIT:
     Exit Property
 PROC_ERR:
     Debug.Print "Erl=" & Erl & " Error " & Err.Number & " (" & Err.Description & ") in procedure TheBibleClassTests of Class BibleClass"
-    NoteFunctionError "TheBibleClassTests"
+    m_testState.NoteFunctionError "TheBibleClassTests"
     Resume PROC_EXIT
 End Property
 
@@ -228,10 +254,10 @@ Private Function SuiteMayStart(ByVal bFullSuite As Boolean) As Boolean
     End If
     If Not CheckApprovedStylesReady Then
         Debug.Print "HALT - full suite skipped: approved-style Priority/UnhideWhenUsed drift detected (would fail Tests 77/78):"
-        Debug.Print "  " & TestHint
+        Debug.Print "  " & m_testState.TestHint
         Debug.Print "Approved-style Priority/UnhideWhenUsed drift detected - " & _
                "this would fail Tests 77/78." & vbCrLf & vbCrLf & _
-               TestHint & vbCrLf & vbCrLf & _
+               m_testState.TestHint & vbCrLf & vbCrLf & _
                "(Full suite skipped)"; " ["; "HALT - full suite skipped"; "]"
         Exit Function
     End If
@@ -246,8 +272,8 @@ End Function
 ' Count functions directly, so this can never drift out of sync with what
 ' those tests actually check. True = clean (both counts are 0).
 Private Function CheckApprovedStylesReady() As Boolean
-    CheckApprovedStylesReady = (CountApprovedStylesWithUnhideWhenUsedOn = 0) _
-        And (CountApprovedStylesWithWrongPriority = 0)
+    CheckApprovedStylesReady = (m_stylesTests.CountApprovedStylesWithUnhideWhenUsedOn = 0) _
+        And (m_stylesTests.CountApprovedStylesWithWrongPriority = 0)
 End Function
 
 '===============================================================
@@ -267,7 +293,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.FileNameStartsWithV59 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "FileNameStartsWithV59"
+    m_testState.NoteFunctionError "FileNameStartsWithV59"
     Resume PROC_EXIT
 End Function
 
@@ -287,7 +313,7 @@ Private Sub InitializeGlobalResultArrayToMinusOne()
         GetPassFailArray(k) = "x1x1x1x1"  ' Possible values are "PASS    ", "FAIL!!!!", "SKIP!!!!"
     Next k
     m_ReportBuf = ""
-    TestHint = ""
+    m_testState.TestHint = ""
     Dim h As Long
     For h = 1 To MaxTests: m_HintArray(h) = "": Next h
     ' Optional: Print to Immediate window to confirm
@@ -300,7 +326,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.InitializeGlobalResultArrayToMinusOne | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "InitializeGlobalResultArrayToMinusOne"
+    m_testState.NoteFunctionError "InitializeGlobalResultArrayToMinusOne"
     Resume PROC_EXIT
 End Sub
 
@@ -326,7 +352,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.ConvertToOneBasedArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "ConvertToOneBasedArray"
+    m_testState.NoteFunctionError "ConvertToOneBasedArray"
     Resume PROC_EXIT
 End Function
 
@@ -369,7 +395,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Expected1BasedArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "Expected1BasedArray"
+    m_testState.NoteFunctionError "Expected1BasedArray"
     Resume PROC_EXIT
 End Function
 
@@ -395,7 +421,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.MakeSkipTestArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "MakeSkipTestArray"
+    m_testState.NoteFunctionError "MakeSkipTestArray"
     Resume PROC_EXIT
 End Sub
 
@@ -415,7 +441,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.IsSkipTest | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "IsSkipTest"
+    m_testState.NoteFunctionError "IsSkipTest"
     Resume PROC_EXIT
 End Function
 
@@ -488,7 +514,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.HexToUnicodeLabel | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "HexToUnicodeLabel"
+    m_testState.NoteFunctionError "HexToUnicodeLabel"
     Resume PROC_EXIT
 End Function
 
@@ -516,7 +542,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.MakeUnicodeSeq | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "MakeUnicodeSeq"
+    m_testState.NoteFunctionError "MakeUnicodeSeq"
     Resume PROC_EXIT
 End Function
 
@@ -538,7 +564,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.ContractionArrayU | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "ContractionArrayU"
+    m_testState.NoteFunctionError "ContractionArrayU"
     Resume PROC_EXIT
 End Function
 
@@ -556,7 +582,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CreateContractionArray | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CreateContractionArray"
+    m_testState.NoteFunctionError "CreateContractionArray"
     Resume PROC_EXIT
 End Sub
 
@@ -657,7 +683,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.LogMessage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "LogMessage"
+    m_testState.NoteFunctionError "LogMessage"
     Resume PROC_EXIT
 End Function
 
@@ -680,7 +706,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.GenerateSessionID | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "GenerateSessionID"
+    m_testState.NoteFunctionError "GenerateSessionID"
     Resume PROC_EXIT
 End Function
 
@@ -735,7 +761,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.RunTotalTimeTestSession | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "RunTotalTimeTestSession"
+    m_testState.NoteFunctionError "RunTotalTimeTestSession"
     Resume PROC_EXIT
 End Sub
 
@@ -751,7 +777,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.DebugAndReportHeader | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "DebugAndReportHeader"
+    m_testState.NoteFunctionError "DebugAndReportHeader"
     Resume PROC_EXIT
 End Sub
 
@@ -862,7 +888,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.RunBibleClassTests | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "RunBibleClassTests"
+    m_testState.NoteFunctionError "RunBibleClassTests"
     Resume PROC_EXIT
 End Function
 
@@ -973,7 +999,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.LogWordBuildInfo | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "LogWordBuildInfo"
+    m_testState.NoteFunctionError "LogWordBuildInfo"
     Resume PROC_EXIT
 End Function
 
@@ -987,7 +1013,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.U | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "U"
+    m_testState.NoteFunctionError "U"
     Resume PROC_EXIT
 End Function
 
@@ -1015,18 +1041,18 @@ Private Function GetPassFail(TestNum As Long) As Boolean
         Exit Function
     End If
 
-    ClearTestState              ' no hint and no function error before calling any Count function (basTestState)
+    m_testState.ClearTestState              ' no hint and no function error before calling any Count function (aeTestStateClass)
     m_ErrorArray(TestNum) = ""
 
     RunTestFunction TestNum
 
     ' If any Count function errored, override Result with sentinel so test shows FAIL
-    If FunctionErrorRaised Then
+    If m_testState.FunctionErrorRaised Then
         ResultArray(TestNum) = -1
-        m_ErrorArray(TestNum) = LastFunctionError
-        m_HintArray(TestNum) = "function error: " & LastFunctionError
-        If Len(TestHint) > 0 Then m_HintArray(TestNum) = m_HintArray(TestNum) & " | " & TestHint
-        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error: " & LastFunctionError & ")"
+        m_ErrorArray(TestNum) = m_testState.LastFunctionError
+        m_HintArray(TestNum) = "function error: " & m_testState.LastFunctionError
+        If Len(m_testState.TestHint) > 0 Then m_HintArray(TestNum) = m_HintArray(TestNum) & " | " & m_testState.TestHint
+        Debug.Print "!! Test " & TestNum & " Result overridden to -1 (function error: " & m_testState.LastFunctionError & ")"
     End If
 
     If ResultArray(TestNum) = oneBasedExpectedArray(TestNum) Then
@@ -1040,7 +1066,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.GetPassFail | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "GetPassFail"
+    m_testState.NoteFunctionError "GetPassFail"
     Resume PROC_EXIT
 End Function
 
@@ -1054,9 +1080,9 @@ Private Sub RunTestFunction(ByVal TestNum As Long)
     End If
     If Not TestApplies(TestNum) Then Exit Sub
     DispatchTest TestNum
-    m_HintArray(TestNum) = TestHint
+    m_HintArray(TestNum) = m_testState.TestHint
     sHint = TestText(TestNum & HINT_SUFFIX)
-    If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, SoftHyphenSplit)
+    If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, m_testState.SoftHyphenSplit)
 End Sub
 
 ' The one place that names each test's function (R1217-19 MP-2, owner decision MPD-1 A): one line per test. The column
@@ -1064,56 +1090,56 @@ End Sub
 ' as table data, not as procedure length.
 Private Sub DispatchTest(ByVal TestNum As Long)
     Select Case TestNum
-    Case 1: ResultArray(TestNum) = basTestsText.CountDoubleSpaces
-    Case 2: ResultArray(TestNum) = basTestsText.CountDoubleSpacesInShapes
-    Case 3: ResultArray(TestNum) = basTestsText.CountSpaceFollowedByCarriageReturn
-    Case 4: ResultArray(TestNum) = basTestsText.CountDoubleTabs
-    Case 5: ResultArray(TestNum) = CountApprovedStylesInGallery
-    Case 6: ResultArray(TestNum) = basTestsParagraphs.CountConsecutiveEmptyParagraphsNotPrecedingBreak
-    Case 7: ResultArray(TestNum) = CountStyleWithSpaceAndNumber
-    Case 8: ResultArray(TestNum) = CountStyleWithNumberAndSpace
-    Case 9: ResultArray(TestNum) = basTestsText.CountPeriodSpaceLeftParenthesis
-    Case 10: ResultArray(TestNum) = basTestsText.CountNonBreakingSpaces
-    Case 11: ResultArray(TestNum) = basTestsText.CountFindNumberDashNumber
-    Case 12: ResultArray(TestNum) = basTestsNotes.CountNumberDashNumberInFootnotes
+    Case 1: ResultArray(TestNum) = m_textTests.CountDoubleSpaces
+    Case 2: ResultArray(TestNum) = m_textTests.CountDoubleSpacesInShapes
+    Case 3: ResultArray(TestNum) = m_textTests.CountSpaceFollowedByCarriageReturn
+    Case 4: ResultArray(TestNum) = m_textTests.CountDoubleTabs
+    Case 5: ResultArray(TestNum) = m_stylesTests.CountApprovedStylesInGallery
+    Case 6: ResultArray(TestNum) = m_paragraphsTests.CountConsecutiveEmptyParagraphsNotPrecedingBreak
+    Case 7: ResultArray(TestNum) = m_stylesTests.CountStyleWithSpaceAndNumber
+    Case 8: ResultArray(TestNum) = m_stylesTests.CountStyleWithNumberAndSpace
+    Case 9: ResultArray(TestNum) = m_textTests.CountPeriodSpaceLeftParenthesis
+    Case 10: ResultArray(TestNum) = m_textTests.CountNonBreakingSpaces
+    Case 11: ResultArray(TestNum) = m_textTests.CountFindNumberDashNumber
+    Case 12: ResultArray(TestNum) = m_notesTests.CountNumberDashNumberInFootnotes
     Case 13: ResultArray(TestNum) = CountEmptyParasWithNoThemeColor
     Case 14: ResultArray(TestNum) = CountWhiteParagraphMarks
     Case 15: ResultArray(TestNum) = CountSectionsWithDifferentFirstPage
     Case 16: ResultArray(TestNum) = CountTotalParagraphs
     Case 17: ResultArray(TestNum) = CountActiveHyperlinks
     Case 18: ResultArray(TestNum) = CountHeading1
-    Case 19: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParasAfterH2
-    Case 20: ResultArray(TestNum) = basTestsNotes.CountFootnotesFollowedByDigit
-    Case 21: ResultArray(TestNum) = basTestsNotes.CountNotSpacesAfterFootnoteReferences
-    Case 22: ResultArray(TestNum) = basTestsParagraphs.CountWhitespacePaddedEmptyParagraphs
-    Case 23: ResultArray(TestNum) = basTestsParagraphs.CountDeleteEmptyParagraphsBeforeHeading2
-    Case 24: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferences
-    Case 25: ResultArray(TestNum) = basTestsNotes.CountFootnoteReferenceColors
-    Case 26: ResultArray(TestNum) = basTestsHeaders.CheckAllHeaders("Empty")
-    Case 27: ResultArray(TestNum) = basTestsHeaders.CheckAllHeaders("NotEmpty")
-    Case 28: ResultArray(TestNum) = basTestsHeaders.CountTabFollowedByParagraphMarkInHeaders
-    Case 29: ResultArray(TestNum) = basTestsHeaders.CountParagraphsWithoutTabInHeaders
-    Case 30: ResultArray(TestNum) = basTestsHeaders.CountHeaderStyleUsage
-    Case 31: ResultArray(TestNum) = basTestsHeaders.CountParagraphMarksPerHeaderSection
-    Case 32: ResultArray(TestNum) = basTestsText.CountLinefeed
-    Case 33: ResultArray(TestNum) = basTestsText.CountLinefeed(" ")
-    Case 34: ResultArray(TestNum) = basTestsText.CountManualLineBreaksAndWithSpace
-    Case 35: ResultArray(TestNum) = basTestsText.CountManualLineBreaksAndWithSpace(" ")
-    Case 36: ResultArray(TestNum) = basTestsHeaders.CountFooterParagraphsWithFooterStyle
+    Case 19: ResultArray(TestNum) = m_paragraphsTests.CountEmptyParasAfterH2
+    Case 20: ResultArray(TestNum) = m_notesTests.CountFootnotesFollowedByDigit
+    Case 21: ResultArray(TestNum) = m_notesTests.CountNotSpacesAfterFootnoteReferences
+    Case 22: ResultArray(TestNum) = m_paragraphsTests.CountWhitespacePaddedEmptyParagraphs
+    Case 23: ResultArray(TestNum) = m_paragraphsTests.CountDeleteEmptyParagraphsBeforeHeading2
+    Case 24: ResultArray(TestNum) = m_notesTests.CountFootnoteReferences
+    Case 25: ResultArray(TestNum) = m_notesTests.CountFootnoteReferenceColors
+    Case 26: ResultArray(TestNum) = m_headersTests.CheckAllHeaders("Empty")
+    Case 27: ResultArray(TestNum) = m_headersTests.CheckAllHeaders("NotEmpty")
+    Case 28: ResultArray(TestNum) = m_headersTests.CountTabFollowedByParagraphMarkInHeaders
+    Case 29: ResultArray(TestNum) = m_headersTests.CountParagraphsWithoutTabInHeaders
+    Case 30: ResultArray(TestNum) = m_headersTests.CountHeaderStyleUsage
+    Case 31: ResultArray(TestNum) = m_headersTests.CountParagraphMarksPerHeaderSection
+    Case 32: ResultArray(TestNum) = m_textTests.CountLinefeed
+    Case 33: ResultArray(TestNum) = m_textTests.CountLinefeed(" ")
+    Case 34: ResultArray(TestNum) = m_textTests.CountManualLineBreaksAndWithSpace
+    Case 35: ResultArray(TestNum) = m_textTests.CountManualLineBreaksAndWithSpace(" ")
+    Case 36: ResultArray(TestNum) = m_headersTests.CountFooterParagraphsWithFooterStyle
     Case 37: ResultArray(TestNum) = CountDocTabOnlyParagraphs
-    Case 38: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParagraphs
+    Case 38: ResultArray(TestNum) = m_paragraphsTests.CountEmptyParagraphs
     Case 39: ResultArray(TestNum) = CountParagraphMarks_ArialBlack
     Case 40: ResultArray(TestNum) = CountParagraphMarks_ArialBlackDarkRed
     Case 41: ResultArray(TestNum) = Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
-    Case 42: ResultArray(TestNum) = basTestsNotes.CountBoldFootnotesWordLevel
+    Case 42: ResultArray(TestNum) = m_notesTests.CountBoldFootnotesWordLevel
     Case 43: ResultArray(TestNum) = CountParagraphMarksWithDarkRedFormatting
-    Case 44: ResultArray(TestNum) = AuditNonPaletteStyleColors
-    Case 45: ResultArray(TestNum) = CountUnapprovedVisibleStyles
-    Case 46: ResultArray(TestNum) = AuditBookHyperlinkStyling
-    Case 47: ResultArray(TestNum) = basTestsHeaders.CountTabOnlyParagraphs("Footer")
-    Case 48: ResultArray(TestNum) = AuditLiberationSansNarrowStyleDetails
-    Case 49: ResultArray(TestNum) = CountAuditStyles_ToFile
-    Case 50: ResultArray(TestNum) = basTestsHeaders.SummarizeHeaderFooterAuditToFile
+    Case 44: ResultArray(TestNum) = m_stylesTests.AuditNonPaletteStyleColors
+    Case 45: ResultArray(TestNum) = m_stylesTests.CountUnapprovedVisibleStyles
+    Case 46: ResultArray(TestNum) = m_stylesTests.AuditBookHyperlinkStyling
+    Case 47: ResultArray(TestNum) = m_headersTests.CountTabOnlyParagraphs("Footer")
+    Case 48: ResultArray(TestNum) = m_stylesTests.AuditLiberationSansNarrowStyleDetails
+    Case 49: ResultArray(TestNum) = m_stylesTests.CountAuditStyles_ToFile
+    Case 50: ResultArray(TestNum) = m_headersTests.SummarizeHeaderFooterAuditToFile
     Case 51: ResultArray(TestNum) = CountHeading2
     Case 52: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
     Case 53: ResultArray(TestNum) = CountContraction(ContractionArrayU(TestNum - CARTS + 1))
@@ -1135,28 +1161,28 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 69: ResultArray(TestNum) = CountUnicodeSequence(&H202F, &H201D)
     Case 70: ResultArray(TestNum) = CountUnicodeSequence(&H201C, &H2018, &H201C)
     Case 71: ResultArray(TestNum) = CountUnicodeSequence(&H201D, &H2019, &H201D)
-    Case 72: ResultArray(TestNum) = CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
-    Case 73: ResultArray(TestNum) = basTestsText.CountInvisibleCharacters()
-    Case 74: ResultArray(TestNum) = basTestsParagraphs.CountEmptyParagraphsWithInlineContent
-    Case 75: ResultArray(TestNum) = CountApprovedStylesWithListParagraphRisk
-    Case 76: ResultArray(TestNum) = CountApprovedStylesWithAutoUpdateOn
-    Case 77: ResultArray(TestNum) = CountApprovedStylesWithUnhideWhenUsedOn
-    Case 78: ResultArray(TestNum) = CountApprovedStylesWithWrongPriority
+    Case 72: ResultArray(TestNum) = m_stylesTests.CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
+    Case 73: ResultArray(TestNum) = m_textTests.CountInvisibleCharacters()
+    Case 74: ResultArray(TestNum) = m_paragraphsTests.CountEmptyParagraphsWithInlineContent
+    Case 75: ResultArray(TestNum) = m_stylesTests.CountApprovedStylesWithListParagraphRisk
+    Case 76: ResultArray(TestNum) = m_stylesTests.CountApprovedStylesWithAutoUpdateOn
+    Case 77: ResultArray(TestNum) = m_stylesTests.CountApprovedStylesWithUnhideWhenUsedOn
+    Case 78: ResultArray(TestNum) = m_stylesTests.CountApprovedStylesWithWrongPriority
     Case 79: ResultArray(TestNum) = CountNumericOrdinals
-    Case 80: ResultArray(TestNum) = basTestsParagraphs.CountBareEmptyParagraphs
-    Case 81: ResultArray(TestNum) = CountAuditCharacterStyles_ToFile
+    Case 80: ResultArray(TestNum) = m_paragraphsTests.CountBareEmptyParagraphs
+    Case 81: ResultArray(TestNum) = m_stylesTests.CountAuditCharacterStyles_ToFile
     Case 82: ResultArray(TestNum) = CountVerseMarker
     Case 83: ResultArray(TestNum) = CountChapterVerseMarker
-    Case 84: ResultArray(TestNum) = basTestsHeaders.CountHeaderFooterStyleViolations
-    Case 85: ResultArray(TestNum) = CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)
-    Case 86: ResultArray(TestNum) = CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)
+    Case 84: ResultArray(TestNum) = m_headersTests.CountHeaderFooterStyleViolations
+    Case 85: ResultArray(TestNum) = m_stylesTests.CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)
+    Case 86: ResultArray(TestNum) = m_stylesTests.CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)
     Case 87: ResultArray(TestNum) = CountMarkerStyleOutsideVerseText
     Case 88: ResultArray(TestNum) = AuditColorConstants
-    Case 89: ResultArray(TestNum) = CountBuiltInHyperlinkStyleRuns
-    Case 90: ResultArray(TestNum) = basTestsText.CountSpaceBeforePunctuation
+    Case 89: ResultArray(TestNum) = m_stylesTests.CountBuiltInHyperlinkStyleRuns
+    Case 90: ResultArray(TestNum) = m_textTests.CountSpaceBeforePunctuation
     Case 91: ResultArray(TestNum) = CountSequentialVerseNumberViolations
-    Case 92: ResultArray(TestNum) = CountPlainTextStyleParagraphs
-    Case 93: ResultArray(TestNum) = CountNormalStyleParagraphs
+    Case 92: ResultArray(TestNum) = m_stylesTests.CountPlainTextStyleParagraphs
+    Case 93: ResultArray(TestNum) = m_stylesTests.CountNormalStyleParagraphs
     Case 94: ResultArray(TestNum) = AuditVerseMarkerStructureIssueCount
     Case 95: ResultArray(TestNum) = CountFontRunsOutsideAllowlist
     Case 96: ResultArray(TestNum) = CountVerseRunsNotEnglish
@@ -1164,10 +1190,10 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 98: ResultArray(TestNum) = CountStrayDirectFormattingRuns
     Case 99: ResultArray(TestNum) = CountFrontMatterSeparationViolations
     Case 100: ResultArray(TestNum) = basFormalVoice.CountContractions
-    Case 101: ResultArray(TestNum) = basTestsText.CountNoteDoubleSpaces
-    Case 102: ResultArray(TestNum) = basTestsText.CountSoftHyphens
-    Case 103: ResultArray(TestNum) = basTestsText.CountSpacedEmDashes
-    Case 104: ResultArray(TestNum) = basTestsText.CountEncodingDamage
+    Case 101: ResultArray(TestNum) = m_textTests.CountNoteDoubleSpaces
+    Case 102: ResultArray(TestNum) = m_textTests.CountSoftHyphens
+    Case 103: ResultArray(TestNum) = m_textTests.CountSpacedEmDashes
+    Case 104: ResultArray(TestNum) = m_textTests.CountEncodingDamage
     Case 105: ResultArray(TestNum) = CountBackMatterMismatches
     Case 106: ResultArray(TestNum) = CountBibleIndexPageMismatches
     Case 107: ResultArray(TestNum) = CountContentsPageMismatches
@@ -1288,7 +1314,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Fixed14Str | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "Fixed14Str"
+    m_testState.NoteFunctionError "Fixed14Str"
     Resume PROC_EXIT
 End Function
 
@@ -1322,7 +1348,7 @@ PROC_ERR:
     If answer = vbYes Then Resume
     Debug.Print "!!! Error in Test num = " & num, "Function RunTest !!!"
     If num = 1 Then PrintTestOneState num
-    NoteFunctionError "RunTest"
+    m_testState.NoteFunctionError "RunTest"
     Resume PROC_EXIT
 End Function
 
@@ -1403,64 +1429,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.OutputTestReport | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "OutputTestReport"
-    Resume PROC_EXIT
-End Function
-
-'====================================================================
-' Function: CountStyleParagraphsNotAligned
-'
-' Purpose:
-'   Counts paragraphs of a given style whose Alignment does not match
-'   the expected alignment for that style. Backs the per-style
-'   alignment gates: VerseText must always be justified (slot 72);
-'   PsalmSuperscription and Psalms BOOK are left-aligned by design
-'   (slots 85, 86).
-'
-' Parameters:
-'   StyleName    (String)              - Style.NameLocal to match.
-'   wantAlignment (WdParagraphAlignment) - The alignment that style
-'                                          is expected to have.
-'
-' Returns:
-'   Long - Count of matching-style paragraphs whose Alignment is not
-'          wantAlignment. Expected 0 for all three callers above.
-'
-' Behavior:
-'   Single bounded walk of ActiveDocument.Paragraphs - same shape as
-'   GetMarkerTotals (basVerseStructureAudit.bas) - not a Find-based
-'   scan, so it has no page-navigation dependency.
-'====================================================================
-Private Function CountStyleParagraphsNotAligned( _
-    ByVal StyleName As String, _
-    ByVal wantAlignment As WdParagraphAlignment) As Long
-
-    On Error GoTo PROC_ERR
-
-    Dim oPara As Word.Paragraph
-    Dim Count As Long
-    Count = 0
-
-    For Each oPara In ActiveDocument.Paragraphs
-        If oPara.Style.NameLocal = StyleName Then
-            If oPara.Alignment <> wantAlignment Then
-                Count = Count + 1
-                If TestHint = "" Then
-                    TestHint = "Page " & oPara.Range.Information(wdActiveEndAdjustedPageNumber) _
-                        & ": " & Left(oPara.Range.Text, 60)
-                End If
-            End If
-        End If
-    Next oPara
-
-    CountStyleParagraphsNotAligned = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountStyleParagraphsNotAligned | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountStyleParagraphsNotAligned"
+    m_testState.NoteFunctionError "OutputTestReport"
     Resume PROC_EXIT
 End Function
 
@@ -1512,7 +1481,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountContraction | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountContraction"
+    m_testState.NoteFunctionError "CountContraction"
     Resume PROC_EXIT
 End Function
 
@@ -1546,8 +1515,8 @@ Private Function CountInStory(rng As Word.Range, contraction As String) As Long
         rng.Collapse wdCollapseEnd
     Loop
 
-    If Not firstHitRng Is Nothing And TestHint = "" Then
-        TestHint = "page " & firstHitRng.Information(wdActiveEndAdjustedPageNumber) & _
+    If Not firstHitRng Is Nothing And m_testState.TestHint = "" Then
+        m_testState.TestHint = "page " & firstHitRng.Information(wdActiveEndAdjustedPageNumber) & _
             ": " & Left(firstHitRng.Text, 60)
     End If
 
@@ -1558,165 +1527,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountInStory | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountInStory"
-    Resume PROC_EXIT
-End Function
-
-'==============================================================
-' CountAuditStyles_ToFile
-' -------------------------------------------------------------
-' Purpose : Audits paragraph style usage across all story ranges
-'           in the active Word document and outputs a frequency
-'           distribution report to an external ASCII text file.
-'
-' Returns : Long - the number of unique styles detected.
-'
-' Behavior:
-' - Iterates all story ranges (main text, headers, footers, etc.).
-' - Counts paragraph occurrences per style using a Scripting.Dictionary.
-' - Outputs results as "Style: Count" pairs, plus total paragraph Count.
-' - Writes to "\rpt\Style Usage Distribution.txt".
-' - Skips UI prompts; uses silent logging for audit pipelines.
-'
-' Notes   :
-' - Respects editorial boundaries by auditing only - no content changes.
-' - Compatible with audit-friendly workflows and batch diagnostics.
-' - Output is ASCII-only to maximize portability and diff clarity.
-' - Assumes the "\rpt\" folder exists; add directory creation if needed.
-'
-' Author  : Peter
-' Last Modified : 20250731
-'==============================================================
-Private Function CountAuditStyles_ToFile() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim para As Word.Paragraph
-    Dim paraStyle As String
-    Dim paraCount As Long
-    Dim keyCount As Long
-    Dim styleDict As Object
-    Set styleDict = CreateObject("Scripting.Dictionary")
-
-    ' Build the distribution
-    For Each rng In ActiveDocument.StoryRanges
-        Do
-            For Each para In rng.Paragraphs
-                paraStyle = para.Style.NameLocal
-                paraCount = paraCount + 1
-                If Not styleDict.Exists(paraStyle) Then
-                    styleDict.Add paraStyle, 1
-                Else
-                    styleDict(paraStyle) = styleDict(paraStyle) + 1
-                End If
-            Next para
-            Set rng = rng.NextStoryRange
-        Loop Until rng Is Nothing
-    Next rng
-
-    Dim fso As Object, outFile As Object, outputPath As String
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    outputPath = fso.GetParentFolderName(ActiveDocument.FullName) & "\rpt\Style Usage Distribution.txt"
-    Set outFile = fso.CreateTextFile(outputPath, True)
-    'Debug.Print "outputPath = " & outputPath
-
-    outFile.WriteLine "=== Style Usage Distribution ==="
-    Dim key As Variant
-    keyCount = 0
-    For Each key In styleDict.Keys
-        keyCount = keyCount + 1
-        'Debug.Print keyCount, key, styleDict(key)
-        outFile.WriteLine key & ": " & styleDict(key)
-    Next key
-    outFile.WriteLine "Total paragraphs (all styles): " & paraCount
-    outFile.Close
-    Set outFile = Nothing
-    Set fso = Nothing
-
-    'Debug.Print "Style usage written to:" & vbCrLf & outputPath
-    'MsgBox "Style usage written to:" & vbCrLf & outputPath, vbInformation, "Audit Complete"
-    'Debug.Print "keyCount = " & keyCount
-    If TestHint = "" Then TestHint = keyCount & " styles - see rpt\Style Usage Distribution.txt"
-    CountAuditStyles_ToFile = keyCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountAuditStyles_ToFile | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountAuditStyles_ToFile"
-    Resume PROC_EXIT
-End Function
-
-'==============================================================
-' CountAuditCharacterStyles_ToFile
-' -------------------------------------------------------------
-' Purpose : Presence audit of approved character styles. For each
-'           name returned by GetApprovedStylesByType(wdStyleTypeCharacter),
-'           probes the document with a single bounded Find.Execute
-'           and records present/ABSENT to rpt\Character Style Usage.txt.
-'
-' Returns : Long - Count of approved character styles that are
-'           ABSENT from the document (baseline = 0).
-'
-' Notes   : Earlier draft enumerated every styled run via a Find
-'           loop with .Text = "". That degenerates on Bible-scale
-'           documents (~31K Verse marker runs) into millions of
-'           transient Range allocations and runaway memory. The
-'           presence-only form is bounded at one Find per style.
-'==============================================================
-Private Function CountAuditCharacterStyles_ToFile() As Long
-    On Error GoTo PROC_ERR
-
-    Dim s As Word.Style
-    Dim findRng As Word.Range
-    Dim charStyleNames As Variant
-    Dim i As Long
-    Dim absent As Long
-    Dim line As String
-
-    Dim fso As Object, outFile As Object, outputPath As String
-    Set fso = CreateObject("Scripting.FileSystemObject")
-    outputPath = fso.GetParentFolderName(ActiveDocument.FullName) & "\rpt\Character Style Usage.txt"
-    Set outFile = fso.CreateTextFile(outputPath, True)
-    outFile.WriteLine "=== Approved Character Style Presence ==="
-
-    charStyleNames = GetApprovedStylesByType(wdStyleTypeCharacter)
-    For i = LBound(charStyleNames) To UBound(charStyleNames)
-        Set s = ActiveDocument.Styles(charStyleNames(i))
-        Set findRng = ActiveDocument.Content
-        With findRng.Find
-            .ClearFormatting
-            .Style = s
-            .Text = ""
-            .Forward = True
-            .Wrap = wdFindStop
-            .MatchWildcards = False
-            If .Execute Then
-                line = s.NameLocal & ": present"
-            Else
-                line = s.NameLocal & ": ABSENT"
-                absent = absent + 1
-                If TestHint = "" Then TestHint = "first absent: " & s.NameLocal
-            End If
-        End With
-        outFile.WriteLine line
-    Next i
-
-    outFile.WriteLine "Total absent: " & absent
-    outFile.Close
-    Set outFile = Nothing
-    Set fso = Nothing
-
-    If TestHint = "" Then TestHint = absent & " absent - see rpt\Character Style Usage.txt"
-    CountAuditCharacterStyles_ToFile = absent
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountAuditCharacterStyles_ToFile | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountAuditCharacterStyles_ToFile"
+    m_testState.NoteFunctionError "CountInStory"
     Resume PROC_EXIT
 End Function
 
@@ -1745,7 +1556,7 @@ Private Sub EnsureVerseMarkerCounts()
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.EnsureVerseMarkerCounts | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "EnsureVerseMarkerCounts"
+    m_testState.NoteFunctionError "EnsureVerseMarkerCounts"
 End Sub
 
 '==============================================================
@@ -1758,13 +1569,13 @@ End Sub
 Private Function CountVerseMarker() As Long
     On Error GoTo PROC_ERR
     EnsureVerseMarkerCounts
-    If TestHint = "" Then TestHint = m_verseMarkerCount & " Verse marker runs in document"
+    If m_testState.TestHint = "" Then m_testState.TestHint = m_verseMarkerCount & " Verse marker runs in document"
     CountVerseMarker = m_verseMarkerCount
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountVerseMarker | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountVerseMarker"
+    m_testState.NoteFunctionError "CountVerseMarker"
 End Function
 
 '==============================================================
@@ -1777,13 +1588,13 @@ End Function
 Private Function CountChapterVerseMarker() As Long
     On Error GoTo PROC_ERR
     EnsureVerseMarkerCounts
-    If TestHint = "" Then TestHint = m_chapterVerseMarkerCount & " Chapter Verse marker runs in document"
+    If m_testState.TestHint = "" Then m_testState.TestHint = m_chapterVerseMarkerCount & " Chapter Verse marker runs in document"
     CountChapterVerseMarker = m_chapterVerseMarkerCount
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountChapterVerseMarker | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountChapterVerseMarker"
+    m_testState.NoteFunctionError "CountChapterVerseMarker"
 End Function
 
 '==============================================================
@@ -1802,793 +1613,14 @@ Private Function CountMarkerStyleOutsideVerseText() As Long
     On Error GoTo PROC_ERR
     Dim hitCount As Long
     basVerseStructureAudit.FindMarkerStyleOutsideVerseText hitCount, True
-    If TestHint = "" Then TestHint = hitCount & _
+    If m_testState.TestHint = "" Then m_testState.TestHint = hitCount & _
         " marker-styled run(s) found outside VerseText paragraphs - see rpt\MarkerStyleOutsideVerseText.txt"
     CountMarkerStyleOutsideVerseText = hitCount
     Exit Function
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountMarkerStyleOutsideVerseText | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountMarkerStyleOutsideVerseText"
-End Function
-
-Private Function AuditLiberationSansNarrowStyleDetails() As Long
-    On Error GoTo PROC_ERR
-
-    Dim s As Word.Style
-    Dim logBuffer As String
-    Dim fName As String, fSize As Variant, pStyleType As String
-    Dim styleCount As Long
-
-    logBuffer = "=== Liberation Sans Narrow Style Definitions ===" & vbCrLf
-
-    For Each s In ActiveDocument.Styles
-        ' Read fresh for every style (2026-12-26): a failed read used to leave the previous style's font name in fName, and the
-        ' old On Error GoTo 0 at the loop end switched PROC_ERR off for the whole function. "" or Empty when a read fails.
-        fName = FontNameOf(s)
-        fSize = FontSizeOf(s)
-        If fName = "Liberation Sans Narrow" Then
-            styleCount = styleCount + 1
-            Select Case s.Type
-                Case wdStyleTypeParagraph: pStyleType = "Paragraph"
-                Case wdStyleTypeCharacter: pStyleType = "Character"
-                Case wdStyleTypeTable: pStyleType = "Table"
-                Case wdStyleTypeList: pStyleType = "List"
-                Case Else: pStyleType = "Other"
-            End Select
-            logBuffer = logBuffer & _
-                "- Style: '" & s.NameLocal & "' | Type: " & pStyleType & _
-                " | Font Size: " & fSize & vbCrLf
-        End If
-    Next s
-
-    'logBuffer = logBuffer & vbCrLf & "Total styles using Liberation Sans Narrow: " & styleCount
-    'Debug.Print logBuffer
-    'MsgBox "Style details printed. See Immediate Window.", vbInformation
-    AuditLiberationSansNarrowStyleDetails = styleCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.AuditLiberationSansNarrowStyleDetails | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "AuditLiberationSansNarrowStyleDetails"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' AuditNonPaletteStyleColors  (Public; wired at slot 44)
-' Two-tier colour discipline (see EDSG/01-styles.md):
-'   Tier 1 - default-text intent : Font.Color = wdColorAutomatic
-'   Tier 2 - deliberate colour   : Font.Color = a palette-registered value
-'
-' Five-bucket classification:
-'   1. Tier 1   - Font.Color = wdColorAutomatic
-'   2. Tier 2   - Font.Color in palette (NameFromColor returns non-empty)
-'   3. Theme    - Font.ObjectThemeColor <> wdThemeColorNone. Office theme
-'                 colour reference. Reported separately - banned by the
-'                 rule but not the same as a hand-typed off-palette
-'                 anomaly.
-'   4. Anomaly  - none of the above. The actual editorial concern: a
-'                 hand-typed off-palette RGB value. Return-value
-'                 contribution.
-'   5. Skipped  - Table or List style (Font.Color not meaningful),
-'                 Font.Color read errored, or built-in style when
-'                 IncludeBuiltIn is False.
-'
-' Return value = Anomaly Count only (the editorial-discipline assertion).
-'
-' Optional IncludeBuiltIn (default False): skip Word built-in styles.
-' Pass True for a one-off diagnostic that covers everything.
-'
-' Public so the Immediate-window stub in basStyleInspector can delegate
-' in. Canonical body lives here per the class-encapsulation rule
-' (EDSG/12-module-vs-class.md).
-'=========================================================================
-Public Function AuditNonPaletteStyleColors( _
-        Optional ByVal IncludeBuiltIn As Boolean = False) As Long
-    Const WD_THEME_NONE As Long = -1   ' wdThemeColorNone
-    Dim oDoc        As Word.Document
-    Dim oStyle      As Word.Style
-    Dim c           As Long
-    Dim themeIdx    As Long
-    Dim paletteName As String
-    Dim styleType   As Long
-    Dim okColor     As Boolean
-    Dim okTheme     As Boolean
-    Dim isBuiltIn   As Boolean
-    Dim total       As Long
-    Dim autoN       As Long
-    Dim paletteN    As Long
-    Dim themeN      As Long
-    Dim anomalyN    As Long
-    Dim skippedN    As Long
-    Dim biSkippedN  As Long
-
-    Set oDoc = ActiveDocument
-    Debug.Print "AuditNonPaletteStyleColors: classifying Font.Color across all styles" & _
-                IIf(IncludeBuiltIn, " (including built-ins)", " (custom + linked only)") & "..."
-    Debug.Print "Tier 1=Automatic OK; Tier 2=Palette OK; Theme=banned-but-built-in; Anomaly=hand-typed off-palette."
-
-    For Each oStyle In oDoc.Styles
-        styleType = oStyle.Type
-        If styleType = wdStyleTypeTable Or styleType = wdStyleTypeList Then
-            skippedN = skippedN + 1
-        Else
-            On Error Resume Next
-            isBuiltIn = False
-            isBuiltIn = oStyle.BuiltIn
-            On Error GoTo 0
-
-            If isBuiltIn And Not IncludeBuiltIn Then
-                biSkippedN = biSkippedN + 1
-            Else
-                c = 0
-                okColor = False
-                themeIdx = WD_THEME_NONE
-                okTheme = False
-                On Error Resume Next
-                c = oStyle.Font.Color
-                okColor = (Err.Number = 0)
-                Err.Clear
-                ' Theme colour lives on Font.TextColor.ObjectThemeColor in
-                ' Word's modern object model. The direct Font.ObjectThemeColor
-                ' is not a member.
-                themeIdx = oStyle.Font.TextColor.ObjectThemeColor
-                okTheme = (Err.Number = 0)
-                On Error GoTo 0
-
-                If Not okColor Then
-                    skippedN = skippedN + 1
-                Else
-                    total = total + 1
-                    If okTheme And themeIdx <> WD_THEME_NONE Then
-                        themeN = themeN + 1
-                        Debug.Print "  THEME    style=[" & oStyle.NameLocal & "]" & _
-                                    "  type=[" & StyleTypeName(styleType) & "]" & _
-                                    "  builtin=" & isBuiltIn & _
-                                    "  ObjectThemeColor=" & themeIdx & _
-                                    "  Font.Color=" & c & _
-                                    "  InUse=" & oStyle.InUse
-                    ElseIf c = wdColorAutomatic Then
-                        autoN = autoN + 1
-                    Else
-                        paletteName = NameFromColor(c)
-                        If Len(paletteName) > 0 Then
-                            paletteN = paletteN + 1
-                        Else
-                            anomalyN = anomalyN + 1
-                            Debug.Print "  ANOMALY  style=[" & oStyle.NameLocal & "]" & _
-                                        "  type=[" & StyleTypeName(styleType) & "]" & _
-                                        "  builtin=" & isBuiltIn & _
-                                        "  Font.Color=" & c & _
-                                        ColorDisplay(c) & _
-                                        "  InUse=" & oStyle.InUse
-                        End If
-                    End If
-                End If
-            End If
-        End If
-    Next oStyle
-
-    Debug.Print "---"
-    Debug.Print "AuditNonPaletteStyleColors summary: " & total & " styles classified."
-    Debug.Print "  Tier 1 - Automatic (default text):    " & autoN
-    Debug.Print "  Tier 2 - Palette (deliberate colour): " & paletteN
-    Debug.Print "  Theme  (Office theme colour, banned): " & themeN
-    Debug.Print "  Anomaly (hand-typed off-palette):     " & anomalyN & " <- return value"
-    Debug.Print "  Skipped (Table/List/error):           " & skippedN
-    Debug.Print "  BuiltIn skipped:                      " & biSkippedN
-    AuditNonPaletteStyleColors = anomalyN
-End Function
-
-' Private helper for AuditNonPaletteStyleColors. Format Font.Color
-' for readable output. When value is outside the [0, 0xFFFFFF] RGB
-' range it is a sentinel or theme reference, not a real colour -
-' label it as such rather than byte-decomposing the low bits.
-Private Function ColorDisplay(ByVal c As Long) As String
-    If c >= 0 And c <= &HFFFFFF Then
-        ColorDisplay = " " & LongToHex(c)
-    Else
-        ColorDisplay = " (sentinel/theme-encoded)"
-    End If
-End Function
-
-'=========================================================================
-' AuditBookHyperlinkStyling  (Public; wired at slot 46)
-' Verify every BookHyperlink-styled run in the document carries the
-' expected character properties. Walks all primary StoryRanges and
-' Finds runs by character style "BookHyperlink".
-'
-' For each match, verify:
-'   - Font.Name      = "Carlito"
-'   - Font.Size      = 9
-'   - Font.Color     = ColorFromName("DarkBlue")  (= 8388608 = #000080)
-'   - Font.Underline = wdUnderlineSingle
-'
-' Anomalies are reported per-property: each mismatched property shows
-' in the output. Expected 0 after LockBookHyperlinks runs.
-'
-' BookHyperlink replaced the built-in Hyperlink style as the Doc's
-' one-form hyperlink target. The built-in inherits font/size from
-' paragraph context and so cannot be enforced uniformly; the custom
-' style pins all four properties explicitly. See EDSG/01-styles.md
-' "Companion rule: no clickable hyperlinks anywhere" for the rule.
-'
-' Public so the Immediate-window stub in basStyleInspector can
-' delegate in: ?AuditBookHyperlinkStyling resolves via the stub.
-' Canonical body lives here per the class-encapsulation rule
-' (EDSG/12-module-vs-class.md).
-'=========================================================================
-Public Function AuditBookHyperlinkStyling() As Long
-    Const EXPECTED_STYLE As String = "BookHyperlink"
-    Const EXPECTED_FONT  As String = "Carlito"
-    Const EXPECTED_SIZE  As Single = 9
-    Const MAX_SNIP       As Long = 40
-    Dim oDoc       As Word.Document
-    Dim story      As Word.Range
-    Dim probe      As Word.Range
-    Dim runColor   As Long
-    Dim runUL      As Long
-    Dim runFont    As String
-    Dim runSize    As Single
-    Dim expected   As Long
-    Dim pageNum    As Long
-    Dim anomalies  As Long
-    Dim total      As Long
-    Dim snip       As String
-    Dim storyName  As String
-    Dim mismatch   As String
-
-    Set oDoc = ActiveDocument
-    expected = ColorFromName("DarkBlue")
-
-    Debug.Print "AuditBookHyperlinkStyling: scanning all stories for """ & _
-                EXPECTED_STYLE & """-styled runs; expecting font=" & EXPECTED_FONT & _
-                " " & EXPECTED_SIZE & "pt + color=" & expected & " " & LongToHex(expected) & _
-                " + underline single..."
-
-    For Each story In oDoc.StoryRanges
-        Set probe = story.Duplicate
-        With probe.Find
-            .ClearFormatting
-            .Text = ""
-            .Style = oDoc.Styles(EXPECTED_STYLE)
-            .Forward = True
-            .Wrap = wdFindStop
-            .Format = True
-            .MatchWildcards = False
-        End With
-        Do While probe.Find.Execute
-            total = total + 1
-            runColor = probe.Font.Color
-            runUL = probe.Font.Underline
-            runFont = probe.Font.Name
-            runSize = probe.Font.Size
-
-            mismatch = ""
-            If runFont <> EXPECTED_FONT Then mismatch = mismatch & " font=[" & runFont & "]"
-            If runSize <> EXPECTED_SIZE Then mismatch = mismatch & " size=" & runSize
-            If runColor <> expected Then mismatch = mismatch & " color=" & runColor & " " & LongToHex(runColor)
-            If runUL <> wdUnderlineSingle Then mismatch = mismatch & " underline=" & runUL
-
-            If Len(mismatch) > 0 Then
-                anomalies = anomalies + 1
-                pageNum = PageNumberOf(probe)
-                snip = probe.Text
-                If Len(snip) > MAX_SNIP Then snip = Left$(snip, MAX_SNIP) & " ..."
-                snip = Replace(Replace(snip, vbCr, " | "), vbLf, " | ")
-                storyName = "StoryType=" & story.StoryType
-                Debug.Print "  ANOMALY " & storyName & _
-                            "  page=" & pageNum & _
-                            "  mismatch:" & mismatch & _
-                            "  text=[" & snip & "]"
-            End If
-            probe.Collapse wdCollapseEnd
-        Loop
-    Next story
-
-    Debug.Print "AuditBookHyperlinkStyling: " & total & " " & EXPECTED_STYLE & _
-                "-styled run(s) checked, " & anomalies & " anomaly/anomalies."
-    AuditBookHyperlinkStyling = anomalies
-End Function
-
-'=========================================================================
-' CountBuiltInHyperlinkStyleRuns  (Public; wired at slot 89)
-' Counts every run anywhere in the document still styled with Word's
-' built-in "Hyperlink" character style, regardless of whether it still
-' carries an active (clickable) Hyperlink object. Walks all StoryRanges
-' and Finds runs by character style "Hyperlink", same technique as
-' LockBookHyperlinks' step 1 (basTEST_aeBibleTools.bas) and this class's
-' own AuditBookHyperlinkStyling above.
-'
-' Added 2026-09-21 alongside LockBookHyperlinks' fullSweep parameter:
-' that Sub's step 1 (migrate built-in Hyperlink-styled runs to
-' BookHyperlink) became fullSweep-only, opt-in, to keep the
-' Document_BeforeSave auto-save path fast (steps 1/3's full-document
-' Find-by-style scans were the confirmed cause of a >1 minute save delay
-' on this ~34,000-paragraph document). Before this test existed, that
-' change would have created a genuine blind spot: neither
-' CountActiveHyperlinks (slot 17, only checks the Hyperlinks collection,
-' not character style) nor CountUnapprovedVisibleStyles (slot 45, only
-' checks style DEFINITION visibility in the Styles gallery, not actual
-' per-run text usage) would ever flag a run still carrying the built-in
-' "Hyperlink" style with no active link object (e.g. one Word's own
-' right-click "Remove Hyperlink" touched without anyone fixing the
-' character style). This test closes that gap - expected 0 keeps
-' RUN_THE_TESTS as the acceptance gate for style drift Step 1 used to
-' silently fix, now that fixing it is manual-only
-' (LockBookHyperlinks fullSweep:=True). See EDSG/01-styles.md's
-' "Automatic enforcement" section for the full research writeup.
-'=========================================================================
-Public Function CountBuiltInHyperlinkStyleRuns() As Long
-    Const BUILTIN_STYLE As String = "Hyperlink"
-    Dim oDoc  As Word.Document
-    Dim story As Word.Range
-    Dim probe As Word.Range
-    Dim total As Long
-
-    Set oDoc = ActiveDocument
-
-    For Each story In oDoc.StoryRanges
-        Set probe = story.Duplicate
-        With probe.Find
-            .ClearFormatting
-            .Text = ""
-            .Style = oDoc.Styles(BUILTIN_STYLE)
-            .Forward = True
-            .Wrap = wdFindStop
-            .Format = True
-            .MatchWildcards = False
-        End With
-        Do While probe.Find.Execute
-            total = total + 1
-            probe.Collapse wdCollapseEnd
-        Loop
-    Next story
-
-    Debug.Print "CountBuiltInHyperlinkStyleRuns: " & total & " run(s) still styled """ & _
-                BUILTIN_STYLE & """ - run LockBookHyperlinks fullSweep:=True to migrate."
-    CountBuiltInHyperlinkStyleRuns = total
-End Function
-
-'=========================================================================
-' CountUnapprovedVisibleStyles  (Private; wired at slot 45)
-' Walks ActiveDocument.Styles (paragraph + character + linked; skips
-' wdStyleTypeTable and wdStyleTypeList) and counts styles that are
-' visible-and-unapproved.
-'
-' Compliant if either:
-'   - NameLocal is in the approved-styles SSOT
-'     (basTEST_aeBibleConfig.GetApprovedStyles), or
-'   - "properly hidden": Priority = 99 AND QuickStyle = False AND
-'     UnhideWhenUsed = False. Applies regardless of BuiltIn.
-'
-' Returns Long Count of violations (expected 0 after a clean
-' HideUnapprovedBuiltInStyles run). On violations > 0, prints the
-' offending NameLocal list to Immediate; silent when 0.
-'=========================================================================
-Private Function CountUnapprovedVisibleStyles() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim approvedDict As Object
-    Dim i As Long
-    approved = GetApprovedStyles()
-    Set approvedDict = CreateObject("Scripting.Dictionary")
-    approvedDict.CompareMode = 1 ' TextCompare
-    For i = LBound(approved) To UBound(approved)
-        If Not approvedDict.Exists(CStr(approved(i))) Then
-            approvedDict.Add CStr(approved(i)), True
-        End If
-    Next i
-
-    Dim s As Word.Style
-    Dim styleType As Long
-    Dim violations As Long
-    Dim hidden As Boolean
-    Dim violationList As String
-    violations = 0
-
-    For Each s In ActiveDocument.Styles
-        styleType = s.Type
-        If styleType <> wdStyleTypeTable And styleType <> wdStyleTypeList Then
-            If Not approvedDict.Exists(s.NameLocal) Then
-                hidden = (s.Priority = 99) And (s.QuickStyle = False) And (s.UnhideWhenUsed = False)
-                If Not hidden Then
-                    violations = violations + 1
-                    violationList = violationList & "  - " & s.NameLocal & vbCrLf
-                End If
-            End If
-        End If
-    Next s
-
-    If violations > 0 Then
-        Debug.Print "CountUnapprovedVisibleStyles: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountUnapprovedVisibleStyles = violations
-
-PROC_EXIT:
-    Set approvedDict = Nothing
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountUnapprovedVisibleStyles | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountUnapprovedVisibleStyles"
-    CountUnapprovedVisibleStyles = -1
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: IsWordResetOnLoadStyle
-'
-' True for the approved style(s) whose UnhideWhenUsed / Priority Word resets to
-' its own defaults every time a document is loaded, so no document can persist
-' them: "Default Paragraph Font" (Priority 2, UnhideWhenUsed True after any open;
-' proven live 2026-10-15, rvw/Bug_rwb_export_default_paragraph_font_2026-10-15.md).
-' Tests 77 and 78 skip it. Before 2026-10-15 they passed only in the session in
-' which WordEditingConfig had just run. The approved list and its priorities are
-' unchanged (the style keeps its position, 34). Mirrored in the JS port:
-' auditApprovedStylesDetailedLive (aeBibleAddin taskpane/src/audit-scanner-styles.ts).
-'=========================================================================
-Private Function IsWordResetOnLoadStyle(ByVal StyleName As String) As Boolean
-    IsWordResetOnLoadStyle = (StrComp(StyleName, "Default Paragraph Font", vbTextCompare) = 0)
-End Function
-
-'=========================================================================
-' Function: CountApprovedStylesInGallery  (Test 5)
-'
-' Walks the approved-styles SSOT (GetApprovedStyles) and counts any
-' style currently exposed in the Styles ribbon gallery
-' (QuickStyle = True). Editorial policy: approved styles are applied
-' deliberately per the style guide, not picked from the gallery, so
-' the gallery should be empty of approved styles. Built-ins are
-' separately governed by HideUnapprovedBuiltInStyles.
-'
-' Returns Long Count of violations (expected 0). On violations > 0,
-' prints the offending NameLocal list to Immediate; silent when 0.
-' Approved names not present in the document are skipped silently.
-'=========================================================================
-Private Function CountApprovedStylesInGallery() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim i As Long
-    Dim s As Word.Style
-    Dim violations As Long
-    Dim violationList As String
-
-    approved = GetApprovedStyles()
-    violations = 0
-
-    For i = LBound(approved) To UBound(approved)
-        Set s = Nothing
-        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
-        If Not s Is Nothing Then
-            If s.QuickStyle Then
-                violations = violations + 1
-                violationList = violationList & "  - " & s.NameLocal & vbCrLf
-            End If
-        End If
-    Next i
-
-    If violations > 0 Then
-        Debug.Print "CountApprovedStylesInGallery: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountApprovedStylesInGallery = violations
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountApprovedStylesInGallery | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountApprovedStylesInGallery"
-    CountApprovedStylesInGallery = -1
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountApprovedStylesWithListParagraphRisk  (Test 75)
-'
-' Audits the universal QA-checklist rule that protects the document
-' from Word's List Paragraph numbering-engine hang
-' (EDSG/10-list-paragraph-bug.md). For every paragraph style in the
-' approved-styles SSOT (GetApprovedStyles), asserts:
-'
-'   .BaseStyle = "" (no inheritance from List Paragraph or anything else)
-'   no ListTemplate level links to this style (read via the
-'     ActiveDocument.ListTemplates -> ListLevels -> LinkedStyle graph,
-'     since Style.LinkToListTemplate is write-only and not directly
-'     readable)
-'
-' Both must hold to keep the style outside the list-engine recompute
-' graph that triggers the hang in long documents.
-'
-' Character styles are skipped (they legitimately base on
-' "Default Paragraph Font"; the LP-bug rule applies to paragraph
-' styles only). Approved names not present in the document are
-' skipped silently (existence is Test 45's concern).
-'
-' Returns Long Count of property violations (so two failures on the
-' same style Count as 2). Expected = 0. On violations > 0, prints the
-' offending style + property list to Immediate; silent when 0.
-' First violation populates TestHint for FAIL-report visibility.
-'=========================================================================
-Private Function CountApprovedStylesWithListParagraphRisk() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim i As Long
-    Dim s As Word.Style
-    Dim violations As Long
-    Dim violationList As String
-    Dim baseStr As String
-    Dim lt As Word.ListTemplate
-    Dim lvl As Word.ListLevel
-    Dim linkedStyles As Object
-    Dim lsName As String
-
-    ' Pre-build a dictionary of style names referenced by any list level's
-    ' LinkedStyle, across all of ActiveDocument.ListTemplates. This is the
-    ' read-side equivalent of asking "does any list template attach to this
-    ' style?" - the write-side API Style.LinkToListTemplate cannot be read
-    ' back directly.
-    Set linkedStyles = CreateObject("Scripting.Dictionary")
-    linkedStyles.CompareMode = 1 ' TextCompare
-    For Each lt In ActiveDocument.ListTemplates
-        For Each lvl In lt.ListLevels
-            lsName = ""
-            On Error Resume Next
-            lsName = lvl.LinkedStyle
-            On Error GoTo PROC_ERR
-            If Len(lsName) > 0 Then
-                If Not linkedStyles.Exists(lsName) Then
-                    linkedStyles.Add lsName, True
-                End If
-            End If
-        Next lvl
-    Next lt
-
-    approved = GetApprovedStyles()
-    violations = 0
-
-    For i = LBound(approved) To UBound(approved)
-        Set s = Nothing
-        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
-        If Not s Is Nothing Then
-            If s.Type = wdStyleTypeParagraph Then
-                baseStr = StyleBaseName(s)
-                If Len(baseStr) > 0 Then
-                    violations = violations + 1
-                    violationList = violationList & "  - " & s.NameLocal & " : BaseStyle='" & baseStr & "'" & vbCrLf
-                    If TestHint = "" Then _
-                        TestHint = s.NameLocal & " : BaseStyle='" & baseStr & "'"
-                End If
-                If linkedStyles.Exists(s.NameLocal) Then
-                    violations = violations + 1
-                    violationList = violationList & "  - " & s.NameLocal & " : linked from a ListTemplate level" & vbCrLf
-                    If TestHint = "" Then _
-                        TestHint = s.NameLocal & " : linked from a ListTemplate level"
-                End If
-            End If
-        End If
-    Next i
-
-    If violations > 0 Then
-        Debug.Print "CountApprovedStylesWithListParagraphRisk: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountApprovedStylesWithListParagraphRisk = violations
-
-PROC_EXIT:
-    Set linkedStyles = Nothing
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithListParagraphRisk | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountApprovedStylesWithListParagraphRisk"
-    CountApprovedStylesWithListParagraphRisk = -1
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountApprovedStylesWithAutoUpdateOn  (Test 76)
-'
-' Audits the QA-checklist rule `AutomaticallyUpdate = False` on every
-' approved paragraph style. When AutomaticallyUpdate is True, Word
-' silently rewrites the style's definition each time a user modifies
-' a paragraph that uses it - which means editorial mistakes propagate
-' into the style and spread to every other paragraph using that style.
-' That's the opposite of the discipline the approved-styles SSOT is
-' supposed to enforce.
-'
-' Character styles are skipped (AutomaticallyUpdate is a paragraph-
-' style property in Word's object model). Approved names not present
-' in the document are skipped silently (existence is Test 45's
-' concern).
-'
-' Returns Long Count of violations. Expected = 0. On violations > 0,
-' prints the offending style names to Immediate; silent when 0.
-' First violation populates TestHint.
-'=========================================================================
-Private Function CountApprovedStylesWithAutoUpdateOn() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim i As Long
-    Dim s As Word.Style
-    Dim violations As Long
-    Dim violationList As String
-
-    approved = GetApprovedStyles()
-    violations = 0
-
-    For i = LBound(approved) To UBound(approved)
-        Set s = Nothing
-        Set s = FindStyle(ActiveDocument, CStr(approved(i)))
-        If Not s Is Nothing Then
-            If s.Type = wdStyleTypeParagraph Then
-                If s.AutomaticallyUpdate Then
-                    violations = violations + 1
-                    violationList = violationList & "  - " & s.NameLocal & vbCrLf
-                    If TestHint = "" Then _
-                        TestHint = s.NameLocal & " : AutomaticallyUpdate=True"
-                End If
-            End If
-        End If
-    Next i
-
-    If violations > 0 Then
-        Debug.Print "CountApprovedStylesWithAutoUpdateOn: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountApprovedStylesWithAutoUpdateOn = violations
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithAutoUpdateOn | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountApprovedStylesWithAutoUpdateOn"
-    CountApprovedStylesWithAutoUpdateOn = -1
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountApprovedStylesWithUnhideWhenUsedOn  (Test 77)
-'
-' Audits `UnhideWhenUsed = False` on the approved-styles cohort.
-' Test 45 (CountUnapprovedVisibleStyles) covers the same property for
-' the NON-approved cohort via the "properly hidden" predicate; this
-' test closes the symmetric gap on the approved cohort.
-'
-' Failure mode: when UnhideWhenUsed is True, Word re-surfaces the
-' style in the Styles gallery the moment any run touches it - including
-' paste operations. That's the exact silent re-surface that put
-' built-in `Hyperlink` back in the gallery before the 2026-05-15
-' BookHyperlink refactor.
-'
-' Walks GetApprovedStyles(); checks both paragraph AND character styles
-' (UnhideWhenUsed applies to both in Word's object model). Approved
-' names not present in the document are skipped silently.
-'
-' Returns Long Count of violations. Expected = 0. On violations > 0,
-' prints the offending style names to Immediate; silent when 0.
-' First violation populates TestHint.
-'=========================================================================
-Private Function CountApprovedStylesWithUnhideWhenUsedOn() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim i As Long
-    Dim s As Word.Style
-    Dim violations As Long
-    Dim violationList As String
-
-    approved = GetApprovedStyles()
-    violations = 0
-
-    For i = LBound(approved) To UBound(approved)
-        Set s = Nothing
-        ' Word re-applies its defaults to this style on every load, so it cannot be checked (see IsWordResetOnLoadStyle).
-        If Not IsWordResetOnLoadStyle(CStr(approved(i))) Then
-            Set s = FindStyle(ActiveDocument, CStr(approved(i)))
-        End If
-        If Not s Is Nothing Then
-            If s.UnhideWhenUsed Then
-                violations = violations + 1
-                violationList = violationList & "  - " & s.NameLocal & vbCrLf
-                If TestHint = "" Then _
-                    TestHint = s.NameLocal & " : UnhideWhenUsed=True - run WordEditingConfig, save, re-run"
-            End If
-        End If
-    Next i
-
-    If violations > 0 Then
-        Debug.Print "CountApprovedStylesWithUnhideWhenUsedOn: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountApprovedStylesWithUnhideWhenUsedOn = violations
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithUnhideWhenUsedOn | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountApprovedStylesWithUnhideWhenUsedOn"
-    CountApprovedStylesWithUnhideWhenUsedOn = -1
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountApprovedStylesWithWrongPriority  (Test 78)
-'
-' Audits Priority drift on the approved cohort. PromoteApprovedStyles
-' assigns each approved style a Priority equal to its 1-based position
-' in GetApprovedStyles(), and the hide-sweep separately drives all
-' non-approved styles to Priority = 99. Nothing currently verifies
-' that the approved assignments survive between PromoteApprovedStyles
-' runs - a user dragging styles in the gallery, a
-' CopyStylesFromTemplate import, or paste-from-elsewhere can reorder
-' silently.
-'
-' Walks GetApprovedStyles(); for each existing style, asserts
-' s.Priority equals its expected position (i + 1 with 0-based
-' approved array, or LBound-based offset). Approved names not present
-' in the document are skipped silently.
-'
-' Returns Long Count of violations. Expected = 0. On violations > 0,
-' prints the offending style + actual/expected priority to Immediate.
-' First violation populates TestHint.
-'=========================================================================
-Private Function CountApprovedStylesWithWrongPriority() As Long
-    On Error GoTo PROC_ERR
-    Dim approved As Variant
-    Dim i As Long
-    Dim expectedPriority As Long
-    Dim s As Word.Style
-    Dim violations As Long
-    Dim violationList As String
-
-    approved = GetApprovedStyles()
-    violations = 0
-
-    For i = LBound(approved) To UBound(approved)
-        expectedPriority = i - LBound(approved) + 1
-        Set s = Nothing
-        ' Word re-applies its defaults to this style on every load, so it cannot be checked (see IsWordResetOnLoadStyle).
-        If Not IsWordResetOnLoadStyle(CStr(approved(i))) Then
-            Set s = FindStyle(ActiveDocument, CStr(approved(i)))
-        End If
-        If Not s Is Nothing Then
-            If s.Priority <> expectedPriority Then
-                violations = violations + 1
-                violationList = violationList & "  - " & s.NameLocal & _
-                    " : expected Priority=" & expectedPriority & _
-                    " got " & s.Priority & vbCrLf
-                If TestHint = "" Then _
-                    TestHint = s.NameLocal & " : Priority " & s.Priority & " (expected " & expectedPriority & ") - run WordEditingConfig, save, re-run"
-            End If
-        End If
-    Next i
-
-    If violations > 0 Then
-        Debug.Print "CountApprovedStylesWithWrongPriority: " & violations & " violation(s) -"
-        Debug.Print violationList;
-    End If
-
-    CountApprovedStylesWithWrongPriority = violations
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountApprovedStylesWithWrongPriority | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountApprovedStylesWithWrongPriority"
-    CountApprovedStylesWithWrongPriority = -1
-    Resume PROC_EXIT
+    m_testState.NoteFunctionError "CountMarkerStyleOutsideVerseText"
 End Function
 
 Private Function CountParagraphMarksWithDarkRedFormatting()
@@ -2612,7 +1644,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in CountParagraphMarksWithDarkRedFormatting | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountParagraphMarksWithDarkRedFormatting"
+    m_testState.NoteFunctionError "CountParagraphMarksWithDarkRedFormatting"
     Resume PROC_EXIT
 End Function
 
@@ -2676,7 +1708,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed"
+    m_testState.NoteFunctionError "Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed"
     Resume PROC_EXIT
 End Function
 
@@ -2721,7 +1753,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphMarks_ArialBlackDarkRed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountParagraphMarks_ArialBlackDarkRed"
+    m_testState.NoteFunctionError "CountParagraphMarks_ArialBlackDarkRed"
     Resume PROC_EXIT
 End Function
 
@@ -2766,7 +1798,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountParagraphMarks_ArialBlack | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountParagraphMarks_ArialBlack"
+    m_testState.NoteFunctionError "CountParagraphMarks_ArialBlack"
     Resume PROC_EXIT
 End Function
 
@@ -2806,263 +1838,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountDocTabOnlyParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDocTabOnlyParagraphs"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountPlainTextStyleParagraphs  (Test 92)
-'
-' Rule: no paragraph anywhere carries the unapproved built-in "Plain Text"
-' style. Found 2026-10-06 during the RadiantWordBible scripture-only
-' export investigation - 8 occurrences, three kinds (none of which should
-' ever carry "Plain Text"): deliberate tab+CR vertical-space markers,
-' genuinely-bare Chr(13) paragraphs, and bare Chr(12) section-break-carrier
-' paragraphs. Confirmed-correct style is "BodyText", via direct precedent
-' at the unaffected Exodus title-to-body section boundary (same
-' three-paragraph pattern, all BodyText there).
-'
-' Mechanically a single forward Paragraphs walk comparing
-' Style.NameLocal - the fast idiom basVerseStructureAudit.GetMarkerTotals
-' documents as "proven fast, seconds" versus the Range.Find-by-style
-' anti-pattern ("correct but slow, 300-2700s" on this document's size).
-'
-' On any hit, writes one row to rpt\PlainTextStyleParagraphs.txt (page,
-' paragraph_idx, content char codes, prev/next paragraph style AND a
-' trimmed text snippet of each neighbor) so the operator can Ctrl+F the
-' snippet text and land right next to an otherwise-invisible target -
-' page number alone proved unreliable 2026-10-06 (style fixes upstream
-' shift pagination for everything after them, and these paragraphs have
-' no visible glyph to spot even on the right page). Also selects the
-' FIRST remaining occurrence directly in Word (Range.Select) on every
-' run, matching this class's established "jump to first hit" pattern
-' (see CountParagraphMarks_ArialBlack/_ArialBlackDarkRed) - the most
-' reliable navigation aid, since it needs no searching at all. Manual
-' fix only, per this project's standing docm-content convention; this
-' function never mutates the document.
-'=========================================================================
-Private Function CountPlainTextStyleParagraphs() As Long
-    On Error GoTo PROC_ERR
-
-    Const TARGET_STYLE As String = "Plain Text"
-    Const SNIPPET_LEN As Long = 40
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim idx As Long
-    Dim folderPath As String
-    Dim finalPath As String
-    Dim oFSO As Object
-    Dim oStream As Object
-    Dim codesStr As String
-    Dim ch As Long
-    Dim txt As String
-    Dim prevStyle As String
-    Dim nextStyle As String
-    Dim prevSnippet As String
-    Dim nextSnippet As String
-    Dim foundFirst As Boolean
-
-    folderPath = ActiveDocument.Path & "\rpt"
-    If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
-    finalPath = folderPath & "\PlainTextStyleParagraphs.txt"
-    ' FSO.CreateTextFile, not "Open For Output" - avoids Err 55 ("File
-    ' already open") when a previous run leaked a handle or another
-    ' reader (WSL/editor/sync agent) holds an advisory share.
-    Set oFSO = CreateObject("Scripting.FileSystemObject")
-    Set oStream = oFSO.CreateTextFile(finalPath, True, False)
-    oStream.WriteLine "page" & vbTab & "paragraph_idx" & vbTab & "char_codes" & _
-                      vbTab & "prev_style" & vbTab & "prev_snippet" & _
-                      vbTab & "next_style" & vbTab & "next_snippet"
-
-    Count = 0
-    idx = 0
-    foundFirst = False
-    For Each para In ActiveDocument.Paragraphs
-        idx = idx + 1
-        If para.Style.NameLocal = TARGET_STYLE Then
-            Count = Count + 1
-
-            txt = para.Range.Text
-            codesStr = ""
-            For ch = 1 To Len(txt)
-                If codesStr <> "" Then codesStr = codesStr & ","
-                codesStr = codesStr & AscW(Mid$(txt, ch, 1))
-            Next ch
-
-            prevStyle = ""
-            prevSnippet = ""
-            If idx > 1 Then
-                prevStyle = ActiveDocument.Paragraphs(idx - 1).Style.NameLocal
-                prevSnippet = Left$(ActiveDocument.Paragraphs(idx - 1).Range.Text, SNIPPET_LEN)
-                prevSnippet = Replace(Replace(Replace(prevSnippet, vbCr, " "), vbLf, " "), vbTab, " ")
-                prevSnippet = RTrim$(prevSnippet)
-            End If
-            nextStyle = ""
-            nextSnippet = ""
-            If idx < ActiveDocument.Paragraphs.Count Then
-                nextStyle = ActiveDocument.Paragraphs(idx + 1).Style.NameLocal
-                nextSnippet = Left$(ActiveDocument.Paragraphs(idx + 1).Range.Text, SNIPPET_LEN)
-                nextSnippet = Replace(Replace(Replace(nextSnippet, vbCr, " "), vbLf, " "), vbTab, " ")
-                nextSnippet = RTrim$(nextSnippet)
-            End If
-
-            oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
-                              vbTab & idx & vbTab & codesStr & _
-                              vbTab & prevStyle & vbTab & AnsiSafe(prevSnippet) & _
-                              vbTab & nextStyle & vbTab & AnsiSafe(nextSnippet)
-
-            If Not foundFirst Then
-                para.Range.Select
-                foundFirst = True
-            End If
-        End If
-    Next para
-    oStream.Close
-
-    TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
-                 """ - first occurrence now selected in Word; see also " & _
-                 "rpt\PlainTextStyleParagraphs.txt"
-    CountPlainTextStyleParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountPlainTextStyleParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountPlainTextStyleParagraphs"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' Function: CountNormalStyleParagraphs  (Test 93)
-'
-' Rule: no paragraph anywhere carries the unapproved built-in "Normal"
-' style, EXCEPT 2 confirmed-structural exceptions - expected value is 2,
-' not 0. Found 2026-10-07 during the RadiantWordBible scripture-only
-' export's Pass 3 - originally 3 occurrences, surfaced one at a time
-' since Pass 3 halts immediately on the first unclassified style it
-' meets. 1 was a genuine residual (fixed via
-' basFixDocxRoutines.ReplaceNormalWithBodyText, migrating it to
-' "BodyText"). The other 2 are the paragraphs Word requires between/after
-' the document's two adjacent Bible Index tables (Old Testament, New
-' Testament) - confirmed, exhaustively, that their style cannot be
-' changed away from "Normal" by direct VBA, an isolated Immediate-window
-' repro, or the Word UI's Styles pane. Not a coding bug: ruled out
-' document protection (ActiveDocument.ProtectionType = -1) and leftover
-' floating-shape anchors (none found near either position). See
-' EDSG/01-styles.md "Known exception, confirmed 2026-10-07" for the full
-' diagnostic trail. This is a regression test, not a new fix mechanism:
-' it exists so a THIRD (or more) occurrence stops being a silent
-' export-blocking surprise and starts being something RUN_THE_TESTS
-' catches on its own, in both the original docm and any derived/forked
-' edition that inherits this same test dispatcher. Re-diagnose rather
-' than assume regression if this Count ever changes - it's tied to the
-' current 2-adjacent-tables layout, which a future table-structure change
-' (e.g. a RadiantWordBible-style Index regeneration) could legitimately
-' alter.
-'
-' Mechanically identical to CountPlainTextStyleParagraphs (Test 92) - a
-' single forward Paragraphs walk comparing Style.NameLocal (the fast
-' idiom basVerseStructureAudit.GetMarkerTotals documents as "proven
-' fast, seconds" versus the Range.Find-by-style anti-pattern). On any
-' hit, writes one row to rpt\NormalStyleParagraphs.txt (page,
-' paragraph_idx, content char codes, prev/next paragraph style and a
-' trimmed text snippet of each neighbor) and selects the FIRST remaining
-' occurrence directly in Word (Range.Select) on every run, matching this
-' class's established "jump to first hit" pattern. Manual fix only
-' (ReplaceNormalWithBodyText, run by the operator against the original
-' docm); this function never mutates the document.
-'=========================================================================
-Private Function CountNormalStyleParagraphs() As Long
-    On Error GoTo PROC_ERR
-
-    Const TARGET_STYLE As String = "Normal"
-    Const SNIPPET_LEN As Long = 40
-    Dim para As Word.Paragraph
-    Dim Count As Long
-    Dim idx As Long
-    Dim folderPath As String
-    Dim finalPath As String
-    Dim oFSO As Object
-    Dim oStream As Object
-    Dim codesStr As String
-    Dim ch As Long
-    Dim txt As String
-    Dim prevStyle As String
-    Dim nextStyle As String
-    Dim prevSnippet As String
-    Dim nextSnippet As String
-    Dim foundFirst As Boolean
-
-    folderPath = ActiveDocument.Path & "\rpt"
-    If Dir(folderPath, vbDirectory) = "" Then MkDir folderPath
-    finalPath = folderPath & "\NormalStyleParagraphs.txt"
-    ' FSO.CreateTextFile, not "Open For Output" - avoids Err 55 ("File
-    ' already open") when a previous run leaked a handle or another
-    ' reader (WSL/editor/sync agent) holds an advisory share.
-    Set oFSO = CreateObject("Scripting.FileSystemObject")
-    Set oStream = oFSO.CreateTextFile(finalPath, True, False)
-    oStream.WriteLine "page" & vbTab & "paragraph_idx" & vbTab & "char_codes" & _
-                      vbTab & "prev_style" & vbTab & "prev_snippet" & _
-                      vbTab & "next_style" & vbTab & "next_snippet"
-
-    Count = 0
-    idx = 0
-    foundFirst = False
-    For Each para In ActiveDocument.Paragraphs
-        idx = idx + 1
-        If para.Style.NameLocal = TARGET_STYLE Then
-            Count = Count + 1
-
-            txt = para.Range.Text
-            codesStr = ""
-            For ch = 1 To Len(txt)
-                If codesStr <> "" Then codesStr = codesStr & ","
-                codesStr = codesStr & AscW(Mid$(txt, ch, 1))
-            Next ch
-
-            prevStyle = ""
-            prevSnippet = ""
-            If idx > 1 Then
-                prevStyle = ActiveDocument.Paragraphs(idx - 1).Style.NameLocal
-                prevSnippet = Left$(ActiveDocument.Paragraphs(idx - 1).Range.Text, SNIPPET_LEN)
-                prevSnippet = Replace(Replace(Replace(prevSnippet, vbCr, " "), vbLf, " "), vbTab, " ")
-                prevSnippet = RTrim$(prevSnippet)
-            End If
-            nextStyle = ""
-            nextSnippet = ""
-            If idx < ActiveDocument.Paragraphs.Count Then
-                nextStyle = ActiveDocument.Paragraphs(idx + 1).Style.NameLocal
-                nextSnippet = Left$(ActiveDocument.Paragraphs(idx + 1).Range.Text, SNIPPET_LEN)
-                nextSnippet = Replace(Replace(Replace(nextSnippet, vbCr, " "), vbLf, " "), vbTab, " ")
-                nextSnippet = RTrim$(nextSnippet)
-            End If
-
-            oStream.WriteLine para.Range.Information(wdActiveEndPageNumber) & _
-                              vbTab & idx & vbTab & codesStr & _
-                              vbTab & prevStyle & vbTab & AnsiSafe(prevSnippet) & _
-                              vbTab & nextStyle & vbTab & AnsiSafe(nextSnippet)
-
-            If Not foundFirst Then
-                para.Range.Select
-                foundFirst = True
-            End If
-        End If
-    Next para
-    oStream.Close
-
-    TestHint = Count & " paragraph(s) styled """ & TARGET_STYLE & _
-                 """ - first occurrence now selected in Word. Run " & _
-                 "ReplaceNormalWithBodyText (basFixDocxRoutines.bas) to fix, then re-run " & _
-                 "RUN_THE_TESTS(93); see also rpt\NormalStyleParagraphs.txt"
-    CountNormalStyleParagraphs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountNormalStyleParagraphs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNormalStyleParagraphs"
+    m_testState.NoteFunctionError "CountDocTabOnlyParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -3094,7 +1870,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeading1 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountHeading1"
+    m_testState.NoteFunctionError "CountHeading1"
     Resume PROC_EXIT
 End Function
 
@@ -3127,7 +1903,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountHeading2 | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountHeading2"
+    m_testState.NoteFunctionError "CountHeading2"
     Resume PROC_EXIT
 End Function
 
@@ -3165,7 +1941,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountActiveHyperlinks | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountActiveHyperlinks"
+    m_testState.NoteFunctionError "CountActiveHyperlinks"
     Resume PROC_EXIT
 End Function
 
@@ -3179,7 +1955,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountTotalParagraphs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountTotalParagraphs"
+    m_testState.NoteFunctionError "CountTotalParagraphs"
     Resume PROC_EXIT
 End Function
 
@@ -3203,8 +1979,8 @@ Private Function CountSectionsWithDifferentFirstPage() As Long
         ' Check if the section does not have "Different First Page" selected
         If sec.PageSetup.DifferentFirstPageHeaderFooter Then
             Count = Count + 1
-            If TestHint = "" Then _
-                TestHint = "Section " & secIndex & " (page " & _
+            If m_testState.TestHint = "" Then _
+                m_testState.TestHint = "Section " & secIndex & " (page " & _
                     sec.Range.Information(wdActiveEndAdjustedPageNumber) & _
                     "): DifferentFirstPageHeaderFooter=True"
         End If
@@ -3220,7 +1996,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSectionsWithDifferentFirstPage | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSectionsWithDifferentFirstPage"
+    m_testState.NoteFunctionError "CountSectionsWithDifferentFirstPage"
     Resume PROC_EXIT
 End Function
 
@@ -3270,7 +2046,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountWhiteParagraphMarks | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountWhiteParagraphMarks"
+    m_testState.NoteFunctionError "CountWhiteParagraphMarks"
     Resume PROC_EXIT
 End Function
 
@@ -3324,101 +2100,7 @@ PROC_EXIT:
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountEmptyParasWithNoThemeColor | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEmptyParasWithNoThemeColor"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountStyleWithNumberAndSpace() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim Count As Long
-    Dim StyleName As String
-
-    StyleName = "Verse marker"
-
-    Set rng = ActiveDocument.Content
-    rng.Find.ClearFormatting
-    rng.Find.Style = StyleName
-
-    With rng.Find
-        .Text = "[0-9] "
-        .Replacement.Text = ""
-        .Forward = True
-        .Wrap = wdFindStop
-        .Format = True
-        .MatchWildcards = True
-    End With
-
-    Count = 0
-    Do While rng.Find.Execute
-        Count = Count + 1
-        rng.Collapse wdCollapseEnd
-        
-        If Count Mod 50 = 0 Then
-            DoEvents  ' Keep UI responsive every 50 updates
-        End If
-    Loop
-
-    CountStyleWithNumberAndSpace = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountStyleWithNumberAndSpace | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountStyleWithNumberAndSpace"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountStyleWithSpaceAndNumber() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim Count As Long
-    Dim StyleName As String
-    Dim firstFound As Boolean
-
-    StyleName = "Chapter Verse marker"
-
-    Set rng = ActiveDocument.Content
-    rng.Find.ClearFormatting
-    rng.Find.Style = StyleName
-    firstFound = False
-
-    With rng.Find
-        .Text = " [0-9]"
-        .Replacement.Text = ""
-        .Forward = True
-        .Wrap = wdFindStop
-        .Format = True
-        .MatchWildcards = True
-    End With
-
-    Count = 0
-    Do While rng.Find.Execute
-        Count = Count + 1
-            If Not firstFound Then
-                rng.Select
-                firstFound = True
-                'Stop
-                Exit Do ' Exit the loop after finding the first match
-            End If
-        rng.Collapse wdCollapseEnd
-    
-        If Count Mod 50 = 0 Then
-            DoEvents  ' Keep UI responsive every 50 updates
-        End If
-    Loop
-
-    CountStyleWithSpaceAndNumber = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountStyleWithSpaceAndNumber | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountStyleWithSpaceAndNumber"
+    m_testState.NoteFunctionError "CountEmptyParasWithNoThemeColor"
     Resume PROC_EXIT
 End Function
 
@@ -3442,11 +2124,11 @@ Private Function CountSequentialVerseNumberViolations() As Long
     Dim violationCount As Long
     Dim hint As String
     basVerseStructureAudit.FindSequentialVerseNumberViolations violationCount, hint, True
-    If TestHint = "" Then
+    If m_testState.TestHint = "" Then
         If violationCount > 0 Then
-            TestHint = hint & " - see rpt\SequentialVerseNumberViolations.txt for the full list"
+            m_testState.TestHint = hint & " - see rpt\SequentialVerseNumberViolations.txt for the full list"
         Else
-            TestHint = "0 sequential-verse-number violations found"
+            m_testState.TestHint = "0 sequential-verse-number violations found"
         End If
     End If
     CountSequentialVerseNumberViolations = violationCount
@@ -3454,7 +2136,7 @@ Private Function CountSequentialVerseNumberViolations() As Long
 PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.CountSequentialVerseNumberViolations | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSequentialVerseNumberViolations"
+    m_testState.NoteFunctionError "CountSequentialVerseNumberViolations"
 End Function
 
 '===============================================================================
@@ -3565,8 +2247,8 @@ Private Function CountNumericOrdinals() As Long
 
                     total = total + 1
 
-                    If TestHint = "" Then _
-                        TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
+                    If m_testState.TestHint = "" Then _
+                        m_testState.TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
                                      " : " & Doc.Range(rng.Start - 1, rng.End).Text
 
                     If showReview Then
@@ -3602,7 +2284,7 @@ PROC_ERR:
     Application.StatusBar = False
     Debug.Print "ERROR in aeBibleClass.CountNumericOrdinals | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNumericOrdinals"
+    m_testState.NoteFunctionError "CountNumericOrdinals"
     Resume PROC_EXIT
 End Function
 

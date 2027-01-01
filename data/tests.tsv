@@ -80,56 +80,56 @@
 #   Next i
 #   Debug.Print outputString
 #   If TestReportFlag And OneTest = 0 Then BufAppend outputString
-1	0	-	basTestsText.CountDoubleSpaces	CountDoubleSpaces
-2	0	-	basTestsText.CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
-3	0	-	basTestsText.CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
-4	0	-	basTestsText.CountDoubleTabs	CountDoubleTabs
-5	0	-	CountApprovedStylesInGallery	CountApprovedStylesInGallery
-6	0	-	basTestsParagraphs.CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
-7	0	-	CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
-8	0	-	CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace
-9	7	-	basTestsText.CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
-10	1	-	basTestsText.CountNonBreakingSpaces	CountNonBreakingSpaces
-11	0	-	basTestsText.CountFindNumberDashNumber	CountFindNumberDashNumber
-12	0	-	basTestsNotes.CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
+1	0	-	m_textTests.CountDoubleSpaces	CountDoubleSpaces
+2	0	-	m_textTests.CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
+3	0	-	m_textTests.CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
+4	0	-	m_textTests.CountDoubleTabs	CountDoubleTabs
+5	0	-	m_stylesTests.CountApprovedStylesInGallery	CountApprovedStylesInGallery
+6	0	-	m_paragraphsTests.CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
+7	0	-	m_stylesTests.CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
+8	0	-	m_stylesTests.CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace
+9	7	-	m_textTests.CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
+10	1	-	m_textTests.CountNonBreakingSpaces	CountNonBreakingSpaces
+11	0	-	m_textTests.CountFindNumberDashNumber	CountFindNumberDashNumber
+12	0	-	m_notesTests.CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
 13	0	-	CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
 14	0	-	CountWhiteParagraphMarks	CountWhiteParagraphMarks
 15	1	-	CountSectionsWithDifferentFirstPage	CountSectionsWithDifferentFirstPage
 16	34079	-	CountTotalParagraphs	CountTotalParagraphs
 17	0	-	CountActiveHyperlinks	CountActiveHyperlinks
 18	66	-	CountHeading1	CountHeading1
-19	0	-	basTestsParagraphs.CountEmptyParasAfterH2	CountEmptyParasAfterH2
-20	0	-	basTestsNotes.CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
-21	3	-	basTestsNotes.CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
-22	0	-	basTestsParagraphs.CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
-23	0	-	basTestsParagraphs.CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
-24	1000	-	basTestsNotes.CountFootnoteReferences	CountFootnoteReferences
-25	1	-	basTestsNotes.CountFootnoteReferenceColors	CountFootnoteReferenceColors
-26	0	-	basTestsHeaders.CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
-27	149	-	basTestsHeaders.CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
-28	82	-	basTestsHeaders.CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
-29	67	-	basTestsHeaders.CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
-30	0	-	basTestsHeaders.CountHeaderStyleUsage	CountHeaderStyleUsage
-31	1	-	basTestsHeaders.CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
-32	191	-	basTestsText.CountLinefeed	CountLinefeed
-33	191	-	basTestsText.CountLinefeed(" ")	CountLinefeed(" ")
-34	0	-	basTestsText.CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
-35	0	-	basTestsText.CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
-36	0	-	basTestsHeaders.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
+19	0	-	m_paragraphsTests.CountEmptyParasAfterH2	CountEmptyParasAfterH2
+20	0	-	m_notesTests.CountFootnotesFollowedByDigit	CountFootnotesFollowedByDigit
+21	3	-	m_notesTests.CountNotSpacesAfterFootnoteReferences	CountNotSpacesAfterFootnoteReferences
+22	0	-	m_paragraphsTests.CountWhitespacePaddedEmptyParagraphs	CountWhitespacePaddedEmptyParagraphs
+23	0	-	m_paragraphsTests.CountDeleteEmptyParagraphsBeforeHeading2	CountDeleteEmptyParagraphsBeforeHeading2
+24	1000	-	m_notesTests.CountFootnoteReferences	CountFootnoteReferences
+25	1	-	m_notesTests.CountFootnoteReferenceColors	CountFootnoteReferenceColors
+26	0	-	m_headersTests.CheckAllHeaders("Empty")	CheckAllHeaders(Empty)
+27	149	-	m_headersTests.CheckAllHeaders("NotEmpty")	CheckAllHeaders(NotEmpty)
+28	82	-	m_headersTests.CountTabFollowedByParagraphMarkInHeaders	CountTabFollowedByParagraphMarkInHeaders
+29	67	-	m_headersTests.CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
+30	0	-	m_headersTests.CountHeaderStyleUsage	CountHeaderStyleUsage
+31	1	-	m_headersTests.CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
+32	191	-	m_textTests.CountLinefeed	CountLinefeed
+33	191	-	m_textTests.CountLinefeed(" ")	CountLinefeed(" ")
+34	0	-	m_textTests.CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
+35	0	-	m_textTests.CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
+36	0	-	m_headersTests.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
 37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
-38	145	-	basTestsParagraphs.CountEmptyParagraphs	CountEmptyParagraphs
+38	145	-	m_paragraphsTests.CountEmptyParagraphs	CountEmptyParagraphs
 39	0	-	CountParagraphMarks_ArialBlack	CountParagraphMarks_ArialBlack
 40	0	-	CountParagraphMarks_ArialBlackDarkRed	CountParagraphMarks_ArialBlackDarkRed
 41	0	-	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed	Count_ArialBlack8pt_Normal_DarkRed_NotEmphasisRed
-42	0	-	basTestsNotes.CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
+42	0	-	m_notesTests.CountBoldFootnotesWordLevel	CountBoldFootnotesWordLevel
 43	0	-	CountParagraphMarksWithDarkRedFormatting	CountParagraphMarksWithDarkRedFormatting
-44	0	-	AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
-45	0	-	CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
-46	0	-	AuditBookHyperlinkStyling	AuditBookHyperlinkStyling
-47	6	-	basTestsHeaders.CountTabOnlyParagraphs("Footer")	CountTabOnlyParagraphs("Footer")
-48	0	-	AuditLiberationSansNarrowStyleDetails	AuditLiberationSansNarrowStyleDetails
-49	47	-	CountAuditStyles_ToFile	CountAuditStyles_ToFile
-50	149	-	basTestsHeaders.SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
+44	0	-	m_stylesTests.AuditNonPaletteStyleColors	AuditNonPaletteStyleColors
+45	0	-	m_stylesTests.CountUnapprovedVisibleStyles	CountUnapprovedVisibleStyles
+46	0	-	m_stylesTests.AuditBookHyperlinkStyling	AuditBookHyperlinkStyling
+47	6	-	m_headersTests.CountTabOnlyParagraphs("Footer")	CountTabOnlyParagraphs("Footer")
+48	0	-	m_stylesTests.AuditLiberationSansNarrowStyleDetails	AuditLiberationSansNarrowStyleDetails
+49	47	-	m_stylesTests.CountAuditStyles_ToFile	CountAuditStyles_ToFile
+50	149	-	m_headersTests.SummarizeHeaderFooterAuditToFile	SummarizeHeaderFooterAuditToFile
 51	1189	-	CountHeading2	CountHeading2
 52	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
 53	0	-	CountContraction(ContractionArrayU(TestNum - CARTS + 1))	U+2019 CountContraction("{contraction}")
@@ -151,28 +151,28 @@
 69	0	-	CountUnicodeSequence(&H202F, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
 70	75	-	CountUnicodeSequence(&H201C, &H2018, &H201C)	{unicodeLabel} CountContraction(["{unicodeString}"])
 71	63	-	CountUnicodeSequence(&H201D, &H2019, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
-72	0	OneVersePerPara	CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)	CountStyleParagraphsNotAligned(VerseText, Justify)
-73	0	-	basTestsText.CountInvisibleCharacters()	CountInvisibleCharacters
-74	0	-	basTestsParagraphs.CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
-75	0	-	CountApprovedStylesWithListParagraphRisk	CountApprovedStylesWithListParagraphRisk
-76	0	-	CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
-77	0	-	CountApprovedStylesWithUnhideWhenUsedOn	CountApprovedStylesWithUnhideWhenUsedOn
-78	0	-	CountApprovedStylesWithWrongPriority	CountApprovedStylesWithWrongPriority
+72	0	OneVersePerPara	m_stylesTests.CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)	CountStyleParagraphsNotAligned(VerseText, Justify)
+73	0	-	m_textTests.CountInvisibleCharacters()	CountInvisibleCharacters
+74	0	-	m_paragraphsTests.CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
+75	0	-	m_stylesTests.CountApprovedStylesWithListParagraphRisk	CountApprovedStylesWithListParagraphRisk
+76	0	-	m_stylesTests.CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
+77	0	-	m_stylesTests.CountApprovedStylesWithUnhideWhenUsedOn	CountApprovedStylesWithUnhideWhenUsedOn
+78	0	-	m_stylesTests.CountApprovedStylesWithWrongPriority	CountApprovedStylesWithWrongPriority
 79	0	-	CountNumericOrdinals	CountNumericOrdinals
-80	0	-	basTestsParagraphs.CountBareEmptyParagraphs	CountBareEmptyParagraphs
-81	0	-	CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
+80	0	-	m_paragraphsTests.CountBareEmptyParagraphs	CountBareEmptyParagraphs
+81	0	-	m_stylesTests.CountAuditCharacterStyles_ToFile	CountAuditCharacterStyles_ToFile
 82	31102	-	CountVerseMarker	CountVerseMarker
 83	31102	-	CountChapterVerseMarker	CountChapterVerseMarker
-84	0	-	basTestsHeaders.CountHeaderFooterStyleViolations	CountHeaderFooterStyleViolations
-85	0	-	CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(PsalmSuperscription, Left)
-86	0	-	CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(Psalms BOOK, Left)
+84	0	-	m_headersTests.CountHeaderFooterStyleViolations	CountHeaderFooterStyleViolations
+85	0	-	m_stylesTests.CountStyleParagraphsNotAligned("PsalmSuperscription", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(PsalmSuperscription, Left)
+86	0	-	m_stylesTests.CountStyleParagraphsNotAligned("Psalms BOOK", wdAlignParagraphLeft)	CountStyleParagraphsNotAligned(Psalms BOOK, Left)
 87	0	-	CountMarkerStyleOutsideVerseText	CountMarkerStyleOutsideVerseText
 88	6	-	AuditColorConstants	AuditColorConstants
-89	0	-	CountBuiltInHyperlinkStyleRuns	CountBuiltInHyperlinkStyleRuns
-90	0	-	basTestsText.CountSpaceBeforePunctuation	CountSpaceBeforePunctuation
+89	0	-	m_stylesTests.CountBuiltInHyperlinkStyleRuns	CountBuiltInHyperlinkStyleRuns
+90	0	-	m_textTests.CountSpaceBeforePunctuation	CountSpaceBeforePunctuation
 91	0	-	CountSequentialVerseNumberViolations	CountSequentialVerseNumberViolations
-92	0	-	CountPlainTextStyleParagraphs	CountPlainTextStyleParagraphs
-93	38	-	CountNormalStyleParagraphs	CountNormalStyleParagraphs
+92	0	-	m_stylesTests.CountPlainTextStyleParagraphs	CountPlainTextStyleParagraphs
+93	38	-	m_stylesTests.CountNormalStyleParagraphs	CountNormalStyleParagraphs
 94	0	-	AuditVerseMarkerStructureIssueCount	AuditVerseMarkerStructureIssueCount
 95	0	-	CountFontRunsOutsideAllowlist	CountFontRunsOutsideAllowlist
 96	0	-	CountVerseRunsNotEnglish	CountVerseRunsNotEnglish
@@ -180,10 +180,10 @@
 98	0	-	CountStrayDirectFormattingRuns	CountStrayDirectFormattingRuns
 99	0	-	CountFrontMatterSeparationViolations	CountFrontMatterSeparationViolations
 100	0	-	basFormalVoice.CountContractions	CountContractions
-101	0	-	basTestsText.CountNoteDoubleSpaces	CountNoteDoubleSpaces
-102	7554	-	basTestsText.CountSoftHyphens	CountSoftHyphens
-103	0	-	basTestsText.CountSpacedEmDashes	CountSpacedEmDashes
-104	0	-	basTestsText.CountEncodingDamage	CountEncodingDamage
+101	0	-	m_textTests.CountNoteDoubleSpaces	CountNoteDoubleSpaces
+102	7554	-	m_textTests.CountSoftHyphens	CountSoftHyphens
+103	0	-	m_textTests.CountSpacedEmDashes	CountSpacedEmDashes
+104	0	-	m_textTests.CountEncodingDamage	CountEncodingDamage
 105	0	-	CountBackMatterMismatches	CountBackMatterMismatches
 106	0	-	CountBibleIndexPageMismatches	CountBibleIndexPageMismatches
 107	0	-	CountContentsPageMismatches	CountContentsPageMismatches

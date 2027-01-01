@@ -1,14 +1,22 @@
-Attribute VB_Name = "basTestState"
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "aeTestStateClass"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
 Option Compare Text
-Option Private Module
 
 ' Classification: QA / test support (RUN_THE_TESTS). Not used by runtime ribbon navigation.
 '
-' basTestState - the state a test function shares with the runner of aeBibleClass (R1217-19 MP-3b, 2026-12-31): the First-hit
-' hint of the current test and the error of its function. It is a standard module, so the family modules (basTestsNotes, ...)
-' and the class read and write the same values. aeBibleClass.GetPassFail clears it before each test (ClearTestState) and reads
-' it after (TestHint, FunctionErrorRaised, LastFunctionError).
+' aeTestStateClass - the state a test function shares with the runner of aeBibleClass (R1217-19 MP-3b, 2026-12-31; a class
+' since MPD-10, owner 2026-12-31: test code stays in classes, EDSG/12-module-vs-class.md): the First-hit hint of the current
+' test and the error of its function. aeBibleClass makes one and gives it to every family test class (aeTestsNotesClass, ...:
+' UseState), so they and the runner read and write the same values. aeBibleClass.GetPassFail clears it before each test
+' (ClearTestState) and reads it after (TestHint, FunctionErrorRaised, LastFunctionError).
 
 Private m_hint As String            ' the first violation of the current test, set by its function
 Private m_functionError As Boolean  ' True after any test function's PROC_ERR (NoteFunctionError)
@@ -53,15 +61,3 @@ Public Sub ClearTestState()
     m_hint = ""
     m_softHyphenSplit = ""
 End Sub
-
-' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
-' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
-Public Function AnsiSafe(ByVal sText As String) As String
-    Dim charIndex As Long
-    Dim oneChar As String
-    For charIndex = 1 To Len(sText)
-        oneChar = Mid$(sText, charIndex, 1)
-        If Chr$(Asc(oneChar)) <> oneChar Then oneChar = "U+" & Right$("000" & Hex$(AscW(oneChar) And &HFFFF&), 4)
-        AnsiSafe = AnsiSafe & oneChar
-    Next charIndex
-End Function

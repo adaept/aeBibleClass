@@ -5,6 +5,8 @@ Attribute VB_Name = "basDataFiles"
 '   ReadKeyValueFile  "key = value" lines as a Scripting.Dictionary (data/historical-parallels.<tag>.txt, data/tests.<tag>.txt)
 '   ReadTsvRows       the TAB-separated rows of a table as a Collection of String arrays (data/tests.tsv)
 ' Both return Nothing when the file is missing (silently) or cannot be read (with the reason on the Immediate window).
+'   AnsiSafe          the other way: a snippet for a report file the tests write as ANSI (moved here from basTestState with
+'                     R1217-19 MPD-10, 2026-12-31: it holds no state, the family test classes and aeBibleClass share it)
 Option Explicit
 
 Private Const AD_TYPE_TEXT As Long = 2                ' ADODB.Stream: a text stream
@@ -57,4 +59,16 @@ Public Function ReadTsvRows(ByVal sPath As String) As Collection
         If Len(vLine) > 0 And Left$(vLine, 1) <> COMMENT_MARK Then oRows.Add Split(vLine, vbTab)
     Next vLine
     Set ReadTsvRows = oRows
+End Function
+
+' A snippet for a report file opened as ANSI (CreateTextFile(..., False)): a character the ANSI code page cannot hold is written as
+' U+XXXX. Without it TextStream.WriteLine stops with Err 5 (Test 93 on the timeline tables' arrow U+2192, owner's run 2026-12-27).
+Public Function AnsiSafe(ByVal sText As String) As String
+    Dim charIndex As Long
+    Dim oneChar As String
+    For charIndex = 1 To Len(sText)
+        oneChar = Mid$(sText, charIndex, 1)
+        If Chr$(Asc(oneChar)) <> oneChar Then oneChar = "U+" & Right$("000" & Hex$(AscW(oneChar) And &HFFFF&), 4)
+        AnsiSafe = AnsiSafe & oneChar
+    Next charIndex
 End Function

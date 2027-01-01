@@ -1,15 +1,24 @@
-Attribute VB_Name = "basTestsText"
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "aeTestsTextClass"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
 Option Compare Text
-Option Private Module
 
 ' Classification: QA / test (RUN_THE_TESTS). Not used by runtime ribbon navigation.
 '
-' basTestsText - the text family of the aeBibleClass tests (R1217-19 MP-3b batch 3, 2026-12-31): Tests 1 to 4, 9 to 11, 32 to 35,
-' 73, 90 and 101 to 104, moved from aeBibleClass.cls unchanged in what they count. aeBibleClass.DispatchTest calls them by module
-' name; a First-hit hint, a function error and Test 102's split go to basTestState.
+' aeTestsTextClass - the text family of the aeBibleClass tests (R1217-19 MP-3b batch 3, 2026-12-31): Tests 1 to 4, 9 to 11, 32 to 35,
+' 73, 90 and 101 to 104, moved from aeBibleClass.cls unchanged in what they count. aeBibleClass makes one instance and its
+' DispatchTest calls them; a First-hit hint, a function error and Test 102's split go to aeTestStateClass.
 ' Word's Find keeps its options from one Execute to the next, so every Find below sets exactly the options it set before the
 ' move, and no two tests share a Find helper.
+
+Private m_state As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
 
 Private Const EM_DASH_CODE As Long = &H2014                 ' Test 103
 Private Const NO_BREAK_SPACE_CODE As Long = 160             ' Test 103
@@ -50,9 +59,9 @@ Public Function CountDoubleSpaces() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountDoubleSpaces | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountDoubleSpaces | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDoubleSpaces"
+    m_state.NoteFunctionError "CountDoubleSpaces"
     Resume PROC_EXIT
 End Function
 
@@ -108,7 +117,7 @@ Public Function CountSpaceFollowedByCarriageReturn() As Long
     Set oRange = ActiveDocument.Content
     Do While oRange.Find.Execute(findText:=" ^13", Forward:=True, Wrap:=wdFindStop)
         matchCount = matchCount + 1
-        If TestHint = "" Then TestHint = Left(oRange.Paragraphs(1).Range.Text, HINT_TEXT_LENGTH)
+        If m_state.TestHint = "" Then m_state.TestHint = Left(oRange.Paragraphs(1).Range.Text, HINT_TEXT_LENGTH)
         oRange.Collapse Direction:=wdCollapseEnd ' Move the range to the end of the found text
     Loop
     CountSpaceFollowedByCarriageReturn = matchCount
@@ -116,9 +125,9 @@ Public Function CountSpaceFollowedByCarriageReturn() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountSpaceFollowedByCarriageReturn | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountSpaceFollowedByCarriageReturn | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpaceFollowedByCarriageReturn"
+    m_state.NoteFunctionError "CountSpaceFollowedByCarriageReturn"
     Resume PROC_EXIT
 End Function
 
@@ -137,9 +146,9 @@ Public Function CountDoubleTabs() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountDoubleTabs | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountDoubleTabs | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDoubleTabs"
+    m_state.NoteFunctionError "CountDoubleTabs"
     Resume PROC_EXIT
 End Function
 
@@ -168,9 +177,9 @@ Public Function CountPeriodSpaceLeftParenthesis() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountPeriodSpaceLeftParenthesis | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountPeriodSpaceLeftParenthesis | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountPeriodSpaceLeftParenthesis"
+    m_state.NoteFunctionError "CountPeriodSpaceLeftParenthesis"
     Resume PROC_EXIT
 End Function
 
@@ -199,9 +208,9 @@ Public Function CountNonBreakingSpaces() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountNonBreakingSpaces | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountNonBreakingSpaces | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNonBreakingSpaces"
+    m_state.NoteFunctionError "CountNonBreakingSpaces"
     Resume PROC_EXIT
 End Function
 
@@ -220,7 +229,7 @@ Public Function CountFindNumberDashNumber() As Long
         Do While .Execute
             oRange.Select
             matchCount = matchCount + 1
-            If TestHint = "" Then TestHint = "page " & oRange.Information(wdActiveEndPageNumber) & " : " & oRange.Text
+            If m_state.TestHint = "" Then m_state.TestHint = "page " & oRange.Information(wdActiveEndPageNumber) & " : " & oRange.Text
             oRange.Collapse Direction:=wdCollapseEnd
             oRange.End = ActiveDocument.Content.End
             If matchCount Mod UI_YIELD_EVERY = 0 Then DoEvents   ' Keep UI responsive
@@ -231,9 +240,9 @@ Public Function CountFindNumberDashNumber() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountFindNumberDashNumber | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountFindNumberDashNumber | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFindNumberDashNumber"
+    m_state.NoteFunctionError "CountFindNumberDashNumber"
     Resume PROC_EXIT
 End Function
 
@@ -254,7 +263,7 @@ Public Function CountLinefeed(Optional spaceMode As Variant) As Long
         Do While .Execute
             matchCount = matchCount + 1
             If IsMissing(spaceMode) Then
-                If TestHint = "" Then TestHint = "First match: " & Left(oRange.Text, HINT_TEXT_LENGTH)
+                If m_state.TestHint = "" Then m_state.TestHint = "First match: " & Left(oRange.Text, HINT_TEXT_LENGTH)
             End If
             If matchCount Mod LINEFEED_YIELD_EVERY = 0 Then DoEvents   ' Keep Word responsive
         Loop
@@ -266,9 +275,9 @@ Public Function CountLinefeed(Optional spaceMode As Variant) As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountLinefeed | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountLinefeed | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountLinefeed"
+    m_state.NoteFunctionError "CountLinefeed"
     Resume PROC_EXIT
 End Function
 
@@ -291,7 +300,7 @@ Private Sub Test33Hint()
                 If prevChar <> " " Then
                     contextEnd = IIf(oScan.End + CONTEXT_CHARACTERS > ActiveDocument.Content.End, _
                         ActiveDocument.Content.End, oScan.End + CONTEXT_CHARACTERS)
-                    TestHint = "page " & oScan.Information(wdActiveEndPageNumber) & _
+                    m_state.TestHint = "page " & oScan.Information(wdActiveEndPageNumber) & _
                         " : prev=" & Chr(34) & prevChar & Chr(34) & _
                         " ctx=" & Left(ActiveDocument.Range(oScan.Start - CONTEXT_CHARACTERS, contextEnd).Text, HINT_TEXT_LENGTH)
                     Exit Sub
@@ -323,9 +332,9 @@ Public Function CountManualLineBreaksAndWithSpace(Optional spaceMode As Variant)
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountManualLineBreaksAndWithSpace | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountManualLineBreaksAndWithSpace | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountManualLineBreaksAndWithSpace"
+    m_state.NoteFunctionError "CountManualLineBreaksAndWithSpace"
     Resume PROC_EXIT
 End Function
 
@@ -341,7 +350,7 @@ Private Sub CountNoteLineBreaks(ByRef totalBreaks As Long, ByRef breaksWithSpace
         For charIndex = 1 To Len(noteText)
             If Asc(Mid$(noteText, charIndex, 1)) = MANUAL_LINE_BREAK_CODE Then
                 totalBreaks = totalBreaks + 1
-                If TestHint = "" Then TestHint = "Footnote " & noteIndex & ": " & Left(noteText, NOTE_HINT_LENGTH)
+                If m_state.TestHint = "" Then m_state.TestHint = "Footnote " & noteIndex & ": " & Left(noteText, NOTE_HINT_LENGTH)
                 If charIndex > 1 Then
                     If Mid$(noteText, charIndex - 1, 1) = " " Then breaksWithSpaceBefore = breaksWithSpaceBefore + 1
                 End If
@@ -379,9 +388,9 @@ Public Function CountInvisibleCharacters() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountInvisibleCharacters | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountInvisibleCharacters | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountInvisibleCharacters"
+    m_state.NoteFunctionError "CountInvisibleCharacters"
     Resume PROC_EXIT
 End Function
 
@@ -406,9 +415,9 @@ Public Function CountSpaceBeforePunctuation() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountSpaceBeforePunctuation | Erl: " & Erl _
+    Debug.Print "ERROR in aeTestsTextClass.CountSpaceBeforePunctuation | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpaceBeforePunctuation"
+    m_state.NoteFunctionError "CountSpaceBeforePunctuation"
     Resume PROC_EXIT
 End Function
 
@@ -430,8 +439,8 @@ Private Function CountSpaceBeforeMark(ByVal mark As String) As Long
     End With
     Do While oRange.Find.Execute
         CountSpaceBeforeMark = CountSpaceBeforeMark + 1
-        If TestHint = "" Then
-            TestHint = "page " & oRange.Information(wdActiveEndPageNumber) & _
+        If m_state.TestHint = "" Then
+            m_state.TestHint = "page " & oRange.Information(wdActiveEndPageNumber) & _
                 ": space before '" & mark & "' - " & Left(oRange.Paragraphs(1).Range.Text, HINT_TEXT_LENGTH)
         End If
         oRange.Collapse wdCollapseEnd
@@ -446,26 +455,26 @@ Public Function CountNoteDoubleSpaces() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountNoteDoubleSpaces | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNoteDoubleSpaces"
+    Debug.Print "ERROR in aeTestsTextClass.CountNoteDoubleSpaces | Err: " & Err.Number & " | " & Err.Description
+    m_state.NoteFunctionError "CountNoteDoubleSpaces"
     Resume PROC_EXIT
 End Function
 
 ' Test 102 (V-2): Word's optional hyphen Chr(31) in the main story plus the footnotes; the split is kept for the FAIL hint
-' (basTestState.SoftHyphenSplit, the {split} of the hint in data/tests.<tag>.txt).
+' (aeTestStateClass.SoftHyphenSplit, the {split} of the hint in data/tests.<tag>.txt).
 Public Function CountSoftHyphens() As Long
     On Error GoTo PROC_ERR
     Dim mainCount As Long
     Dim noteCount As Long
     mainCount = OccurrencesOf(StoryTextOf(wdMainTextStory), Chr(SOFT_HYPHEN_CODE))
     noteCount = OccurrencesOf(StoryTextOf(wdFootnotesStory), Chr(SOFT_HYPHEN_CODE))
-    SoftHyphenSplit = "main " & mainCount & " (baseline 7513), footnotes " & noteCount & " (baseline 41)"
+    m_state.SoftHyphenSplit = "main " & mainCount & " (baseline 7513), footnotes " & noteCount & " (baseline 41)"
     CountSoftHyphens = mainCount + noteCount
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountSoftHyphens | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSoftHyphens"
+    Debug.Print "ERROR in aeTestsTextClass.CountSoftHyphens | Err: " & Err.Number & " | " & Err.Description
+    m_state.NoteFunctionError "CountSoftHyphens"
     Resume PROC_EXIT
 End Function
 
@@ -491,8 +500,8 @@ Public Function CountSpacedEmDashes() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountSpacedEmDashes | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpacedEmDashes"
+    Debug.Print "ERROR in aeTestsTextClass.CountSpacedEmDashes | Err: " & Err.Number & " | " & Err.Description
+    m_state.NoteFunctionError "CountSpacedEmDashes"
     Resume PROC_EXIT
 End Function
 
@@ -513,8 +522,8 @@ Public Function CountEncodingDamage() As Long
 PROC_EXIT:
     Exit Function
 PROC_ERR:
-    Debug.Print "ERROR in basTestsText.CountEncodingDamage | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEncodingDamage"
+    Debug.Print "ERROR in aeTestsTextClass.CountEncodingDamage | Err: " & Err.Number & " | " & Err.Description
+    m_state.NoteFunctionError "CountEncodingDamage"
     Resume PROC_EXIT
 End Function
 
@@ -550,3 +559,13 @@ Private Function OccurrencesOf(ByVal haystack As String, ByVal needle As String)
         foundAt = InStr(foundAt + Len(needle), haystack, needle, vbBinaryCompare)
     Loop
 End Function
+
+' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.
+Private Sub Class_Initialize()
+    Set m_state = New aeTestStateClass
+End Sub
+
+' aeBibleClass: the hint and error of every test go to the runner's one aeTestStateClass.
+Friend Sub UseState(ByVal sharedState As aeTestStateClass)
+    Set m_state = sharedState
+End Sub
