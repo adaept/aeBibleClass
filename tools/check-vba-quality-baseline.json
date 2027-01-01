@@ -23,6 +23,7 @@
       "length": 3,
       "resumeNext": 1,
       "msgbox": 13,
+      "stop": 2,
       "paths": 1,
       "names": 3
     },
@@ -48,7 +49,8 @@
       "columns": 6,
       "length": 5,
       "resumeNext": 1,
-      "msgbox": 1
+      "msgbox": 1,
+      "stop": 2
     },
     "src/XbasTESTaeBibleDOCVARIABLE.bas": {
       "columns": 2,
@@ -149,7 +151,8 @@
     "src/basImportWordGitFiles.bas": {
       "columns": 5,
       "length": 4,
-      "msgbox": 2
+      "msgbox": 2,
+      "stop": 3
     },
     "src/basLongProcess.bas": {
       "length": 1,
@@ -218,6 +221,7 @@
       "columns": 10,
       "length": 25,
       "resumeNext": 1,
+      "stop": 1,
       "names": 72
     },
     "src/basTEST_aeWordGitClass.bas": {

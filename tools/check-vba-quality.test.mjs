@@ -30,6 +30,9 @@ test('each rule on its own line', () => {
   assert.deepEqual(kindsOf(['Private Function Long1() As Long', ...body, 'End Function']), ['length']);
   assert.deepEqual(kindsOf(['    On Error Resume Next']), ['resumeNext']);
   assert.deepEqual(kindsOf(['    MsgBox "hello"']), ['msgbox']);
+  assert.deepEqual(kindsOf(['        Stop']), ['stop']);
+  assert.deepEqual(kindsOf(['    If done Then Stop']), ['stop']);
+  assert.deepEqual(kindsOf(['        .Wrap = wdFindStop', "    ' Stop", '    Debug.Print "Stop"']), [], 'wdFindStop, a comment, a string');
   assert.deepEqual(kindsOf(['    Open "C:\\adaept\\x.txt" For Output As #1']), ['paths']);
   assert.deepEqual(kindsOf(['    Dim i As Long, total As Long, s() As String']), ['names', 'names'], 'i and s, not total');
   assert.deepEqual(kindsOf(['    For Each p In ActiveDocument.Paragraphs']), ['names']);

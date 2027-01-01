@@ -7,6 +7,8 @@
 //               the test dispatch is one line per test, so its length grows with the tests and says nothing about its reading)
 //   resumeNext  an On Error Resume Next in code (an error after it is skipped without a word until On Error GoTo 0)
 //   msgbox      a MsgBox in code (owner rule 2026-12-02: new VBA reports with Debug.Print, never MsgBox)
+//   stop        a Stop statement in code (R1217-19 MP-3d, owner 2027-01-01): it waits in the debugger, so a run halts, an
+//               unattended Word hangs and no report is written; a finding goes to the report, a bad start refuses the run
 //   paths       a string literal that starts with a drive ("C:\..." or "C:/..."): a path of one machine
 //   names       a one-letter name declared by Dim, Static, ReDim or a For / For Each loop
 // Comments and string literals are not code: a MsgBox in a comment is not counted. The counts of 2026-12-17 are the ceiling
@@ -26,7 +28,7 @@ import { pathToFileURL } from 'node:url';
 export const BASELINE_NAME = join('tools', 'check-vba-quality-baseline.json');
 export const MAX_COLUMNS = 140;
 export const MAX_PROCEDURE_LINES = 40;
-export const KINDS = Object.freeze(['columns', 'length', 'resumeNext', 'msgbox', 'paths', 'names']);
+export const KINDS = Object.freeze(['columns', 'length', 'resumeNext', 'msgbox', 'stop', 'paths', 'names']);
 const VBA_SOURCE = /^(?:src|aeRibbon\/src)\/[^/]+\.(?:bas|cls|frm)$/i;
 const SKIPPED = new Set(['src/Module1.bas']);
 const PROCEDURE_START = /^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function|Property\s+(?:Get|Let|Set))\s+(\w+)/i;
@@ -34,6 +36,7 @@ const PROCEDURE_END = /^\s*End\s+(?:Sub|Function|Property)\b/i;
 const DECLARATION = /^\s*(?:Dim|Static|ReDim(?:\s+Preserve)?)\s+(.+)$/i;
 const ONE_LINE_CASE = /^\s*Case\s+[^:]+:\s*\S/i;
 const LOOP_VARIABLE = /^\s*For\s+(?:Each\s+)?(\w+)\b/i;
+const STOP_STATEMENT = /(?:^|:|\bThen\b|\bElse\b)\s*Stop\s*(?::|$)/i;
 const DRIVE_PATH = /"[A-Za-z]:[\\/]/;
 const ABOUT = 'R1217-8 (2026-12-17): the most faults of each kind each VBA module may have, counted with tools/check-vba-quality.mjs. ' +
   'Counts only come down (--update); a module not listed must have none.';
@@ -80,6 +83,7 @@ export function faultsOf(text) {
     }
     if (/\bOn\s+Error\s+Resume\s+Next\b/i.test(code)) add('resumeNext', line, 'On Error Resume Next');
     if (/\bMsgBox\b/i.test(code)) add('msgbox', line, 'MsgBox');
+    if (STOP_STATEMENT.test(code)) add('stop', line, 'Stop');
     const declared = DECLARATION.exec(code);
     const names = declared ? declaredNames(declared[1]) : [LOOP_VARIABLE.exec(code)?.[1]].filter(Boolean);
     for (const name of names) if (name.length === 1) add('names', line, name);

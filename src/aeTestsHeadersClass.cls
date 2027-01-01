@@ -18,6 +18,7 @@ Option Compare Text
 ' error go to aeTestStateClass.
 
 Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private Const INVALID_ARGUMENT_ERROR As Long = 513   ' Err.Raise vbObjectError + this: an argument the function does not accept
 
 Private Const HEADER_STYLE As String = "TheHeaders"
 Private Const FOOTER_STYLE As String = "TheFooters"
@@ -59,8 +60,8 @@ Public Function CheckAllHeaders(EmptyOrNotEmpty As String) As Long
     ElseIf EmptyOrNotEmpty = "NotEmpty" Then
         CheckAllHeaders = notEmptyCount
     Else
-        Debug.Print "Parameter not valid"; " ["; "CheckAllHeaders"; "]"
-        Stop
+        Err.Raise vbObjectError + INVALID_ARGUMENT_ERROR, "CheckAllHeaders", _
+            "EmptyOrNotEmpty must be ""Empty"" or ""NotEmpty"""
     End If
 
 PROC_EXIT:

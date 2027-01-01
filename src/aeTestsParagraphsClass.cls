@@ -758,7 +758,7 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-' Test 40: paragraph marks in Arial Black 8 pt dark red; selects the first and stops in the debugger there (as before).
+' Test 40: paragraph marks in Arial Black 8 pt dark red; selects the first, and the hint gives its page (no Stop: MP-3d).
 Public Function CountParagraphMarks_ArialBlackDarkRed() As Long
     On Error GoTo PROC_ERR
 
@@ -782,7 +782,8 @@ Public Function CountParagraphMarks_ArialBlackDarkRed() As Long
                 If Not foundFirst Then
                     paraRange.Select
                     foundFirst = True
-                    Stop
+                    If m_sharedState.TestHint = "" Then m_sharedState.TestHint = "page " & _
+                        paraRange.Information(wdActiveEndAdjustedPageNumber) & ": Arial Black 8pt DarkRed paragraph mark"
                 End If
             End If
         End With

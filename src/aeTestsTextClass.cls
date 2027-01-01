@@ -19,6 +19,7 @@ Option Compare Text
 ' move, and no two tests share a Find helper.
 
 Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private Const INVALID_ARGUMENT_ERROR As Long = 513   ' Err.Raise vbObjectError + this: an argument the function does not accept
 
 Private Const EM_DASH_CODE As Long = &H2014                 ' Test 103
 Private Const NO_BREAK_SPACE_CODE As Long = 160             ' Test 103
@@ -313,7 +314,7 @@ Private Sub Test33Hint()
 End Sub
 
 ' Test 34 (no argument): manual line breaks in the footnotes. Test 35 (" "): those preceded by a space. The hint is the first
-' footnote with a manual line break. Any other argument prints "Invalid Argument" and stops, as before the move.
+' footnote with a manual line break. Any other argument is a function error (the test FAILs with -1; R1217-19 MP-3d).
 Public Function CountManualLineBreaksAndWithSpace(Optional spaceMode As Variant) As Long
     On Error GoTo PROC_ERR
     Dim totalBreaks As Long
@@ -326,8 +327,8 @@ Public Function CountManualLineBreaksAndWithSpace(Optional spaceMode As Variant)
     If IsMissing(spaceMode) Then
         CountManualLineBreaksAndWithSpace = totalBreaks
     Else
-        Debug.Print "Invalid Argument"
-        Stop
+        Err.Raise vbObjectError + INVALID_ARGUMENT_ERROR, "CountManualLineBreaksAndWithSpace", _
+            "spaceMode must be missing or "" """
     End If
 
 PROC_EXIT:

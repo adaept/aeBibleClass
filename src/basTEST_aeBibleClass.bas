@@ -12,19 +12,22 @@ Public Const MODULE_NOT_EMPTY_DUMMY As String = vbNullString
 '   RUN_THE_TESTS(1)
 ' Show debug output in immediate window:
 '   RUN_THE_TESTS("varDebug")
+' Run without the start question (an unattended run, FU-188), all tests or one:
+'   RUN_THE_TESTS autoYes:=True
+'   RUN_THE_TESTS 1, True
 ' Version is set in BibleClassVERSION As String
 '   BibleClassVERSION is found in Class Modules BibleClass
 
-Public Function RUN_THE_TESTS(Optional ByVal varDebug As Variant) As Boolean
+Public Function RUN_THE_TESTS(Optional ByVal varDebug As Variant, Optional ByVal autoYes As Boolean = False) As Boolean
     On Error GoTo PROC_ERR
     If IsMissing(varDebug) Then
-        aeBibleClassTest
+        aeBibleClassTest autoYes:=autoYes
     ElseIf varDebug = "varDebug" Then
         Debug.Print "Running in varDebug Mode!"
-        aeBibleClassTest varDebug:="varDebug"
+        aeBibleClassTest varDebug:="varDebug", autoYes:=autoYes
     ElseIf VarType(varDebug) = vbInteger Then
         'Debug.Print "@@@ varDebug = " & varDebug
-        aeBibleClassTest varDebug:=varDebug
+        aeBibleClassTest varDebug:=varDebug, autoYes:=autoYes
     End If
 PROC_EXIT:
     Exit Function
@@ -34,13 +37,13 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Public Function aeBibleClassTest(Optional ByVal varDebug As Variant) As Boolean
+Public Function aeBibleClassTest(Optional ByVal varDebug As Variant, Optional ByVal autoYes As Boolean = False) As Boolean
 
     On Error GoTo PROC_ERR
 
     Dim oWordBibleObjects As aeBibleClass
     Set oWordBibleObjects = New aeBibleClass
-
+    oWordBibleObjects.AutoConfirm = autoYes   ' FU-188: True skips the start question
     Dim bln1 As Boolean
 
     Debug.Print

@@ -108,6 +108,7 @@ Private m_headersTests As aeTestsHeadersClass
 Private m_textTests As aeTestsTextClass
 Private m_paragraphsTests As aeTestsParagraphsClass
 Private m_stylesTests As aeTestsStylesClass
+Private m_autoConfirm As Boolean   ' FU-188: True answers the start question Yes (AutoConfirm; an unattended run)
 '==================================================================
 
 Private Sub Class_Initialize()
@@ -171,6 +172,13 @@ PROC_ERR:
     Resume PROC_EXIT
 End Sub
 
+' FU-188 (2027-01-01): True before TheBibleClassTests starts the run without its "Run Bible Class Tests" question, which
+' nobody can answer in a Word no person watches. Set for this one runner only; a new aeBibleClass asks again. The
+' refusals of SuiteMayStart (Show/Hide off, battery, style drift) still apply.
+Public Property Let AutoConfirm(ByVal answerYes As Boolean)
+    m_autoConfirm = answerYes
+End Property
+
 Public Property Get TheBibleClassTests(Optional ByVal varDebug As Variant) As Long
     Dim bFullSuite As Boolean
     On Error GoTo PROC_ERR
@@ -213,7 +221,7 @@ PROC_ERR:
 End Property
 
 ' The start of every run (full suite or single test): keep Windows awake (released at the PROC_EXIT of TheBibleClassTests),
-' warn on battery, and stop when Show/Hide is off.
+' warn on battery (SuiteMayStart refuses a run when Show/Hide is off).
 Private Sub PrepareTestSession()
     Debug.Print "keep-awake: " & IIf(StartKeepAwake, "ON", "FAILED (the machine may sleep on its idle timer)")
     ' keep-awake does not stop Modern Standby on battery: 2026-10-18 an unattended full run on battery
@@ -221,20 +229,21 @@ Private Sub PrepareTestSession()
     If InStr(PowerStateLabel, "BATTERY") > 0 Then Debug.Print "WARNING: running on BATTERY (" & PowerStateLabel & _
         ") - the screen turns off and Windows enters Modern Standby despite keep-awake, and the CPU is throttled; " & _
         "plug in AC for a full run."
-    If Not CheckShowHideStatus Then
-        ' Make sure all hidden characters are visible
-        Debug.Print "Show/Hide is NOT set!"; " ["; "HALT!"; "]"
-        Stop
-    End If
 End Sub
 
-' False, with the reason on the Immediate window, when a full suite must not start; always True for a single test.
+' False, with the reason on the Immediate window, when a run must not start: any run when Show/Hide is off (hidden
+' characters must be visible); a full suite also on battery or with approved-style drift. It never waits in the debugger
+' (no Stop, R1217-19 MP-3d): the run ends with -1 and the reason.
 ' A full-suite run takes 15-20+ minutes, but an approved-style Priority/UnhideWhenUsed drift (Tests 77/78, "Default Paragraph
 ' Font" re-surfacing after any run touches it - see CountApprovedStylesWithUnhideWhenUsedOn's header comment) is only ever
 ' discovered at Test 77, near the end. Check it here instead, using the exact same Count functions Tests 77/78 use, so a run
 ' that would fail those two bails in seconds, not after the full suite. Skipped for single-test runs (RUN_THE_TESTS(77) etc.) -
 ' gating those would make it impossible to debug 77/78 directly.
 Private Function SuiteMayStart(ByVal bFullSuite As Boolean) As Boolean
+    If Not CheckShowHideStatus Then
+        Debug.Print "HALT - run refused: Show/Hide is off (Home, the paragraph-mark button). Turn it on and run again."
+        Exit Function
+    End If
     If Not bFullSuite Then
         SuiteMayStart = True
         Exit Function
@@ -370,7 +379,6 @@ Private Function Expected1BasedArray() As Boolean
     Set Doc = ActiveDocument
     If Len(Doc.Path) = 0 Then
         Debug.Print "ActiveDocument has not been saved. Cannot set TestReportFileName."
-        Stop
         Exit Function
     End If
 
@@ -866,11 +874,7 @@ Private Function RunBibleClassTests(Optional ByVal varDebug As Variant) As Boole
     ElseIf VarType(varDebug) = vbInteger And OneTest <> 0 Then
         Debug.Print ">>Running Test "
     End If
-    If MsgBox("Run Bible Class Tests", vbYesNo + vbQuestion, "RunBibleClassTests") = vbNo Then
-        Debug.Print ">>>RunBibleClassTests = NO"
-        Exit Function
-    End If
-    Debug.Print ">>>RunBibleClassTests = YES"
+    If Not RunConfirmed Then Exit Function
     If Not PrepareTestArrays Then Exit Function
     DebugAndReportHeader
     If OneTest <> 0 Then
@@ -889,6 +893,21 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     m_testState.NoteFunctionError "RunBibleClassTests"
     Resume PROC_EXIT
+End Function
+
+' The start question of a run (the owner's last check before a long run); AutoConfirm answers it Yes in advance (FU-188).
+Private Function RunConfirmed() As Boolean
+    If m_autoConfirm Then
+        Debug.Print ">>>RunBibleClassTests = YES (auto run: the start confirmation was not asked)"
+        RunConfirmed = True
+        Exit Function
+    End If
+    If MsgBox("Run Bible Class Tests", vbYesNo + vbQuestion, "RunBibleClassTests") = vbNo Then
+        Debug.Print ">>>RunBibleClassTests = NO"
+        Exit Function
+    End If
+    Debug.Print ">>>RunBibleClassTests = YES"
+    RunConfirmed = True
 End Function
 
 ' The arrays of a run: results at -1, the skip list, the test list (False when it cannot be read: the run stops) and the
