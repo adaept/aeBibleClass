@@ -80,17 +80,17 @@
 #   Next i
 #   Debug.Print outputString
 #   If TestReportFlag And OneTest = 0 Then BufAppend outputString
-1	0	-	CountDoubleSpaces	CountDoubleSpaces
-2	0	-	CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
-3	0	-	CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
-4	0	-	CountDoubleTabs	CountDoubleTabs
+1	0	-	basTestsText.CountDoubleSpaces	CountDoubleSpaces
+2	0	-	basTestsText.CountDoubleSpacesInShapes	CountDoubleSpacesInShapes
+3	0	-	basTestsText.CountSpaceFollowedByCarriageReturn	CountSpaceFollowedByCarriageReturn
+4	0	-	basTestsText.CountDoubleTabs	CountDoubleTabs
 5	0	-	CountApprovedStylesInGallery	CountApprovedStylesInGallery
 6	0	-	CountConsecutiveEmptyParagraphsNotPrecedingBreak	CountConsecutiveEmptyParagraphsNotPrecedingBreak
 7	0	-	CountStyleWithSpaceAndNumber	CountStyleWithSpaceAndNumber
 8	0	-	CountStyleWithNumberAndSpace	CountStyleWithNumberAndSpace
-9	7	-	CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
-10	1	-	CountNonBreakingSpaces	CountNonBreakingSpaces
-11	0	-	CountFindNumberDashNumber	CountFindNumberDashNumber
+9	7	-	basTestsText.CountPeriodSpaceLeftParenthesis	CountPeriodSpaceLeftParenthesis
+10	1	-	basTestsText.CountNonBreakingSpaces	CountNonBreakingSpaces
+11	0	-	basTestsText.CountFindNumberDashNumber	CountFindNumberDashNumber
 12	0	-	basTestsNotes.CountNumberDashNumberInFootnotes	CountNumberDashNumberInFootnotes
 13	0	-	CountEmptyParasWithNoThemeColor	CountEmptyParasWithNoThemeColor
 14	0	-	CountWhiteParagraphMarks	CountWhiteParagraphMarks
@@ -111,10 +111,10 @@
 29	67	-	basTestsHeaders.CountParagraphsWithoutTabInHeaders	CountParagraphsWithoutTabInHeaders
 30	0	-	basTestsHeaders.CountHeaderStyleUsage	CountHeaderStyleUsage
 31	1	-	basTestsHeaders.CountParagraphMarksPerHeaderSection	CountParagraphMarksPerHeaderSection
-32	191	-	CountLinefeed	CountLinefeed
-33	191	-	CountLinefeed(" ")	CountLinefeed(" ")
-34	0	-	CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
-35	0	-	CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
+32	191	-	basTestsText.CountLinefeed	CountLinefeed
+33	191	-	basTestsText.CountLinefeed(" ")	CountLinefeed(" ")
+34	0	-	basTestsText.CountManualLineBreaksAndWithSpace	CountManualLineBreaksAndWithSpace
+35	0	-	basTestsText.CountManualLineBreaksAndWithSpace(" ")	CountManualLineBreaksAndWithSpace(" ")
 36	0	-	basTestsHeaders.CountFooterParagraphsWithFooterStyle	CountFooterParagraphsWithFooterStyle  FIX: ReapplyTheFootersToAllFooters
 37	99	-	CountDocTabOnlyParagraphs	CountDocTabOnlyParagraphs
 38	145	-	CountEmptyParagraphs	CountEmptyParagraphs
@@ -152,7 +152,7 @@
 70	75	-	CountUnicodeSequence(&H201C, &H2018, &H201C)	{unicodeLabel} CountContraction(["{unicodeString}"])
 71	63	-	CountUnicodeSequence(&H201D, &H2019, &H201D)	{unicodeLabel} CountContraction(["{unicodeString}"])
 72	0	OneVersePerPara	CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)	CountStyleParagraphsNotAligned(VerseText, Justify)
-73	0	-	CountInvisibleCharacters()	CountInvisibleCharacters
+73	0	-	basTestsText.CountInvisibleCharacters()	CountInvisibleCharacters
 74	0	-	CountEmptyParagraphsWithInlineContent	CountEmptyParagraphsWithInlineContent
 75	0	-	CountApprovedStylesWithListParagraphRisk	CountApprovedStylesWithListParagraphRisk
 76	0	-	CountApprovedStylesWithAutoUpdateOn	CountApprovedStylesWithAutoUpdateOn
@@ -169,7 +169,7 @@
 87	0	-	CountMarkerStyleOutsideVerseText	CountMarkerStyleOutsideVerseText
 88	6	-	AuditColorConstants	AuditColorConstants
 89	0	-	CountBuiltInHyperlinkStyleRuns	CountBuiltInHyperlinkStyleRuns
-90	0	-	CountSpaceBeforePunctuation	CountSpaceBeforePunctuation
+90	0	-	basTestsText.CountSpaceBeforePunctuation	CountSpaceBeforePunctuation
 91	0	-	CountSequentialVerseNumberViolations	CountSequentialVerseNumberViolations
 92	0	-	CountPlainTextStyleParagraphs	CountPlainTextStyleParagraphs
 93	38	-	CountNormalStyleParagraphs	CountNormalStyleParagraphs
@@ -180,10 +180,10 @@
 98	0	-	CountStrayDirectFormattingRuns	CountStrayDirectFormattingRuns
 99	0	-	CountFrontMatterSeparationViolations	CountFrontMatterSeparationViolations
 100	0	-	basFormalVoice.CountContractions	CountContractions
-101	0	-	CountNoteDoubleSpaces	CountNoteDoubleSpaces
-102	7554	-	CountSoftHyphens	CountSoftHyphens
-103	0	-	CountSpacedEmDashes	CountSpacedEmDashes
-104	0	-	CountEncodingDamage	CountEncodingDamage
+101	0	-	basTestsText.CountNoteDoubleSpaces	CountNoteDoubleSpaces
+102	7554	-	basTestsText.CountSoftHyphens	CountSoftHyphens
+103	0	-	basTestsText.CountSpacedEmDashes	CountSpacedEmDashes
+104	0	-	basTestsText.CountEncodingDamage	CountEncodingDamage
 105	0	-	CountBackMatterMismatches	CountBackMatterMismatches
 106	0	-	CountBibleIndexPageMismatches	CountBibleIndexPageMismatches
 107	0	-	CountContentsPageMismatches	CountContentsPageMismatches

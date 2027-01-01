@@ -13,6 +13,7 @@ Option Private Module
 Private m_hint As String            ' the first violation of the current test, set by its function
 Private m_functionError As Boolean  ' True after any test function's PROC_ERR (NoteFunctionError)
 Private m_errorText As String       ' that error: procedure, Err number and text
+Private m_softHyphenSplit As String ' Test 102: its main and footnote counts, the {split} of its FAIL hint (RT-146a)
 
 Public Property Get TestHint() As String
     TestHint = m_hint
@@ -20,6 +21,14 @@ End Property
 
 Public Property Let TestHint(ByVal sHint As String)
     m_hint = sHint
+End Property
+
+Public Property Get SoftHyphenSplit() As String
+    SoftHyphenSplit = m_softHyphenSplit
+End Property
+
+Public Property Let SoftHyphenSplit(ByVal sSplit As String)
+    m_softHyphenSplit = sSplit
 End Property
 
 ' Called in every PROC_ERR of a test function and of the class, so the error is kept for the report (owner bug 2026-12-27: the
@@ -37,9 +46,10 @@ Public Function LastFunctionError() As String
     LastFunctionError = m_errorText
 End Function
 
-' Before each test: no error, no hint.
+' Before each test: no error, no hint, no Test 102 split.
 Public Sub ClearTestState()
     m_functionError = False
     m_errorText = ""
     m_hint = ""
+    m_softHyphenSplit = ""
 End Sub

@@ -71,12 +71,6 @@ Private UnicodeLabelU As String        ' The UnicodeString label in U+ form
 Private OneVersePerPara As Boolean     ' Main branch has this set True and v59 or other branch set False
 Private m_ReportBuf As String          ' Accumulates TestReport lines; flushed once at end of run
 Private m_lapRunStart As Double        ' Timer at the start of the run (LogTestLap)
-Private m_softHyphenSplit As String    ' RT-146a: main and footnote counts of Test 102, shown in its FAIL hint
-Private Const EM_DASH_CODE As Long = &H2014          ' Test 103
-Private Const NO_BREAK_SPACE_CODE As Long = 160      ' Test 103
-Private Const C1_FIRST_CODE As Long = &H80             ' Test 104: the C1 control characters U+0080 ...
-Private Const C1_LAST_CODE As Long = &H9F              ' ... to U+009F
-Private Const REPLACEMENT_CHARACTER_CODE As Long = &HFFFD  ' Test 104
 Private m_verseScanDone As Boolean     ' True after EnsureVerseMarkerCounts has walked the Doc this run
 Private m_verseMarkerCount As Long     ' Count of "Verse marker"-styled runs found in VerseText paragraphs
 Private m_chapterVerseMarkerCount As Long  ' Count of "Chapter Verse marker"-styled runs found in VerseText paragraphs
@@ -1074,7 +1068,7 @@ Private Sub RunTestFunction(ByVal TestNum As Long)
     DispatchTest TestNum
     m_HintArray(TestNum) = TestHint
     sHint = TestText(TestNum & HINT_SUFFIX)
-    If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, m_softHyphenSplit)
+    If Len(sHint) > 0 Then m_HintArray(TestNum) = Replace(sHint, HINT_SPLIT, SoftHyphenSplit)
 End Sub
 
 ' The one place that names each test's function (R1217-19 MP-2, owner decision MPD-1 A): one line per test. The column
@@ -1082,17 +1076,17 @@ End Sub
 ' as table data, not as procedure length.
 Private Sub DispatchTest(ByVal TestNum As Long)
     Select Case TestNum
-    Case 1: ResultArray(TestNum) = CountDoubleSpaces
-    Case 2: ResultArray(TestNum) = CountDoubleSpacesInShapes
-    Case 3: ResultArray(TestNum) = CountSpaceFollowedByCarriageReturn
-    Case 4: ResultArray(TestNum) = CountDoubleTabs
+    Case 1: ResultArray(TestNum) = basTestsText.CountDoubleSpaces
+    Case 2: ResultArray(TestNum) = basTestsText.CountDoubleSpacesInShapes
+    Case 3: ResultArray(TestNum) = basTestsText.CountSpaceFollowedByCarriageReturn
+    Case 4: ResultArray(TestNum) = basTestsText.CountDoubleTabs
     Case 5: ResultArray(TestNum) = CountApprovedStylesInGallery
     Case 6: ResultArray(TestNum) = CountConsecutiveEmptyParagraphsNotPrecedingBreak
     Case 7: ResultArray(TestNum) = CountStyleWithSpaceAndNumber
     Case 8: ResultArray(TestNum) = CountStyleWithNumberAndSpace
-    Case 9: ResultArray(TestNum) = CountPeriodSpaceLeftParenthesis
-    Case 10: ResultArray(TestNum) = CountNonBreakingSpaces
-    Case 11: ResultArray(TestNum) = CountFindNumberDashNumber
+    Case 9: ResultArray(TestNum) = basTestsText.CountPeriodSpaceLeftParenthesis
+    Case 10: ResultArray(TestNum) = basTestsText.CountNonBreakingSpaces
+    Case 11: ResultArray(TestNum) = basTestsText.CountFindNumberDashNumber
     Case 12: ResultArray(TestNum) = basTestsNotes.CountNumberDashNumberInFootnotes
     Case 13: ResultArray(TestNum) = CountEmptyParasWithNoThemeColor
     Case 14: ResultArray(TestNum) = CountWhiteParagraphMarks
@@ -1113,10 +1107,10 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 29: ResultArray(TestNum) = basTestsHeaders.CountParagraphsWithoutTabInHeaders
     Case 30: ResultArray(TestNum) = basTestsHeaders.CountHeaderStyleUsage
     Case 31: ResultArray(TestNum) = basTestsHeaders.CountParagraphMarksPerHeaderSection
-    Case 32: ResultArray(TestNum) = CountLinefeed
-    Case 33: ResultArray(TestNum) = CountLinefeed(" ")
-    Case 34: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace
-    Case 35: ResultArray(TestNum) = CountManualLineBreaksAndWithSpace(" ")
+    Case 32: ResultArray(TestNum) = basTestsText.CountLinefeed
+    Case 33: ResultArray(TestNum) = basTestsText.CountLinefeed(" ")
+    Case 34: ResultArray(TestNum) = basTestsText.CountManualLineBreaksAndWithSpace
+    Case 35: ResultArray(TestNum) = basTestsText.CountManualLineBreaksAndWithSpace(" ")
     Case 36: ResultArray(TestNum) = basTestsHeaders.CountFooterParagraphsWithFooterStyle
     Case 37: ResultArray(TestNum) = CountDocTabOnlyParagraphs
     Case 38: ResultArray(TestNum) = CountEmptyParagraphs
@@ -1154,7 +1148,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 70: ResultArray(TestNum) = CountUnicodeSequence(&H201C, &H2018, &H201C)
     Case 71: ResultArray(TestNum) = CountUnicodeSequence(&H201D, &H2019, &H201D)
     Case 72: ResultArray(TestNum) = CountStyleParagraphsNotAligned("VerseText", wdAlignParagraphJustify)
-    Case 73: ResultArray(TestNum) = CountInvisibleCharacters()
+    Case 73: ResultArray(TestNum) = basTestsText.CountInvisibleCharacters()
     Case 74: ResultArray(TestNum) = CountEmptyParagraphsWithInlineContent
     Case 75: ResultArray(TestNum) = CountApprovedStylesWithListParagraphRisk
     Case 76: ResultArray(TestNum) = CountApprovedStylesWithAutoUpdateOn
@@ -1171,7 +1165,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 87: ResultArray(TestNum) = CountMarkerStyleOutsideVerseText
     Case 88: ResultArray(TestNum) = AuditColorConstants
     Case 89: ResultArray(TestNum) = CountBuiltInHyperlinkStyleRuns
-    Case 90: ResultArray(TestNum) = CountSpaceBeforePunctuation
+    Case 90: ResultArray(TestNum) = basTestsText.CountSpaceBeforePunctuation
     Case 91: ResultArray(TestNum) = CountSequentialVerseNumberViolations
     Case 92: ResultArray(TestNum) = CountPlainTextStyleParagraphs
     Case 93: ResultArray(TestNum) = CountNormalStyleParagraphs
@@ -1182,10 +1176,10 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 98: ResultArray(TestNum) = CountStrayDirectFormattingRuns
     Case 99: ResultArray(TestNum) = CountFrontMatterSeparationViolations
     Case 100: ResultArray(TestNum) = basFormalVoice.CountContractions
-    Case 101: ResultArray(TestNum) = CountNoteDoubleSpaces
-    Case 102: ResultArray(TestNum) = CountSoftHyphens
-    Case 103: ResultArray(TestNum) = CountSpacedEmDashes
-    Case 104: ResultArray(TestNum) = CountEncodingDamage
+    Case 101: ResultArray(TestNum) = basTestsText.CountNoteDoubleSpaces
+    Case 102: ResultArray(TestNum) = basTestsText.CountSoftHyphens
+    Case 103: ResultArray(TestNum) = basTestsText.CountSpacedEmDashes
+    Case 104: ResultArray(TestNum) = basTestsText.CountEncodingDamage
     Case 105: ResultArray(TestNum) = CountBackMatterMismatches
     Case 106: ResultArray(TestNum) = CountBibleIndexPageMismatches
     Case 107: ResultArray(TestNum) = CountContentsPageMismatches
@@ -1422,67 +1416,6 @@ PROC_ERR:
     Debug.Print "ERROR in aeBibleClass.OutputTestReport | Erl: " & Erl _
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "OutputTestReport"
-    Resume PROC_EXIT
-End Function
-
-'====================================================================
-' Function: CountInvisibleCharacters
-'
-' Purpose:
-'   Counts invisible Unicode characters across all document stories.
-'   These characters are visually silent but can corrupt search results,
-'   style normalization, and USFM export if present.
-'
-' Characters checked:
-'   U+200B  ZERO WIDTH SPACE
-'   U+200C  ZERO WIDTH NON-JOINER
-'   U+200D  ZERO WIDTH JOINER
-'   U+FEFF  ZERO WIDTH NO-BREAK SPACE (byte-order mark)
-'   U+2060  WORD JOINER
-'
-' Returns:
-'   Long - total Count across all story ranges.
-'   0 = clean (expected pass); > 0 = violations found (fail).
-'
-' Test: RUN_THE_TESTS(73)
-'====================================================================
-Private Function CountInvisibleCharacters() As Long
-    On Error GoTo PROC_ERR
-
-    Dim r As Word.Range
-    Dim storyText As String
-    Dim targets As Variant
-    Dim counts() As Long
-    Dim i As Long
-    Dim total As Long
-
-    targets = Array(ChrW(&H200B), ChrW(&H200C), ChrW(&H200D), ChrW(&HFEFF), ChrW(&H2060), _
-                    ChrW(&H200E), ChrW(&H200F), ChrW(&H202A), ChrW(&H202B), ChrW(&H202C), ChrW(&H202D), ChrW(&H202E), _
-                    ChrW(&H2066), ChrW(&H2067), ChrW(&H2068), ChrW(&H2069), ChrW(&H61C))  ' zero-width characters, then the direction marks (2026-11-29)
-    ReDim counts(UBound(targets))
-
-    ' Speed-up 2026-11-30: read each story's text ONCE (was r.Text once per character, 17 copies of the whole story
-    ' out of Word: 76 s in the owner's Word, 70 s on the bench copy; now 4.6 s). Same stories, same characters,
-    ' same count (OccurrencesOf: binary compare, as Split did).
-    For Each r In ActiveDocument.StoryRanges
-        storyText = r.Text
-        For i = 0 To UBound(targets)
-            counts(i) = counts(i) + OccurrencesOf(storyText, targets(i))
-        Next i
-    Next r
-
-    For i = 0 To UBound(counts)
-        total = total + counts(i)
-    Next i
-
-    CountInvisibleCharacters = total
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountInvisibleCharacters | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountInvisibleCharacters"
     Resume PROC_EXIT
 End Function
 
@@ -3368,155 +3301,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountManualLineBreaksAndWithSpace(Optional space As Variant) As Long
-    On Error GoTo PROC_ERR
-
-    Dim fn As footnote
-    Dim totalBreaks As Long
-    Dim breaksWithSpaceBefore As Long
-    Dim i As Long
-    Dim fnIdx As Long
-    Dim content As String
-    Dim currentChar As String
-    Dim prevChar As String
-
-    totalBreaks = 0
-    breaksWithSpaceBefore = 0
-    fnIdx = 0
-
-    For Each fn In ActiveDocument.Footnotes
-        fnIdx = fnIdx + 1
-        content = fn.Range.Text
-        For i = 1 To Len(content)
-            currentChar = Mid$(content, i, 1)
-            If Asc(currentChar) = 11 Then ' Chr(11) = manual line break
-                totalBreaks = totalBreaks + 1
-                If TestHint = "" Then _
-                    TestHint = "Footnote " & fnIdx & ": " & Left(content, 50)
-                If i > 1 Then
-                    prevChar = Mid$(content, i - 1, 1)
-                    If prevChar = " " Then
-                        breaksWithSpaceBefore = breaksWithSpaceBefore + 1
-                    End If
-                End If
-            End If
-        Next i
-    Next fn
-
-    'MsgBox "Total manual line breaks: " & totalBreaks & vbCrLf & _
-    '       " of which are preceded by a space: " & breaksWithSpaceBefore, vbInformation
-    'Debug.Print "Total manual line breaks: " & totalBreaks & vbCrLf & _
-    '       " of which are preceded by a space: " & breaksWithSpaceBefore
-    If CStr(space) = " " Then
-        'Debug.Print "Space"
-        CountManualLineBreaksAndWithSpace = breaksWithSpaceBefore
-        Exit Function
-    End If
-    If IsMissing(space) Then
-        'Debug.Print "No Argument"
-        CountManualLineBreaksAndWithSpace = totalBreaks
-    Else
-        Debug.Print "Invalid Argument"
-        Stop
-    End If
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountManualLineBreaksAndWithSpace | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountManualLineBreaksAndWithSpace"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountLinefeed(Optional space As Variant) As Long
-    On Error GoTo PROC_ERR
-
-' Search in Doc
-    Dim Doc As Document
-    Dim rng As Word.Range
-    Dim findText As String
-    Dim Count As Long
-
-    If IsMissing(space) Then
-        'Debug.Print "IsMissing space"
-        findText = "^l"
-    Else
-        'Debug.Print "Space Is Not Missing"
-        findText = " {1}^l"     ' space followed by linefeed
-    End If
-    
-    ' Set the document
-    Set Doc = ActiveDocument
-       
-    ' Search in the main document content
-    Set rng = Doc.Content
-    
-    Application.ScreenUpdating = False
-    With rng.Find
-        .Text = findText
-        .Forward = True
-        .Wrap = wdFindStop
-        .Format = False
-        .MatchWildcards = True
-        
-        ' Loop through all instances and Count them
-        Do While .Execute
-            Count = Count + 1
-            If IsMissing(space) Then
-                If TestHint = "" Then TestHint = "First match: " & Left(rng.Text, 60)
-            End If
-            ' Keep Word responsive every 50
-            If Count Mod 500 = 0 Then DoEvents
-        Loop
-    End With
-
-    ' Test 33 hint pass: surface the first linefeed NOT preceded by a space.
-    ' The primary loop above can only ever match space-preceded linefeeds in
-    ' this branch, so its hint is always a passing instance - useless when
-    ' the test FAILs. Scan all ^l matches and record the first violation.
-    If Not IsMissing(space) Then
-        Dim scanRng As Word.Range
-        Dim prevChar As String
-        Set scanRng = Doc.Content
-        With scanRng.Find
-            .Text = "^l"
-            .Forward = True
-            .Wrap = wdFindStop
-            .Format = False
-            .MatchWildcards = False
-            Do While .Execute
-                If scanRng.Start > 0 Then
-                    prevChar = Doc.Range(scanRng.Start - 1, scanRng.Start).Text
-                    If prevChar <> " " Then
-                        TestHint = "page " & scanRng.Information(wdActiveEndPageNumber) & _
-                                     " : prev=" & Chr(34) & prevChar & Chr(34) & _
-                                     " ctx=" & Left(Doc.Range(scanRng.Start - 20, _
-                                         IIf(scanRng.End + 20 > Doc.Content.End, _
-                                             Doc.Content.End, scanRng.End + 20)).Text, 60)
-                        Exit Do
-                    End If
-                End If
-                scanRng.Collapse wdCollapseEnd
-            Loop
-        End With
-    End If
-    Application.ScreenUpdating = True
-    
-    ' Display the Count
-    'MsgBox "Number of matches found: " & Count
-    'Debug.Print "Number of matches found: " & Count
-    CountLinefeed = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountLinefeed | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountLinefeed"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountDeleteEmptyParagraphsBeforeHeading2() As Long
     On Error GoTo PROC_ERR
 
@@ -4002,139 +3786,6 @@ PROC_ERR:
     Resume PROC_EXIT
 End Function
 
-Private Function CountFindNumberDashNumber() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim searchPattern As String
-    Dim userInterrupt As VbMsgBoxResult
-    Dim Count As Long
-
-    searchPattern = "[0-9]{1,}-[0-9]{1,}" ' Pattern to find number-dash-number
-    Count = 0
-
-    Set rng = ActiveDocument.Content
-    With rng.Find
-        .Text = searchPattern
-        .MatchWildcards = True
-        .Forward = True
-        .Wrap = wdFindStop
-
-        Do While .Execute
-            ' Move the selection to the found text
-            rng.Select
-            Count = Count + 1
-
-            If TestHint = "" Then _
-                TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
-                             " : " & rng.Text
-            'userInterrupt = MsgBox("Found: " & rng.Text, vbOKCancel)
-
-            ' Check for user interruption
-            'If userInterrupt = vbCancel Then
-            '    MsgBox "Search interrupted. Total found: " & Count
-            '    Exit Function
-            'End If
-
-            ' Collapse the range to the end of the found text
-            rng.Collapse Direction:=wdCollapseEnd
-            rng.End = ActiveDocument.Content.End
-        
-            If Count Mod 50 = 0 Then
-                DoEvents  ' Keep UI responsive every 50 updates
-            End If
-        Loop
-    End With
-
-    CountFindNumberDashNumber = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountFindNumberDashNumber | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountFindNumberDashNumber"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountNonBreakingSpaces() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim Count As Long
-
-    Set rng = ActiveDocument.Content
-    rng.Find.ClearFormatting
-
-    With rng.Find
-        .Text = "^s"
-        .Replacement.Text = ""
-        .Forward = True
-        .Wrap = wdFindStop
-        .Format = False
-        .MatchWildcards = False
-    End With
-
-    Count = 0
-    Do While rng.Find.Execute
-        Count = Count + 1
-        rng.Collapse wdCollapseEnd
-    
-        If Count Mod 50 = 0 Then
-            DoEvents  ' Keep UI responsive every 50 updates
-        End If
-    Loop
-
-    CountNonBreakingSpaces = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountNonBreakingSpaces | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNonBreakingSpaces"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountPeriodSpaceLeftParenthesis() As Long
-    On Error GoTo PROC_ERR
-
-    Dim rng As Word.Range
-    Dim Count As Long
-
-    Set rng = ActiveDocument.Content
-    rng.Find.ClearFormatting
-    
-    With rng.Find
-        .Text = ". ("
-        .Replacement.Text = ""
-        .Forward = True
-        .Wrap = wdFindStop
-        .Format = False
-        .MatchWildcards = False
-    End With
-    
-    Count = 0
-    Do While rng.Find.Execute
-        Count = Count + 1
-        rng.Collapse wdCollapseEnd
-    
-        If Count Mod 50 = 0 Then
-            DoEvents  ' Keep UI responsive every 50 updates
-        End If
-    Loop
-    
-    CountPeriodSpaceLeftParenthesis = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountPeriodSpaceLeftParenthesis | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountPeriodSpaceLeftParenthesis"
-    Resume PROC_EXIT
-End Function
-
 Private Function CountStyleWithNumberAndSpace() As Long
     On Error GoTo PROC_ERR
 
@@ -4335,271 +3986,6 @@ Private Function FormatEmptyRunHint(runStartPara As Word.Paragraph, runLen As Lo
         & ": " & runLen & " consecutive empty paragraphs"
 End Function
 
-Private Function CountDoubleTabs() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim rng As Word.Range
-    Dim Count As Long
-
-    Count = 0
-    Set Doc = ActiveDocument
-    Set rng = Doc.Content
-
-    Do While rng.Find.Execute(findText:="^t^t", Forward:=True, Wrap:=wdFindStop)
-        Count = Count + 1
-        rng.Collapse Direction:=wdCollapseEnd ' Move the range to the end of the found text
-    Loop
-
-    CountDoubleTabs = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountDoubleTabs | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDoubleTabs"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountSpaceFollowedByCarriageReturn() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim rng As Word.Range
-    Dim Count As Long
-
-    Count = 0
-    Set Doc = ActiveDocument
-    Set rng = Doc.Content
-
-    Do While rng.Find.Execute(findText:=" ^13", Forward:=True, Wrap:=wdFindStop)
-        Count = Count + 1
-        If TestHint = "" Then TestHint = Left(rng.Paragraphs(1).Range.Text, 60)
-        rng.Collapse Direction:=wdCollapseEnd ' Move the range to the end of the found text
-    Loop
-
-    CountSpaceFollowedByCarriageReturn = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountSpaceFollowedByCarriageReturn | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpaceFollowedByCarriageReturn"
-    Resume PROC_EXIT
-End Function
-
-' RT-146a: the text of every range of one story type (footnotes and endnotes come as one story each). Empty when the story does not exist.
-Private Function StoryTextOf(ByVal wantedStory As WdStoryType) As String
-    Dim rng As Word.Range
-    On Error Resume Next
-    Set rng = ActiveDocument.StoryRanges(wantedStory)
-    If Err.Number <> 0 Then Err.Clear: Exit Function
-    On Error GoTo 0
-    Do While Not rng Is Nothing
-        StoryTextOf = StoryTextOf & rng.Text
-        Set rng = rng.NextStoryRange
-    Loop
-End Function
-
-' Non-overlapping occurrences, left to right, binary compare: the count UBound(Split(haystack, needle)) gave, without
-' Split's copy of the whole text into an array (2026-11-30). Binary compare matters: the module has Option Compare Text.
-Private Function OccurrencesOf(ByVal haystack As String, ByVal needle As String) As Long
-    Dim foundAt As Long
-    If Len(haystack) = 0 Or Len(needle) = 0 Then Exit Function
-    foundAt = InStr(1, haystack, needle, vbBinaryCompare)
-    Do While foundAt > 0
-        OccurrencesOf = OccurrencesOf + 1
-        foundAt = InStr(foundAt + Len(needle), haystack, needle, vbBinaryCompare)
-    Loop
-End Function
-
-' Test 104: C1 control characters and the replacement character in the body, footnote and endnote stories.
-Private Function CountEncodingDamage() As Long
-    On Error GoTo PROC_ERR
-    Dim storyAll As String
-    Dim c1Code As Long
-    storyAll = StoryTextOf(wdMainTextStory) & vbCr & StoryTextOf(wdFootnotesStory) & vbCr & StoryTextOf(wdEndnotesStory)
-    For c1Code = C1_FIRST_CODE To C1_LAST_CODE
-        CountEncodingDamage = CountEncodingDamage + OccurrencesOf(storyAll, ChrW(c1Code))
-    Next c1Code
-    CountEncodingDamage = CountEncodingDamage + OccurrencesOf(storyAll, ChrW(REPLACEMENT_CHARACTER_CODE))
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountEncodingDamage | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountEncodingDamage"
-    Resume PROC_EXIT
-End Function
-
-' Test 103: em dashes with a space or a no-break space right before or right after them, in the body, footnote and endnote stories.
-Private Function CountSpacedEmDashes() As Long
-    On Error GoTo PROC_ERR
-    Dim storyAll As String
-    Dim dashAt As Long
-    Dim charBefore As String
-    Dim charAfter As String
-    storyAll = StoryTextOf(wdMainTextStory) & vbCr & StoryTextOf(wdFootnotesStory) & vbCr & StoryTextOf(wdEndnotesStory)
-    ' Binary compare (2026-11-30): the module's Option Compare Text made each InStr a slow text comparison
-    ' (12.3 s, now 4.6 s on the bench copy; 296 em dashes found either way).
-    dashAt = InStr(1, storyAll, ChrW(EM_DASH_CODE), vbBinaryCompare)
-    Do While dashAt > 0
-        charBefore = "": charAfter = ""
-        If dashAt > 1 Then charBefore = Mid$(storyAll, dashAt - 1, 1)
-        If dashAt < Len(storyAll) Then charAfter = Mid$(storyAll, dashAt + 1, 1)
-        If IsSpaceBesideDash(charBefore) Or IsSpaceBesideDash(charAfter) Then CountSpacedEmDashes = CountSpacedEmDashes + 1
-        dashAt = InStr(dashAt + 1, storyAll, ChrW(EM_DASH_CODE), vbBinaryCompare)
-    Loop
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountSpacedEmDashes | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpacedEmDashes"
-    Resume PROC_EXIT
-End Function
-
-Private Function IsSpaceBesideDash(ByVal oneChar As String) As Boolean
-    IsSpaceBesideDash = (oneChar = " " Or oneChar = ChrW(NO_BREAK_SPACE_CODE))
-End Function
-
-' Test 101 (V-1): double spaces in the footnote and endnote stories.
-Private Function CountNoteDoubleSpaces() As Long
-    On Error GoTo PROC_ERR
-    CountNoteDoubleSpaces = OccurrencesOf(StoryTextOf(wdFootnotesStory), "  ") + OccurrencesOf(StoryTextOf(wdEndnotesStory), "  ")
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountNoteDoubleSpaces | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountNoteDoubleSpaces"
-    Resume PROC_EXIT
-End Function
-
-' Test 102 (V-2): Word's optional hyphen Chr(31) in the main story plus the footnotes; the split is kept for the FAIL hint.
-Private Function CountSoftHyphens() As Long
-    On Error GoTo PROC_ERR
-    Dim mainCount As Long
-    Dim noteCount As Long
-    mainCount = OccurrencesOf(StoryTextOf(wdMainTextStory), Chr(31))
-    noteCount = OccurrencesOf(StoryTextOf(wdFootnotesStory), Chr(31))
-    m_softHyphenSplit = "main " & mainCount & " (baseline 7513), footnotes " & noteCount & " (baseline 41)"
-    CountSoftHyphens = mainCount + noteCount
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountSoftHyphens | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSoftHyphens"
-    Resume PROC_EXIT
-End Function
-
-Private Function CountDoubleSpaces() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim rng As Word.Range
-    Dim doubleSpaceCount As Long
-
-    doubleSpaceCount = 0
-    Set Doc = ActiveDocument
-    Set rng = Doc.Content
-    
-    With rng.Find
-        .Text = "  " ' Double space
-        .Format = False
-        .Forward = True
-        .Wrap = wdFindStop
-        .MatchCase = False
-        .MatchWholeWord = False
-        .MatchWildcards = False
-        .MatchSoundsLike = False
-        .MatchAllWordForms = False
-        
-        Do While .Execute
-            doubleSpaceCount = doubleSpaceCount + 1
-            rng.Collapse wdCollapseEnd
-        Loop
-    End With
-    
-    CountDoubleSpaces = doubleSpaceCount
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountDoubleSpaces | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountDoubleSpaces"
-    Resume PROC_EXIT
-End Function
-
-'=========================================================================
-' CountSpaceBeforePunctuation  (Test 90)
-'
-' Rule: no space immediately before a closing punctuation mark anywhere
-' in the document - , . : ; ! ? or a closing paren. Caught as a recurring
-' typo pattern during R15 WEBU review (Isaiah 36:1, 39:3 both had
-' "King Hezekiah , Sennacherib"/"King Hezekiah , and asked" - a stray
-' space left behind by an edit). Opening marks ("(", curly open-quotes)
-' and apostrophes are deliberately NOT checked here - a space before
-' those is often legitimate, and apostrophe-spacing is already covered
-' by the separate contractions tests (56-65).
-'
-' Returns Long Count of violations. Expected = 0. First violation
-' populates TestHint with the offending mark and page/snippet context,
-' so a FAIL is immediately actionable with Word's own Find (Ctrl+F,
-' paste the snippet) - same convention as every other Count* test here.
-'=========================================================================
-Private Function CountSpaceBeforePunctuation() As Long
-    On Error GoTo PROC_ERR
-
-    Dim Doc As Document
-    Dim rng As Word.Range
-    Dim Count As Long
-    Dim marks As Variant
-    Dim i As Long
-
-    marks = Array(",", ".", ":", ";", "!", "?", ")")
-    Count = 0
-    Set Doc = ActiveDocument
-
-    For i = 0 To UBound(marks)
-        Set rng = Doc.Content
-
-        With rng.Find
-            .Text = " " & marks(i)
-            .Replacement.Text = ""
-            .Forward = True
-            .Wrap = wdFindStop
-            .Format = False
-            .MatchCase = False
-            .MatchWholeWord = False
-            .MatchWildcards = False
-            .MatchSoundsLike = False
-            .MatchAllWordForms = False
-        End With
-
-        Do While rng.Find.Execute
-            Count = Count + 1
-            If TestHint = "" Then
-                TestHint = "page " & rng.Information(wdActiveEndPageNumber) & _
-                    ": space before '" & marks(i) & "' - " & Left(rng.Paragraphs(1).Range.Text, 60)
-            End If
-            rng.Collapse wdCollapseEnd
-
-            If Count Mod 50 = 0 Then DoEvents  ' Keep UI responsive every 50 updates
-        Loop
-    Next i
-
-    CountSpaceBeforePunctuation = Count
-
-PROC_EXIT:
-    Exit Function
-PROC_ERR:
-    Debug.Print "ERROR in aeBibleClass.CountSpaceBeforePunctuation | Erl: " & Erl _
-        & " | Err: " & Err.Number & " | " & Err.Description
-    NoteFunctionError "CountSpaceBeforePunctuation"
-    Resume PROC_EXIT
-End Function
-
 '=========================================================================
 ' CountSequentialVerseNumberViolations  (Test 91)
 '
@@ -4634,73 +4020,6 @@ PROC_ERR:
         & " | Err: " & Err.Number & " | " & Err.Description
     NoteFunctionError "CountSequentialVerseNumberViolations"
 End Function
-
-' Function to Count occurrences of a substring in a string
-Private Function CountOccurrences(ByVal text As String, ByVal substring As String) As Long
-    Dim pos, Count As Long
-    pos = 1
-    Count = 0
-    Do While InStr(pos, text, substring) > 0
-        pos = InStr(pos, text, substring) + Len(substring)
-        Count = Count + 1
-    Loop
-    
-    CountOccurrences = Count
-End Function
-
-' Count double spaces inside shapes, including those within groups, with error handling
-Private Function CountDoubleSpacesInShapes() As Long
-    Dim Doc As Document
-    Dim shp As shape
-    Dim groupShp As shape
-    Dim doubleSpaceCount As Long
-
-    doubleSpaceCount = 0
-    Set Doc = ActiveDocument
-    
-    On Error Resume Next  ' Ignore errors and continue
-    For Each shp In Doc.Shapes
-        Call ProcessShape(shp, doubleSpaceCount)
-    Next shp
-    On Error GoTo 0  ' Turn off error handling
-    
-    ' Display the Count of double spaces in shapes
-    CountDoubleSpacesInShapes = doubleSpaceCount
-End Function
-
-Private Sub ProcessShape(ByVal shp As shape, ByRef doubleSpaceCount As Long)
-    Dim textRange As Word.Range
-    Dim shapeText As String
-    
-    ' Check if the shape has a text frame
-    If shp.Type = msoGroup Then
-        ' Process each shape within the group
-        Dim groupShp As shape
-        For Each groupShp In shp.GroupItems
-            Call ProcessShape(groupShp, doubleSpaceCount)
-        Next groupShp
-    Else
-        If Not shp.TextFrame Is Nothing Then
-            If shp.TextFrame.HasText Then
-                ' Get the text range within the shape
-                Set textRange = shp.TextFrame.textRange
-                ' Get the text content of the shape
-                shapeText = textRange.Text
-                ' Count double spaces in the shape's text
-                doubleSpaceCount = doubleSpaceCount + CountOccurrences(shapeText, "  ")
-            End If
-        ElseIf Not shp.TextFrame2 Is Nothing Then
-            If shp.TextFrame2.HasText Then
-                ' Get the text range within the shape
-                Set textRange = shp.TextFrame2.textRange
-                ' Get the text content of the shape
-                shapeText = textRange.Text
-                ' Count double spaces in the shape's text
-                doubleSpaceCount = doubleSpaceCount + CountOccurrences(shapeText, "  ")
-            End If
-        End If
-    End If
-End Sub
 
 '===============================================================================
 ' Procedure : CountNumericOrdinals
