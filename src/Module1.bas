@@ -1382,3 +1382,145 @@ Public Sub RT142_InsertBackMatterInDocm()
     Debug.Print "InsertBackMatter: " & nParas & " paragraph(s) (-1 = refused or failed: " & basRwbFrontMatter.FrontMatterLastError() & ")"
 End Sub
 
+'==============================================================================
+' FU-190 (owner 2027-01-01): four Words of Jesus (WoJ) style slips found by the WoJ quotation scan of the 1.1.1 release.
+'   Matt 19:1   "the" (narration) carries the WoJ style          -> the style of the narration around it
+'   Matt 6:10   "Y" of "Your Kingdom come" is not WoJ           -> the style of the rest of the prayer
+'   Matt 6:10   "Your will be done " is not WoJ                 -> the style of the rest of the prayer
+'   1 Tim 5:18  the quotation "The laborer ..." is WoJ (owner: not intended) -> the style of the narration before it
+'   John 8:58   the closing double mark after "I am." is missing (WEB has it) -> inserted, in the style of the "." before it
+'               (owner 2027-01-01: add it; the 1.1.1 text fingerprint moves, the only TEXT change of this routine)
+' Each piece gets the character style of a reference character next to it (so EmphasisRed or Words of Jesus is kept as
+' the verse has it). Only John 8:58 changes the text. Default is a dry run; the owner saves the docm.
+'   FixWordsOfJesusFU190          report only
+'   FixWordsOfJesusFU190 True     apply, then report the character-style sequence of each verse
+'==============================================================================
+Public Sub FixWordsOfJesusFU190(Optional ByVal applyFix As Boolean = False)
+    Dim lq As String
+    Dim rq As String
+    Dim okCount As Long
+    On Error GoTo PROC_ERR
+    lq = ChrW(8220)
+    rq = ChrW(8221)
+    Debug.Print "FU-190 Words of Jesus fixes - " & IIf(applyFix, "APPLY", "DRY RUN (nothing is changed)")
+    okCount = okCount - WojSlipFixed("Matt 19:1", "departed from Galilee and came into the borders of Judea", _
+        "the", "borders", applyFix)
+    okCount = okCount - WojSlipFixed("Matt 6:10 (Y)", "Your Kingdom come. Your will be done on earth as it is in heaven.", _
+        "Y", "our Kingdom", applyFix)
+    okCount = okCount - WojSlipFixed("Matt 6:10 (Your will be done)", _
+        "Your Kingdom come. Your will be done on earth as it is in heaven.", "Your will be done ", "on earth", applyFix)
+    okCount = okCount - WojSlipFixed("1 Tim 5:18", "And, " & lq & "The laborer is worthy of his wages." & rq, _
+        lq & "The laborer is worthy of his wages." & rq, "And", applyFix)
+    okCount = okCount - ClosingMarkAdded("John 8:58", "before Abraham came into existence, I am.", rq, applyFix)
+    Debug.Print "FU-190: " & okCount & " of 5 pieces " & IIf(applyFix, "fixed or already right", "found and checked")
+PROC_EXIT:
+    Exit Sub
+PROC_ERR:
+    Debug.Print "ERROR in FixWordsOfJesusFU190 | Err: " & Err.Number & " | " & Err.Description
+    Resume PROC_EXIT
+End Sub
+
+' One slip: the anchor must occur exactly once in the main text; the piece and the reference are found inside it.
+' Returns True when the piece was found (and, with applyFix, now has the reference's character style).
+Private Function WojSlipFixed(ByVal label As String, ByVal anchorText As String, ByVal pieceText As String, _
+        ByVal refText As String, ByVal applyFix As Boolean) As Boolean
+    Dim anchorRng As Word.Range
+    Dim pieceRng As Word.Range
+    Dim refRng As Word.Range
+    Dim wanted As String
+    Set anchorRng = UniqueAnchor(anchorText, label)
+    If anchorRng Is Nothing Then Exit Function
+    Set pieceRng = InnerRange(anchorRng, pieceText, Len(pieceText))
+    Set refRng = InnerRange(anchorRng, refText, 1)
+    If pieceRng Is Nothing Or refRng Is Nothing Then
+        Debug.Print "FAIL  " & label & ": piece or reference not found inside the anchor"
+        Exit Function
+    End If
+    wanted = CharStyleName(refRng)
+    Debug.Print "      " & label & ": piece [" & pieceText & "] now " & StyleRuns(pieceRng) & "; wanted " & wanted
+    If applyFix Then pieceRng.Style = ActiveDocument.Styles(wanted)
+    Debug.Print "      " & label & " verse: " & StyleRuns(anchorRng.Paragraphs(1).Range)
+    WojSlipFixed = True
+End Function
+
+' John 8:58: the mark after the anchor, in the character style of the anchor's last character; nothing when it is there.
+' Returns True when the anchor was found (and, with applyFix, the mark now follows it).
+Private Function ClosingMarkAdded(ByVal label As String, ByVal anchorText As String, ByVal markText As String, _
+        ByVal applyFix As Boolean) As Boolean
+    Dim anchorRng As Word.Range
+    Dim markRng As Word.Range
+    Dim wanted As String
+    Set anchorRng = UniqueAnchor(anchorText, label)
+    If anchorRng Is Nothing Then Exit Function
+    wanted = CharStyleName(ActiveDocument.Range(anchorRng.End - 1, anchorRng.End))
+    Set markRng = ActiveDocument.Range(anchorRng.End, anchorRng.End + 1)
+    If markRng.Text = markText Then
+        Debug.Print "      " & label & ": the mark is there already (" & CharStyleName(markRng) & ")"
+    Else
+        Debug.Print "      " & label & ": the mark is missing; it gets " & wanted
+        If applyFix Then
+            Set markRng = ActiveDocument.Range(anchorRng.End, anchorRng.End)
+            markRng.InsertAfter markText
+            markRng.Style = ActiveDocument.Styles(wanted)
+        End If
+    End If
+    Debug.Print "      " & label & " verse: " & StyleRuns(anchorRng.Paragraphs(1).Range)
+    ClosingMarkAdded = True
+End Function
+
+' The one range of the main text that holds anchorText (case and characters exact), or Nothing (with the reason).
+Private Function UniqueAnchor(ByVal anchorText As String, ByVal label As String) As Word.Range
+    Dim searchRng As Word.Range
+    Dim firstRng As Word.Range
+    Dim anchorCount As Long
+    Set searchRng = ActiveDocument.Content
+    With searchRng.Find
+        .ClearFormatting
+        .Text = anchorText
+        .MatchCase = True
+        .MatchWildcards = False
+        .Forward = True
+        .Wrap = wdFindStop
+        Do While .Execute
+            anchorCount = anchorCount + 1
+            If anchorCount = 1 Then Set firstRng = searchRng.Duplicate
+            searchRng.Collapse wdCollapseEnd
+        Loop
+    End With
+    If anchorCount <> 1 Then
+        Debug.Print "FAIL  " & label & ": the anchor is found " & anchorCount & " times (expected once): " & anchorText
+        Exit Function
+    End If
+    Set UniqueAnchor = firstRng
+End Function
+
+' The part of outerRng that starts where innerText first occurs in it, keepLength characters long; Nothing if absent.
+Private Function InnerRange(ByVal outerRng As Word.Range, ByVal innerText As String, ByVal keepLength As Long) As Word.Range
+    Dim atPos As Long
+    Dim innerRng As Word.Range
+    atPos = InStr(1, outerRng.Text, innerText, vbBinaryCompare)
+    If atPos = 0 Then Exit Function
+    Set innerRng = ActiveDocument.Range(outerRng.Start + atPos - 1, outerRng.Start + atPos - 1 + keepLength)
+    If innerRng.Text <> Left$(innerText, keepLength) Then Exit Function
+    Set InnerRange = innerRng
+End Function
+
+' The character style of the first character of a range ("Default Paragraph Font" when none is applied).
+Private Function CharStyleName(ByVal someRng As Word.Range) As String
+    CharStyleName = someRng.Characters(1).CharacterStyle.NameLocal
+End Function
+
+' The character styles of a range as runList: [style]text[style]text ...
+Private Function StyleRuns(ByVal someRng As Word.Range) As String
+    Dim oneChar As Word.Range
+    Dim styleNow As String
+    Dim styleBefore As String
+    Dim runList As String
+    For Each oneChar In someRng.Characters
+        styleNow = CharStyleName(oneChar)
+        If styleNow <> styleBefore Then runList = runList & "[" & styleNow & "]"
+        runList = runList & Replace(oneChar.Text, vbCr, "")
+        styleBefore = styleNow
+    Next oneChar
+    StyleRuns = runList
+End Function

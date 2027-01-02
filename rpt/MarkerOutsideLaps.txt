@@ -1,8 +1,8 @@
-FindMarkerStyleOutsideVerseText 2027-01-01 11:21:52 | Blank Bible Copy.docm | power AC 77% | canary style 10.51 ms/read, Count 0.01 ms/read
-para   5000 (non-VT scanned   549) | lap 5.60 s = para 0.45 + first 0.01 + Count 0.45 + scan 4.69 + hit 0.00 | scan chars 12
-para  10000 (non-VT scanned   803) | lap 2.79 s = para 0.42 + first 0.01 + Count 0.10 + scan 2.26 + hit 0.00 | scan chars 12
-para  15000 (non-VT scanned  1068) | lap 2.87 s = para 0.44 + first 0.00 + Count 0.09 + scan 2.34 + hit 0.00 | scan chars 0
-para  20000 (non-VT scanned  1519) | lap 6.07 s = para 0.62 + first 0.00 + Count 0.22 + scan 5.24 + hit 0.00 | scan chars 0
-para  25000 (non-VT scanned  1918) | lap 5.77 s = para 0.60 + first 0.00 + Count 0.18 + scan 4.99 + hit 0.00 | scan chars 0
-para  30000 (non-VT scanned  2123) | lap 3.69 s = para 0.72 + first 0.00 + Count 0.13 + scan 2.85 + hit 0.00 | scan chars 0
-DONE | paragraphs 34079 | non-VT scanned 2977 | hits 0 | walk 38.6 s = para 3.8 + first 0.0 + Count 2.5 + scan 32.4 + hit 0.0 (rest = lap-line writes) | scan chars total 60 | fast-path paragraphs 2972
+FindMarkerStyleOutsideVerseText 2027-01-01 17:25:56 | Blank Bible Copy.docm | power AC 100% | canary style 11.09 ms/read, Count 0.01 ms/read
+para   5000 (non-VT scanned   549) | lap 7.87 s = para 0.69 + first 0.01 + Count 0.62 + scan 6.54 + hit 0.00 | scan chars 12
+para  10000 (non-VT scanned   803) | lap 3.80 s = para 0.59 + first 0.01 + Count 0.13 + scan 3.06 + hit 0.00 | scan chars 12
+para  15000 (non-VT scanned  1068) | lap 4.43 s = para 0.75 + first 0.00 + Count 0.14 + scan 3.54 + hit 0.00 | scan chars 0
+para  20000 (non-VT scanned  1519) | lap 5.72 s = para 0.54 + first 0.00 + Count 0.21 + scan 4.97 + hit 0.00 | scan chars 0
+para  25000 (non-VT scanned  1918) | lap 5.06 s = para 0.53 + first 0.00 + Count 0.16 + scan 4.38 + hit 0.00 | scan chars 0
+para  30000 (non-VT scanned  2123) | lap 2.86 s = para 0.56 + first 0.00 + Count 0.09 + scan 2.21 + hit 0.00 | scan chars 0
+DONE | paragraphs 34079 | non-VT scanned 2977 | hits 0 | walk 43.1 s = para 4.3 + first 0.1 + Count 2.6 + scan 36.2 + hit 0.0 (rest = lap-line writes) | scan chars total 60 | fast-path paragraphs 2972

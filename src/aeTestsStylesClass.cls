@@ -20,6 +20,7 @@ Option Compare Text
 ' of this class.
 
 Private m_sharedState As aeTestStateClass   ' the First-hit hint and the function error (aeBibleClass shares its own: UseState)
+Private m_wojProblemList As String          ' Test 110: every problem of the last run, one per line (WordsOfJesusProblemList)
 
 Private Const THEME_COLOR_NONE As Long = -1          ' wdThemeColorNone (Test 44)
 Private Const BOOK_LINK_STYLE As String = "BookHyperlink"   ' Test 46: the style, font and size every such run carries
@@ -37,6 +38,40 @@ Private Type ColorTally
     anomalyN As Long
     skippedN As Long
     biSkippedN As Long
+End Type
+' Test 110 (FU-190): the Words of Jesus red letters against the quotation marks.
+Private Const WOJ_STYLE As String = "Words of Jesus"
+Private Const WOJ_EMPHASIS_STYLE As String = "EmphasisRed"   ' red too; the export writes it as Words of Jesus
+Private Const WOJ_VERSE_STYLE As String = "VerseText"
+Private Const WOJ_RED As String = "r"
+Private Const WOJ_BLACK As String = "b"
+Private Const WOJ_SPEECH_BOOKS As String = "|MATTHEW|MARK|LUKE|JOHN|ACTS|1 CORINTHIANS|2 CORINTHIANS|REVELATION|"
+Private Const WOJ_NEUTRAL_PLAIN As String = " 0123456789,.;:!?"   ' with tab, paragraph mark, footnote mark, no-break space
+Private Const WOJ_CLOSE_AFTER As String = ".,;:!?"   ' a closing single mark after one of these (or a dash) ends a quotation
+Private Const WOJ_SNIPPET As Long = 40
+Private Const WOJ_RUN_LIMIT As Long = 20000      ' red runs (2,225 in the 1.1.1 OSIS)
+Private Const WOJ_BOOK_LIMIT As Long = 200       ' Heading 1 paragraphs (66 books)
+Private Const WOJ_LIMIT_ERROR As Long = 514      ' Err.Raise vbObjectError + this: more red runs than WOJ_RUN_LIMIT
+Private Const QUOTE_DOUBLE_OPEN As Long = 8220
+Private Const QUOTE_DOUBLE_CLOSE As Long = 8221
+Private Const QUOTE_SINGLE_OPEN As Long = 8216
+Private Const QUOTE_SINGLE_CLOSE As Long = 8217
+Private Const DASH_EM As Long = 8212
+Private Const NO_BREAK_SPACE As Long = 160
+Private Const NARROW_NO_BREAK_SPACE As Long = 8239   ' U+202F: the space after every verse number in the docm
+Private Const FOOTNOTE_MARK_CHAR As Long = 2      ' the character a footnote reference has in Range.Text
+Private Const WORD_OPTIONAL_HYPHEN As Long = 31    ' Word's soft hyphen in Range.Text (John 16:12 "can-not": unstyled, invisible)
+Private Const SOFT_HYPHEN As Long = 173            ' U+00AD
+
+' Test 110: what is known at the end of the last red paragraph, and the count of problems.
+Private Type WojSpeech
+    lastKind As String      ' WOJ_RED or WOJ_BLACK: the last segment that was not neutral
+    lastText As String
+    depth As Long           ' open quotation marks of the speech
+    paraEnd As Long         ' the end of the last paragraph checked (-1 before the first)
+    book As String
+    lastBook As String
+    problems As Long
 End Type
 
 ' Tests 5, 75 to 78: one more violation, its line for the Immediate list and (if no hint yet) the First-hit hint ("" = none).
@@ -1268,6 +1303,365 @@ End Function
 '=========================================================================
 Private Function IsWordResetOnLoadStyle(ByVal StyleName As String) As Boolean
     IsWordResetOnLoadStyle = (StrComp(StyleName, "Default Paragraph Font", vbTextCompare) = 0)
+End Function
+
+'=========================================================================
+' Test 110 (FU-190, owner 2027-01-01): the Words of Jesus (WoJ) red letters line up with the quotation marks. The red runs
+' (character styles "Words of Jesus" and "EmphasisRed") of the VerseText paragraphs are joined across gaps of spaces,
+' punctuation, verse numbers and footnote marks; then every change between red and black text is checked:
+'   enters    black -> red inside a verse must follow an opening mark (or the red text starts with one);
+'   leaves    red -> black must follow a closing mark or a dash (or the black text starts with one);
+'   starts    a verse that starts red without an opening mark must continue a speech still open (quotation depth > 0);
+'   open      a speech left open at the end of a verse must go on red in the next verse;
+'   book      red text only in Matthew, Mark, Luke, John, Acts, 1 and 2 Corinthians and Revelation.
+' The depth counts the opening marks and the closing marks of the red text (a closing single mark only after
+' punctuation: "kings' houses" is an apostrophe); a verse that continues a speech may open again with a double mark.
+' Found by the owner at Matt 19:1 ("the" in red), during the KDP release; the scan of the 1.1.1 docx found Matt 6:10
+' (twice) and 1 Tim 5:18 as well, and John 8:58 (its closing mark is missing from the text). Each problem goes to the
+' Immediate window; the first is the hint (page, book and the words).
+'=========================================================================
+Public Function CountWordsOfJesusQuoteMismatches() As Long
+    Dim redStarts() As Long
+    Dim redEnds() As Long
+    Dim redCount As Long
+    Dim bookStarts() As Long
+    Dim bookNames() As String
+    Dim bookCount As Long
+    Dim speech As WojSpeech
+    On Error GoTo PROC_ERR
+    m_wojProblemList = ""
+    CollectRedRuns redStarts, redEnds, redCount
+    CollectBookHeadings bookStarts, bookNames, bookCount
+    speech.lastKind = WOJ_BLACK
+    speech.paraEnd = -1
+    CheckAllWojParagraphs redStarts, redEnds, redCount, bookStarts, bookNames, bookCount, speech
+    Debug.Print "CountWordsOfJesusQuoteMismatches: " & redCount & " red runs, " & speech.problems & " problem(s)"
+    CountWordsOfJesusQuoteMismatches = speech.problems
+PROC_EXIT:
+    Exit Function
+PROC_ERR:
+    Debug.Print "ERROR in aeTestsStylesClass.CountWordsOfJesusQuoteMismatches | Err: " & Err.Number & " | " & Err.Description
+    m_sharedState.NoteFunctionError "CountWordsOfJesusQuoteMismatches"
+    CountWordsOfJesusQuoteMismatches = -1
+    Resume PROC_EXIT
+End Function
+
+' Test 110: the problems of the last run, one per line (rule: page, book: words); the same lines as the Immediate window.
+Public Property Get WordsOfJesusProblemList() As String
+    WordsOfJesusProblemList = m_wojProblemList
+End Property
+
+' Test 110: each VerseText paragraph that holds red runs, in document order, with the runs inside it.
+Private Sub CheckAllWojParagraphs(ByRef redStarts() As Long, ByRef redEnds() As Long, ByVal redCount As Long, _
+        ByRef bookStarts() As Long, ByRef bookNames() As String, ByVal bookCount As Long, ByRef speech As WojSpeech)
+    Dim runIndex As Long
+    Dim lastRun As Long
+    Dim bookIndex As Long
+    Dim paraRng As Word.Range
+    runIndex = 1
+    Do While runIndex <= redCount
+        Set paraRng = ActiveDocument.Range(redStarts(runIndex), redStarts(runIndex)).Paragraphs(1).Range
+        lastRun = runIndex
+        Do While lastRun < redCount
+            If redStarts(lastRun + 1) >= paraRng.End Then Exit Do
+            lastRun = lastRun + 1
+        Loop
+        If paraRng.Paragraphs(1).Style = WOJ_VERSE_STYLE Then
+            Do While bookIndex < bookCount
+                If bookStarts(bookIndex + 1) > paraRng.Start Then Exit Do
+                bookIndex = bookIndex + 1
+            Loop
+            If bookIndex > 0 Then speech.book = bookNames(bookIndex)
+            CheckWojParagraph paraRng, redStarts, redEnds, runIndex, lastRun, speech
+        End If
+        runIndex = lastRun + 1
+        If redEnds(lastRun) > paraRng.End Then   ' a run across the paragraph mark: its rest belongs to the next paragraph
+            redStarts(lastRun) = paraRng.End
+            runIndex = lastRun
+        End If
+    Loop
+    If WojSpeechOpen(speech) Then NoteWojProblem speech, Nothing, "open", speech.lastText
+End Sub
+
+' Test 110: the last red text of a verse leaves a speech open (quotation depth > 0, no closing mark at its end).
+Private Function WojSpeechOpen(ByRef speech As WojSpeech) As Boolean
+    If speech.lastKind <> WOJ_RED Or speech.depth = 0 Then Exit Function
+    WojSpeechOpen = Not HasWojMark(Right$(WojTrim(speech.lastText), 2), WojClosingMarks())
+End Function
+
+' Test 110: a VerseText paragraph with words between two positions (a heading between two verses of a speech is not one).
+Private Function WojGapHasVerse(ByVal fromPos As Long, ByVal toPos As Long) As Boolean
+    Dim gapPara As Word.Paragraph
+    If fromPos < 0 Then   ' the first paragraph of the run: nothing before it
+        WojGapHasVerse = True
+        Exit Function
+    End If
+    If toPos <= fromPos Then Exit Function
+    For Each gapPara In ActiveDocument.Range(fromPos, toPos).Paragraphs
+        If gapPara.Style = WOJ_VERSE_STYLE And Not IsWojNeutral(gapPara.Range.Text) Then
+            WojGapHasVerse = True
+            Exit Function
+        End If
+    Next gapPara
+End Function
+
+' Test 110: one paragraph. A speech left open before it goes on only in the paragraph right after; then its segments.
+Private Sub CheckWojParagraph(ByVal paraRng As Word.Range, ByRef redStarts() As Long, ByRef redEnds() As Long, _
+        ByVal firstRun As Long, ByVal lastRun As Long, ByRef speech As WojSpeech)
+    Dim paraText As String
+    Dim segKinds() As String
+    Dim segTexts() As String
+    Dim segCount As Long
+    If speech.book <> speech.lastBook Or WojGapHasVerse(speech.paraEnd, paraRng.Start) Then
+        If WojSpeechOpen(speech) Then NoteWojProblem speech, Nothing, "open", speech.lastText
+        speech.lastKind = WOJ_BLACK
+        speech.depth = 0
+    End If
+    paraText = paraRng.Text
+    BuildWojSegments paraRng.Start, paraText, redStarts, redEnds, firstRun, lastRun, segKinds, segTexts, segCount
+    CheckWojSegments paraRng, segKinds, segTexts, segCount, speech
+    speech.paraEnd = paraRng.End
+    speech.lastBook = speech.book
+End Sub
+
+' Test 110: the paragraph as black and red segments, without the neutral ones (spaces, punctuation, verse numbers, marks).
+Private Sub BuildWojSegments(ByVal wojParaStart As Long, ByVal paraText As String, ByRef redStarts() As Long, _
+        ByRef redEnds() As Long, ByVal firstRun As Long, ByVal lastRun As Long, ByRef segKinds() As String, _
+        ByRef segTexts() As String, ByRef segCount As Long)
+    Dim runIndex As Long
+    Dim atPos As Long
+    Dim runEnd As Long
+    ReDim segKinds(1 To (lastRun - firstRun + 1) * 2 + 1)
+    ReDim segTexts(1 To (lastRun - firstRun + 1) * 2 + 1)
+    atPos = wojParaStart
+    For runIndex = firstRun To lastRun
+        AddWojSegment WOJ_BLACK, Mid$(paraText, atPos - wojParaStart + 1, redStarts(runIndex) - atPos), segKinds, segTexts, segCount
+        runEnd = redEnds(runIndex)
+        If runEnd > wojParaStart + Len(paraText) Then runEnd = wojParaStart + Len(paraText)
+        AddWojSegment WOJ_RED, Mid$(paraText, redStarts(runIndex) - wojParaStart + 1, runEnd - redStarts(runIndex)), _
+            segKinds, segTexts, segCount
+        atPos = runEnd
+    Next runIndex
+    AddWojSegment WOJ_BLACK, Mid$(paraText, atPos - wojParaStart + 1), segKinds, segTexts, segCount
+End Sub
+
+' Test 110: a segment is added unless it is neutral; two of the same kind in a row are one.
+Private Sub AddWojSegment(ByVal segKind As String, ByVal segText As String, ByRef segKinds() As String, _
+        ByRef segTexts() As String, ByRef segCount As Long)
+    If IsWojNeutral(segText) Then Exit Sub
+    If segCount > 0 Then
+        If segKinds(segCount) = segKind Then
+            segTexts(segCount) = segTexts(segCount) & segText
+            Exit Sub
+        End If
+    End If
+    segCount = segCount + 1
+    segKinds(segCount) = segKind
+    segTexts(segCount) = segText
+End Sub
+
+' Test 110: the rules at each change between black and red (see the function header).
+Private Sub CheckWojSegments(ByVal paraRng As Word.Range, ByRef segKinds() As String, ByRef segTexts() As String, _
+        ByVal segCount As Long, ByRef speech As WojSpeech)
+    Dim segIndex As Long
+    Dim atStart As Boolean
+    For segIndex = 1 To segCount
+        atStart = (segIndex = 1)
+        If segKinds(segIndex) = WOJ_RED Then
+            CheckWojRedSegment paraRng, segTexts(segIndex), atStart, speech
+        ElseIf speech.lastKind = WOJ_RED Then
+            CheckWojLeave paraRng, segTexts(segIndex), atStart, speech
+        End If
+        speech.lastKind = segKinds(segIndex)
+        speech.lastText = segTexts(segIndex)
+    Next segIndex
+End Sub
+
+' Test 110: a red segment: its book, how it is entered, and the quotation depth after it.
+Private Sub CheckWojRedSegment(ByVal paraRng As Word.Range, ByVal segText As String, ByVal atStart As Boolean, _
+        ByRef speech As WojSpeech)
+    Dim opens As Boolean
+    Dim baseDepth As Long
+    If InStr(1, WOJ_SPEECH_BOOKS, "|" & UCase$(speech.book) & "|", vbBinaryCompare) = 0 Then
+        NoteWojProblem speech, paraRng, "book", segText
+    End If
+    opens = HasWojMark(Left$(WojTrim(segText), 2), WojOpeningMarks())
+    If speech.lastKind = WOJ_BLACK And Not atStart And Not opens Then
+        If Not HasWojMark(Right$(WojTrim(speech.lastText), 1), WojOpeningMarks()) Then
+            NoteWojProblem speech, paraRng, "enters", segText
+        End If
+    End If
+    If atStart And Not opens And (speech.lastKind = WOJ_BLACK Or speech.depth = 0) Then
+        NoteWojProblem speech, paraRng, "starts", segText
+    End If
+    If speech.lastKind = WOJ_RED Or Not opens Then baseDepth = speech.depth
+    speech.depth = WojDepthAfter(baseDepth, segText, atStart And speech.lastKind = WOJ_RED)
+End Sub
+
+' Test 110: red -> black must follow a closing mark or a dash; a verse that starts black leaves only an open speech.
+Private Sub CheckWojLeave(ByVal paraRng As Word.Range, ByVal segText As String, ByVal atStart As Boolean, _
+        ByRef speech As WojSpeech)
+    Dim closes As Boolean
+    closes = HasWojMark(Right$(WojTrim(speech.lastText), 2), WojClosingMarks()) _
+        Or HasWojMark(Left$(WojTrim(segText), 1), WojClosingMarks())
+    If Not closes And (Not atStart Or speech.depth > 0) Then NoteWojProblem speech, paraRng, "leaves", speech.lastText
+    If closes Then speech.depth = 0
+End Sub
+
+' Test 110: the quotation depth after a red text. A closing single mark counts only after punctuation (else an
+' apostrophe); a continued speech may open its verse again with a double mark without going deeper.
+Private Function WojDepthAfter(ByVal startDepth As Long, ByVal segText As String, ByVal continued As Boolean) As Long
+    Dim trimmed As String
+    Dim charIndex As Long
+    Dim depthNow As Long
+    depthNow = startDepth
+    trimmed = WojTrim(segText)
+    For charIndex = 1 To Len(trimmed)   ' character codes, not "=": the class compares text by locale (Option Compare Text)
+        Select Case AscW(Mid$(trimmed, charIndex, 1))
+        Case QUOTE_SINGLE_OPEN
+            depthNow = depthNow + 1
+        Case QUOTE_DOUBLE_OPEN
+            If Not (charIndex = 1 And continued And depthNow >= 1) Then depthNow = depthNow + 1
+        Case QUOTE_DOUBLE_CLOSE
+            If depthNow > 0 Then depthNow = depthNow - 1
+        Case QUOTE_SINGLE_CLOSE
+            If charIndex > 1 Then
+                If InStr(1, WOJ_CLOSE_AFTER & ChrW(DASH_EM), Mid$(trimmed, charIndex - 1, 1), vbBinaryCompare) > 0 Then
+                    If depthNow > 0 Then depthNow = depthNow - 1
+                End If
+            End If
+        End Select
+    Next charIndex
+    WojDepthAfter = depthNow
+End Function
+
+' Test 110: one problem to the Immediate window; the first is the hint.
+Private Sub NoteWojProblem(ByRef speech As WojSpeech, ByVal paraRng As Word.Range, ByVal ruleName As String, _
+        ByVal segText As String)
+    Dim hintPlace As String
+    speech.problems = speech.problems + 1
+    If paraRng Is Nothing Then   ' an open speech: reported at the verse where it was left open
+        Set paraRng = ActiveDocument.Range(speech.paraEnd - 1, speech.paraEnd - 1)
+        hintPlace = speech.lastBook
+    Else
+        hintPlace = speech.book
+    End If
+    hintPlace = "page " & paraRng.Information(wdActiveEndAdjustedPageNumber) & ", " & hintPlace
+    Debug.Print "  Test 110 " & ruleName & ": " & hintPlace & ": " & Left$(WojTrim(segText), WOJ_SNIPPET)
+    m_wojProblemList = m_wojProblemList & ruleName & ": " & hintPlace & ": " & Left$(WojTrim(segText), WOJ_SNIPPET) & vbLf
+    If m_sharedState.TestHint = "" Then
+        m_sharedState.TestHint = hintPlace & ": " & ruleName & " [" & Left$(WojTrim(segText), WOJ_SNIPPET) & "]"
+    End If
+End Sub
+
+' Test 110: every run of the two red character styles, in document order, touching runs joined.
+Private Sub CollectRedRuns(ByRef redStarts() As Long, ByRef redEnds() As Long, ByRef redCount As Long)
+    Dim styleIndex As Long
+    Dim searchRng As Word.Range
+    ReDim redStarts(1 To WOJ_RUN_LIMIT)
+    ReDim redEnds(1 To WOJ_RUN_LIMIT)
+    For styleIndex = 1 To 2
+        Set searchRng = ActiveDocument.Content
+        With searchRng.Find
+            .ClearFormatting
+            .Text = ""
+            .Format = True
+            .Style = ActiveDocument.Styles(IIf(styleIndex = 1, WOJ_STYLE, WOJ_EMPHASIS_STYLE))
+            .Forward = True
+            .Wrap = wdFindStop
+            Do While .Execute
+                If redCount >= WOJ_RUN_LIMIT Then Err.Raise vbObjectError + WOJ_LIMIT_ERROR, , "more red runs than the limit"
+                AddRedRun searchRng.Start, searchRng.End, redStarts, redEnds, redCount
+                searchRng.Collapse wdCollapseEnd
+            Loop
+        End With
+    Next styleIndex
+End Sub
+
+' Test 110: a red run in its place by start (the second style's runs go between the first's), joined to a run it touches.
+Private Sub AddRedRun(ByVal runStart As Long, ByVal runEnd As Long, ByRef redStarts() As Long, ByRef redEnds() As Long, _
+        ByRef redCount As Long)
+    Dim slot As Long
+    Dim moveIndex As Long
+    slot = redCount + 1
+    Do While slot > 1
+        If redStarts(slot - 1) <= runStart Then Exit Do
+        slot = slot - 1
+    Loop
+    If slot > 1 Then
+        If redEnds(slot - 1) >= runStart Then
+            If runEnd > redEnds(slot - 1) Then redEnds(slot - 1) = runEnd
+            Exit Sub
+        End If
+    End If
+    For moveIndex = redCount To slot Step -1
+        redStarts(moveIndex + 1) = redStarts(moveIndex)
+        redEnds(moveIndex + 1) = redEnds(moveIndex)
+    Next moveIndex
+    redStarts(slot) = runStart
+    redEnds(slot) = runEnd
+    redCount = redCount + 1
+End Sub
+
+' Test 110: the start and the name (upper case, no paragraph mark) of every book heading (Heading 1).
+Private Sub CollectBookHeadings(ByRef bookStarts() As Long, ByRef bookNames() As String, ByRef bookCount As Long)
+    Dim searchRng As Word.Range
+    ReDim bookStarts(1 To WOJ_BOOK_LIMIT)
+    ReDim bookNames(1 To WOJ_BOOK_LIMIT)
+    Set searchRng = ActiveDocument.Content
+    With searchRng.Find
+        .ClearFormatting
+        .Text = ""
+        .Format = True
+        .Style = ActiveDocument.Styles(wdStyleHeading1)
+        .Forward = True
+        .Wrap = wdFindStop
+        Do While .Execute
+            If bookCount >= WOJ_BOOK_LIMIT Then Exit Do
+            bookCount = bookCount + 1
+            bookStarts(bookCount) = searchRng.Start
+            bookNames(bookCount) = UCase$(WojTrim(Replace(searchRng.Text, vbCr, "")))
+            searchRng.Collapse wdCollapseEnd
+        Loop
+    End With
+End Sub
+
+' Test 110: a text of only spaces, punctuation, digits (verse numbers) and marks (footnote reference, paragraph end).
+Private Function IsWojNeutral(ByVal segText As String) As Boolean
+    Dim charIndex As Long
+    For charIndex = 1 To Len(segText)
+        If InStr(1, WojNeutralChars(), Mid$(segText, charIndex, 1), vbBinaryCompare) = 0 Then Exit Function
+    Next charIndex
+    IsWojNeutral = True
+End Function
+
+Private Function WojNeutralChars() As String
+    WojNeutralChars = WOJ_NEUTRAL_PLAIN & vbTab & vbCr & Chr$(FOOTNOTE_MARK_CHAR) & ChrW(NO_BREAK_SPACE) & _
+        ChrW(NARROW_NO_BREAK_SPACE) & Chr$(WORD_OPTIONAL_HYPHEN) & ChrW(SOFT_HYPHEN)
+End Function
+
+Private Function WojOpeningMarks() As String
+    WojOpeningMarks = ChrW(QUOTE_DOUBLE_OPEN) & ChrW(QUOTE_SINGLE_OPEN)
+End Function
+
+Private Function WojClosingMarks() As String
+    WojClosingMarks = ChrW(QUOTE_DOUBLE_CLOSE) & ChrW(QUOTE_SINGLE_CLOSE) & ChrW(DASH_EM)
+End Function
+
+' Test 110: True when any character of marksIn is one of marks.
+Private Function HasWojMark(ByVal marksIn As String, ByVal marks As String) As Boolean
+    Dim charIndex As Long
+    For charIndex = 1 To Len(marksIn)
+        If InStr(1, marks, Mid$(marksIn, charIndex, 1), vbBinaryCompare) > 0 Then HasWojMark = True
+    Next charIndex
+End Function
+
+' Test 110: the text without spaces, tabs, no-break spaces and the paragraph mark at either end.
+Private Function WojTrim(ByVal segText As String) As String
+    Dim trimmed As String
+    trimmed = Replace(Replace(Replace(segText, vbCr, " "), vbTab, " "), ChrW(NO_BREAK_SPACE), " ")
+    trimmed = Replace(trimmed, ChrW(NARROW_NO_BREAK_SPACE), " ")
+    WojTrim = Trim$(trimmed)
 End Function
 
 ' Alone (a basStyleInspector stub, a probe) the class keeps its own state; the runner replaces it with the shared one.

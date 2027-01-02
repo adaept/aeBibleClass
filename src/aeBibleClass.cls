@@ -51,7 +51,7 @@ Private Const bTimeAllTests As Boolean = True
 ' Used to store Expected results
 Private oneBasedExpectedArray As Variant
 Private SkippedTestNum As Long
-Private Const MaxTests = 109
+Private Const MaxTests = 110
 Private ResultArray(1 To MaxTests) As Long
 Private GetPassFailArray(1 To MaxTests) As String
 Private TestTimingArray(0 To MaxTests) As Variant
@@ -1217,6 +1217,7 @@ Private Sub DispatchTest(ByVal TestNum As Long)
     Case 107: ResultArray(TestNum) = CountContentsPageMismatches
     Case 108: ResultArray(TestNum) = CountDivineNamePlaceMismatches
     Case 109: ResultArray(TestNum) = CountParallelsTimelineMismatches
+    Case 110: ResultArray(TestNum) = m_stylesTests.CountWordsOfJesusQuoteMismatches
     End Select
 End Sub
 
